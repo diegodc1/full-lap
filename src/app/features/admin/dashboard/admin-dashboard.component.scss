@@ -54,7 +54,13 @@
   }
 }
 
-// The site removes every border globally; keep the checkbox edge visible.
-:host ::ng-deep .p-checkbox-box {
-  box-shadow: inset 0 0 0 1.5px $text-semi-dark-gray;
+// The site removes every border globally; keep checkbox and outlined button edges visible.
+:host ::ng-deep {
+  .p-checkbox-box {
+    box-shadow: inset 0 0 0 1.5px $text-semi-dark-gray;
+  }
+
+  .p-button-outlined {
+    box-shadow: inset 0 0 0 1px currentColor;
+  }
 }
