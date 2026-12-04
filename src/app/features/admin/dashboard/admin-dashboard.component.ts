@@ -95,11 +95,11 @@ export class AdminDashboardComponent implements OnInit {
   }
 
   approveMarked(): void {
-    this.confirmBatch('Aprovar', ids => this.api.approveAll(ids), 'aprovadas');
+    this.confirmBatch('Aprovar', ids => this.api.approveAll(ids), 'aprovadas', 'success');
   }
 
   rejectMarked(): void {
-    this.confirmBatch('Rejeitar', ids => this.api.rejectAll(ids), 'rejeitadas');
+    this.confirmBatch('Rejeitar', ids => this.api.rejectAll(ids), 'rejeitadas', 'danger');
   }
 
   toggle(id: string): void {
@@ -140,13 +140,15 @@ export class AdminDashboardComponent implements OnInit {
     });
   }
 
-  private confirmBatch(verb: string, call: Batch, done: string): void {
+  private confirmBatch(verb: string, call: Batch, done: string, severity: 'success' | 'danger'): void {
     const ids = this.marked();
     this.confirmation.confirm({
       header: `${verb} ${ids.length} ${ids.length === 1 ? 'proposta' : 'propostas'}?`,
       message: 'O lote é aplicado de uma vez: se um item falhar, nenhum muda.',
       acceptLabel: verb,
       rejectLabel: 'Cancelar',
+      acceptButtonProps: { severity },
+      rejectButtonProps: { severity: 'secondary', text: true },
       accept: () => this.runBatch(ids, call, `${ids.length} propostas ${done}.`),
     });
   }

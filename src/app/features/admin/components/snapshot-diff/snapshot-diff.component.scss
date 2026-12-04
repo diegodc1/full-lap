@@ -64,4 +64,14 @@
     display: inline-block;
     margin-right: 0.25rem;
   }
+
+  .diff-row:not(.changed) {
+    .after {
+      display: none;
+    }
+
+    .before::before {
+      content: none;
+    }
+  }
 }

@@ -23,8 +23,8 @@ export function sessionTime(datetime: string): string {
   return `${dayMonth(date)} ${time.slice(0, 5)}`;
 }
 
-function row(label: string, before = '', after = ''): DiffRow {
-  return { label, before, after, changed: before !== after };
+function row(label: string, before?: string | null, after?: string | null): DiffRow {
+  return { label, before: before ?? '', after: after ?? '', changed: (before ?? '') !== (after ?? '') };
 }
 
 function dateRange(s: EventSnapshot | null): string {

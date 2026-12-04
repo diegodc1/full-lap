@@ -29,6 +29,11 @@ describe('diffRows', () => {
     expect(rows[2].after).toBe('04/12 a 06/12/2026');
   });
 
+  it('treats a missing location as empty, not as a change', () => {
+    const after = { ...event([]), location: null };
+    expect(diffRows(null, after)[1].changed).toBeFalse();
+  });
+
   it('formats session time without changing the time zone', () => {
     expect(sessionTime('2026-12-06T23:30:00')).toBe('06/12 23:30');
   });

@@ -11,7 +11,7 @@ export interface SessionSnapshot {
 
 export interface EventSnapshot {
   name: string;
-  location: string;
+  location: string | null;
   dateInitial: string;
   dateFinal: string;
   sessions: SessionSnapshot[];
