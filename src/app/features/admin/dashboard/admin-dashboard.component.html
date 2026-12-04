@@ -45,7 +45,8 @@
     } @else {
       @for (p of shown(); track p.id) {
         <app-proposal-card [proposal]="p" [selected]="selected().has(p.id)" [decision]="drafts().get(p.id) ?? null"
-          [disabled]="saving()" (toggle)="toggle(p.id)" (decide)="decide(p.id, $event)" (rename)="rename(p.id, $event)" />
+          [choice]="choices().get(p.id) ?? null" [disabled]="saving()" (toggle)="toggle(p.id)"
+          (decide)="decide(p.id, $event)" (rename)="rename(p.id, $event)" (choiceChange)="choose(p.id, $event)" />
       } @empty {
         <p class="empty">Nenhuma proposta pendente{{ category() || action() ? ' com esses filtros' : '' }}.</p>
       }

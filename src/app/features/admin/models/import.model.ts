@@ -2,6 +2,8 @@ export type ProposalAction = 'NEW' | 'CHANGED' | 'REMOVED';
 export type ProposalStatus = 'PENDING' | 'APPROVED' | 'REJECTED' | 'SUPERSEDED';
 export type RunStatus = 'RUNNING' | 'SUCCESS' | 'FAILED';
 export type Decision = 'APPROVE' | 'REJECT';
+export type Confidence = 'HIGH' | 'MEDIUM' | 'LOW';
+export type CompareStatus = 'AGREE' | 'DIFFER' | 'MISSING';
 
 /** Session time in Brasília time, as `yyyy-MM-ddTHH:mm:ss`. */
 export interface SessionSnapshot {
@@ -29,6 +31,49 @@ export interface Proposal {
   after: EventSnapshot | null;
   createdAt: string;
   decidedAt: string | null;
+  sources?: ProposalSource[];
+  comparison?: Comparison | null;
+  suggestedSourceKey?: string | null;
+}
+
+/** Where a proposal came from: a connector plus a site. */
+export interface ProposalSource {
+  sourceKey: string;
+  label: string;
+  url: string | null;
+  confidence: Confidence;
+  fetchedAt: string;
+  snapshot: EventSnapshot;
+}
+
+/** `values` by source key; null when that source lacks the field. */
+export interface FieldComparison {
+  field: string;
+  status: CompareStatus;
+  values: Record<string, string | null>;
+}
+
+/** `key` is the type and its order, as `RACE#1`. */
+export interface SessionComparison {
+  key: string;
+  type: string;
+  name: string;
+  status: CompareStatus;
+  values: Record<string, string | null>;
+}
+
+/** Only when a proposal has two or more sources. */
+export interface Comparison {
+  fields: FieldComparison[];
+  sessions: SessionComparison[];
+}
+
+/** A whole source, or a base source with some fields taken from others. */
+export interface ApproveItem {
+  id: string;
+  name?: string;
+  sourceKey?: string;
+  merge?: { base: string; fields: Record<string, string> };
 }
 
 export interface ImportRun {
@@ -56,6 +101,6 @@ export interface DecideError {
 }
 
 export interface DecideRequest {
-  approve: { id: string; name?: string }[];
+  approve: ApproveItem[];
   reject: string[];
 }

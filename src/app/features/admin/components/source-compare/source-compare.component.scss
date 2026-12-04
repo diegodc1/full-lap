@@ -1,0 +1,111 @@
+@use 'colors' as *;
+
+.compare {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 0.9rem;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 9rem repeat(var(--cols), minmax(0, 1fr));
+  gap: 0.75rem;
+  align-items: center;
+  padding: 0.45rem 0.5rem;
+  border-radius: 6px;
+
+  &.differ {
+    background: rgba(#f59e0b, 0.12);
+    box-shadow: inset 3px 0 0 #f59e0b;
+  }
+}
+
+.head {
+  align-items: start;
+  padding-bottom: 0.75rem;
+}
+
+.corner,
+.label {
+  color: $text-semi-dark-gray;
+}
+
+.source {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.4rem;
+}
+
+.suggested,
+.flag {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #f59e0b;
+}
+
+.suggested {
+  color: $aux-color-primary;
+}
+
+.label .flag {
+  display: block;
+}
+
+.cell {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  cursor: pointer;
+
+  &.picked .value {
+    font-weight: 700;
+  }
+
+  input {
+    accent-color: $aux-color-primary;
+    width: 1rem;
+    height: 1rem;
+    flex: none;
+  }
+}
+
+.from {
+  display: none;
+}
+
+.preview-title {
+  margin: 1rem 0 0.5rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+@media (max-width: 576px) {
+  .row {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.5rem;
+  }
+
+  .corner {
+    display: none;
+  }
+
+  .source {
+    padding: 0.5rem 0;
+  }
+
+  .label {
+    font-weight: 700;
+  }
+
+  .from {
+    display: inline;
+    color: $text-semi-dark-gray;
+    flex: 1;
+    overflow-wrap: anywhere;
+  }
+}

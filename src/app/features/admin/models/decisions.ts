@@ -1,10 +1,13 @@
 import { DecideRequest, Decision, Proposal, ProposalAction } from './import.model';
 import { categoryLabel } from './import-labels';
+import { approveFields, SourceChoice } from './sources';
 
 /** Decisions picked on screen and not saved yet, by proposal id. */
 export type Drafts = ReadonlyMap<string, Decision>;
 /** New names for NEW events, by proposal id. */
 export type Names = ReadonlyMap<string, string>;
+/** Source picks, only for proposals with two or more sources. */
+export type Choices = ReadonlyMap<string, SourceChoice>;
 
 export interface Summary {
   added: string[];
@@ -36,23 +39,32 @@ export function onlyListed<T>(map: ReadonlyMap<string, T>, proposals: Proposal[]
   return new Map([...map].filter(([id]) => ids.has(id)));
 }
 
-export function toRequest(drafts: Drafts, names: Names): DecideRequest {
+export function toRequest(drafts: Drafts, names: Names, choices: Choices = new Map()): DecideRequest {
   const ids = (decision: Decision) => [...drafts].filter(([, d]) => d === decision).map(([id]) => id);
   return {
-    approve: ids('APPROVE').map(id => (names.has(id) ? { id, name: names.get(id) } : { id })),
+    approve: ids('APPROVE').map(id => {
+      const choice = choices.get(id);
+      return { id, ...(names.has(id) && { name: names.get(id) }), ...(choice && approveFields(choice)) };
+    }),
     reject: ids('REJECT'),
   };
 }
 
-export function summarize(proposals: Proposal[], drafts: Drafts, names: Names): Summary {
+export function summarize(proposals: Proposal[], drafts: Drafts, names: Names, choices: Choices = new Map()): Summary {
   const summary: Summary = { added: [], changed: [], removed: [], rejected: [] };
   for (const p of proposals) {
     const decision = drafts.get(p.id);
     if (!decision) continue;
-    const label = `${names.get(p.id) ?? eventName(p)} · ${categoryLabel(p.category)} ${p.seasonYear}`;
+    const label = `${names.get(p.id) ?? eventName(p)} · ${categoryLabel(p.category)} ${p.seasonYear}${origin(p, choices.get(p.id))}`;
     group(summary, decision, p.action).push(label);
   }
   return summary;
+}
+
+function origin(p: Proposal, choice: SourceChoice | undefined): string {
+  if (!choice) return '';
+  if (Object.keys(choice.fields).length > 0) return ' · mescla de fontes';
+  return ` · fonte ${p.sources?.find(s => s.sourceKey === choice.base)?.label ?? choice.base}`;
 }
 
 function group(summary: Summary, decision: Decision, action: ProposalAction): string[] {

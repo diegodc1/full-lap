@@ -1,0 +1,40 @@
+<div class="compare" role="table" aria-label="Comparação das fontes" [style.--cols]="sources().length">
+  <div class="row head" role="row">
+    <span class="corner" role="columnheader">Campo</span>
+    @for (s of sources(); track s.sourceKey) {
+      <div class="source" role="columnheader">
+        <app-source-badge [source]="s" />
+        @if (s.sourceKey === proposal().suggestedSourceKey) {
+          <span class="suggested">Sugerida</span>
+        }
+        <button pButton type="button" class="p-button-sm" severity="secondary" label="Usar esta fonte inteira"
+          [class.p-button-outlined]="!isWhole(s.sourceKey)" [attr.aria-pressed]="isWhole(s.sourceKey)"
+          [disabled]="disabled()" (click)="useWhole(s.sourceKey)"></button>
+      </div>
+    }
+  </div>
+
+  @for (r of rows(); track r.key) {
+    <div class="row" role="row" [class.differ]="r.status !== 'AGREE'">
+      <span class="label" role="rowheader">
+        {{ r.label }}
+        @if (r.status === 'DIFFER') {
+          <span class="flag">diverge</span>
+        } @else if (r.status === 'MISSING') {
+          <span class="flag">falta em uma fonte</span>
+        }
+      </span>
+      @for (s of sources(); track s.sourceKey) {
+        <label class="cell" role="cell" [class.picked]="chosen(r.key) === s.sourceKey">
+          <input type="radio" [name]="proposal().id + '-' + r.key" [checked]="chosen(r.key) === s.sourceKey"
+            [disabled]="disabled() || !r.values[s.sourceKey]" (change)="pick(r.key, s.sourceKey)" />
+          <span class="from">{{ s.label }}</span>
+          <span class="value">{{ r.values[s.sourceKey] ?? '—' }}</span>
+        </label>
+      }
+    </div>
+  }
+</div>
+
+<h4 class="preview-title">Prévia do resultado</h4>
+<app-snapshot-diff [rows]="previewRows()" />

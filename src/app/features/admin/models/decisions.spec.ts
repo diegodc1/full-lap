@@ -39,6 +39,14 @@ describe('decisions', () => {
     });
   });
 
+  it('sends the source pick with the approval', () => {
+    const drafts = new Map([['a', 'APPROVE' as const]]);
+    const choices = new Map([['a', { base: 's1', fields: { location: 's2' } }]]);
+    expect(toRequest(drafts, new Map(), choices).approve).toEqual([
+      { id: 'a', merge: { base: 's1', fields: { location: 's2' } } },
+    ]);
+  });
+
   it('forgets a name put back to the original', () => {
     expect(withName(new Map([['a', 'GP Novo']]), 'a', undefined).size).toBe(0);
   });

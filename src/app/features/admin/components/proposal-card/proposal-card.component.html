@@ -10,11 +10,21 @@
     <div class="flex-grow-1 min-w-0">
       <h3 class="title">{{ title() }}</h3>
       <span class="subtitle">{{ subtitle() }}</span>
+      @if (sources().length === 1) {
+        <div class="sources"><span class="subtitle">Fonte:</span> <app-source-badge [source]="sources()[0]" /></div>
+      } @else if (sources().length > 1) {
+        <div class="sources subtitle">{{ sources().length }} fontes: escolha abaixo o que usar</div>
+      }
     </div>
     <app-action-tag [action]="proposal().action" />
   </header>
 
-  <app-snapshot-diff [rows]="rows()" />
+  @if (compare()) {
+    <app-source-compare [proposal]="proposal()" [choice]="choice()!" [disabled]="disabled()"
+      (choiceChange)="choiceChange.emit($event)" />
+  } @else {
+    <app-snapshot-diff [rows]="rows()" />
+  }
 
   @if (isNew()) {
     <label class="rename" [for]="'name-' + proposal().id">

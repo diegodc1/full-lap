@@ -33,6 +33,14 @@
   font-size: 0.85rem;
 }
 
+.sources {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.4rem;
+}
+
 .rename {
   display: flex;
   flex-direction: column;

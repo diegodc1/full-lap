@@ -14,7 +14,8 @@ import { ConfirmDecisionsComponent } from '../components/confirm-decisions/confi
 import { ProposalCardComponent } from '../components/proposal-card/proposal-card.component';
 import { RunHistoryComponent } from '../components/run-history/run-history.component';
 import { SearchDialogComponent } from '../components/search-dialog/search-dialog.component';
-import { Drafts, eventName, Names, onlyListed, summarize, toRequest, withDecision, withName } from '../models/decisions';
+import { Choices, Drafts, eventName, Names, onlyListed, summarize, toRequest, withDecision, withName } from '../models/decisions';
+import { defaultChoice, hasManySources, SourceChoice } from '../models/sources';
 import { DecideError, Decision, ImportRun, Proposal, ProposalAction } from '../models/import.model';
 import { ACTION_LABELS, categoryLabel } from '../models/import-labels';
 import { AdminImportService } from '../services/admin-import.service';
@@ -46,6 +47,7 @@ export class AdminDashboardComponent implements OnInit {
   readonly selected = signal<Selection>(new Set());
   readonly drafts = signal<Drafts>(new Map());
   readonly names = signal<Names>(new Map());
+  readonly choices = signal<Choices>(new Map());
   readonly category = signal<string | null>(null);
   readonly action = signal<ProposalAction | null>(null);
 
@@ -63,7 +65,7 @@ export class AdminDashboardComponent implements OnInit {
   readonly allMarked = computed(() => this.shown().length > 0 && this.marked().length === this.shown().length);
   readonly approving = computed(() => [...this.drafts().values()].filter(d => d === 'APPROVE').length);
   readonly rejecting = computed(() => this.drafts().size - this.approving());
-  readonly summary = computed(() => summarize(this.proposals(), this.drafts(), this.names()));
+  readonly summary = computed(() => summarize(this.proposals(), this.drafts(), this.names(), this.choices()));
 
   ngOnInit(): void {
     this.reload();
@@ -91,6 +93,10 @@ export class AdminDashboardComponent implements OnInit {
     this.names.update(n => withName(n, id, name));
   }
 
+  choose(id: string, choice: SourceChoice): void {
+    this.choices.update(c => new Map(c).set(id, choice));
+  }
+
   decideMarked(decision: Decision): void {
     this.drafts.update(d => withDecision(d, this.marked(), decision));
     this.selected.update(s => without(s, this.marked()));
@@ -102,7 +108,7 @@ export class AdminDashboardComponent implements OnInit {
 
   save(): void {
     this.saving.set(true);
-    this.api.decide(toRequest(this.drafts(), this.names()))
+    this.api.decide(toRequest(this.drafts(), this.names(), this.choices()))
       .pipe(finalize(() => this.saving.set(false)))
       .subscribe({
         next: () => this.saved(),
@@ -130,6 +136,7 @@ export class AdminDashboardComponent implements OnInit {
     this.selected.set(new Set());
     this.drafts.update(d => onlyListed(d, proposals));
     this.names.update(n => onlyListed(n, proposals));
+    this.choices.update(c => new Map(proposals.filter(hasManySources).map(p => [p.id, c.get(p.id) ?? defaultChoice(p)])));
   }
 
   private saved(): void {
