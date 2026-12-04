@@ -39,6 +39,7 @@ export interface ImportRun {
   finishedAt: string | null;
   proposalsCreated: number | null;
   error: string | null;
+  categories: string[];
 }
 
 /** A category the import can search. */
@@ -49,6 +50,11 @@ export interface ImportCategory {
 }
 
 /** `name` renames a new event. Applied in one transaction. */
+/** Body of a 404 or 409 from decide. */
+export interface DecideError {
+  proposalId?: string;
+}
+
 export interface DecideRequest {
   approve: { id: string; name?: string }[];
   reject: string[];

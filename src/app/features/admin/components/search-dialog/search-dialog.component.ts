@@ -89,7 +89,7 @@ function runError(status: number): string {
     case 0:
       return 'Sem conexão com a API.';
     case 400:
-      return 'Uma das categorias não tem fonte para buscar.';
+      return 'A busca não foi aceita para essas categorias.';
     case 409:
       return 'Já existe uma busca em andamento. Espere ela terminar.';
     default:

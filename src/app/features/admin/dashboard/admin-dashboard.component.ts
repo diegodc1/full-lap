@@ -14,8 +14,8 @@ import { ConfirmDecisionsComponent } from '../components/confirm-decisions/confi
 import { ProposalCardComponent } from '../components/proposal-card/proposal-card.component';
 import { RunHistoryComponent } from '../components/run-history/run-history.component';
 import { SearchDialogComponent } from '../components/search-dialog/search-dialog.component';
-import { Drafts, Names, onlyListed, summarize, toRequest, withDecision, withName } from '../models/decisions';
-import { Decision, ImportRun, Proposal, ProposalAction } from '../models/import.model';
+import { Drafts, eventName, Names, onlyListed, summarize, toRequest, withDecision, withName } from '../models/decisions';
+import { DecideError, Decision, ImportRun, Proposal, ProposalAction } from '../models/import.model';
 import { ACTION_LABELS, categoryLabel } from '../models/import-labels';
 import { AdminImportService } from '../services/admin-import.service';
 import { Selection, toggled, withAll, without } from './selection';
@@ -143,7 +143,9 @@ export class AdminDashboardComponent implements OnInit {
 
   private saveFailed(err: HttpErrorResponse): void {
     this.confirming.set(false);
-    if (err.status !== 401) this.notify('error', 'Nada foi gravado', errorMessage(err.status));
+    if (err.status === 401) return;
+    const p = this.proposals().find(x => x.id === (err.error as DecideError | null)?.proposalId);
+    this.notify('error', 'Nada foi gravado', (p ? `"${eventName(p)}": ` : '') + errorMessage(err.status));
   }
 
   private fail(err: HttpErrorResponse): void {
