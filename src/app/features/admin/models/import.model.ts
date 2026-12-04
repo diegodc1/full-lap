@@ -1,0 +1,41 @@
+export type ProposalAction = 'NEW' | 'CHANGED' | 'REMOVED';
+export type ProposalStatus = 'PENDING' | 'APPROVED' | 'REJECTED' | 'SUPERSEDED';
+export type RunStatus = 'RUNNING' | 'SUCCESS' | 'FAILED';
+
+/** Session time in Brasília time, as `yyyy-MM-ddTHH:mm:ss`. */
+export interface SessionSnapshot {
+  name: string;
+  type: string;
+  datetime: string;
+}
+
+export interface EventSnapshot {
+  name: string;
+  location: string;
+  dateInitial: string;
+  dateFinal: string;
+  sessions: SessionSnapshot[];
+}
+
+export interface Proposal {
+  id: string;
+  category: string;
+  seasonYear: number;
+  action: ProposalAction;
+  status: ProposalStatus;
+  eventId: string | null;
+  before: EventSnapshot | null;
+  after: EventSnapshot | null;
+  createdAt: string;
+  decidedAt: string | null;
+}
+
+export interface ImportRun {
+  id: string;
+  source: string;
+  status: RunStatus;
+  startedAt: string;
+  finishedAt: string | null;
+  proposalsCreated: number | null;
+  error: string | null;
+}

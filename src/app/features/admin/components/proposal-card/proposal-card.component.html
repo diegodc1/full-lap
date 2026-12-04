@@ -1,0 +1,31 @@
+<article class="card-proposal" [class.selected]="selected()">
+  <header class="d-flex align-items-start gap-3">
+    <p-checkbox
+      [binary]="true"
+      [ngModel]="selected()"
+      (onChange)="toggle.emit()"
+      [inputId]="'select-' + proposal().id"
+      [ariaLabel]="'Marcar ' + title()" />
+    <div class="flex-grow-1 min-w-0">
+      <h3 class="title">{{ title() }}</h3>
+      <span class="subtitle">{{ subtitle() }}</span>
+    </div>
+    <app-action-tag [action]="proposal().action" />
+  </header>
+
+  <app-snapshot-diff [rows]="rows()" />
+
+  @if (isNew()) {
+    <label class="rename" [for]="'name-' + proposal().id">
+      <span>Nome ao aprovar</span>
+      <input pInputText [id]="'name-' + proposal().id" [ngModel]="name()" (ngModelChange)="name.set($event)" maxlength="150" />
+    </label>
+  }
+
+  <footer class="d-flex justify-content-end gap-2 flex-wrap">
+    <p-button label="Rejeitar" icon="pi pi-times" severity="danger" [outlined]="true" size="small"
+      [disabled]="busy()" (onClick)="reject.emit()" />
+    <p-button label="Aprovar" icon="pi pi-check" severity="success" size="small"
+      [loading]="busy()" (onClick)="onApprove()" />
+  </footer>
+</article>

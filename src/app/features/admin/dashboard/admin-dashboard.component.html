@@ -1,0 +1,51 @@
+<p-toast position="top-right" />
+<p-confirmdialog />
+
+<div class="admin d-flex flex-column gap-5 py-4">
+  <header class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+    <div>
+      <h1 class="page-title">Importação de calendários</h1>
+      <p class="hint">Horários em horário de Brasília.</p>
+    </div>
+    <p-button label="Sair" icon="pi pi-sign-out" severity="secondary" [text]="true" (onClick)="logout()" />
+  </header>
+
+  <app-run-history [runs]="runs()" [running]="running()" (runNow)="runNow()" />
+
+  <section class="d-flex flex-column gap-3">
+    <h2 class="section-title">Propostas pendentes ({{ proposals().length }})</h2>
+
+    <div class="filters d-flex flex-wrap gap-2">
+      <p-select [options]="categoryOptions()" optionLabel="label" optionValue="value" [showClear]="true"
+        placeholder="Todas as categorias" ariaLabel="Categoria"
+        [ngModel]="category()" (ngModelChange)="category.set($event)" />
+      <p-select [options]="actionOptions" optionLabel="label" optionValue="value" [showClear]="true"
+        placeholder="Todas as ações" ariaLabel="Ação"
+        [ngModel]="action()" (ngModelChange)="action.set($event)" />
+    </div>
+
+    @if (shown().length > 0) {
+      <div class="batch d-flex flex-wrap align-items-center gap-2">
+        <label class="d-flex align-items-center gap-2 me-auto" for="mark-all">
+          <p-checkbox inputId="mark-all" [binary]="true" [ngModel]="allMarked()" (onChange)="toggleAll()" />
+          <span>Marcar todas ({{ shown().length }})</span>
+        </label>
+        <p-button label="Rejeitar marcadas" icon="pi pi-times" severity="danger" [outlined]="true" size="small"
+          [disabled]="marked().length === 0 || batching()" (onClick)="rejectMarked()" />
+        <p-button [label]="'Aprovar marcadas (' + marked().length + ')'" icon="pi pi-check" severity="success"
+          size="small" [disabled]="marked().length === 0" [loading]="batching()" (onClick)="approveMarked()" />
+      </div>
+    }
+
+    @if (loading()) {
+      <div class="d-flex justify-content-center py-5"><p-progress-spinner ariaLabel="Carregando" /></div>
+    } @else {
+      @for (p of shown(); track p.id) {
+        <app-proposal-card [proposal]="p" [selected]="selected().has(p.id)" [busy]="isBusy(p.id)"
+          (toggle)="toggle(p.id)" (approve)="approve(p, $event)" (reject)="reject(p)" />
+      } @empty {
+        <p class="empty">Nenhuma proposta pendente{{ category() || action() ? ' com esses filtros' : '' }}.</p>
+      }
+    }
+  </section>
+</div>

@@ -1,0 +1,44 @@
+@use 'colors' as *;
+
+.admin {
+  width: 100%;
+  max-width: 64rem;
+  margin: 0 auto;
+}
+
+.page-title {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 800;
+}
+
+.section-title {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.hint,
+.empty {
+  margin: 0;
+  color: $text-semi-dark-gray;
+}
+
+.filters p-select {
+  min-width: 14rem;
+}
+
+.batch {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: 0.75rem 1rem;
+  border-radius: 12px;
+  background: $aux-color-dark;
+}
+
+@media (max-width: 576px) {
+  .filters p-select {
+    flex: 1 1 100%;
+  }
+}
