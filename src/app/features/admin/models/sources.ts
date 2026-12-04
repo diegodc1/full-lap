@@ -49,17 +49,21 @@ export function compareRows(p: Proposal): CompareRow[] {
   }));
 }
 
-/** The event the choice builds, before the API validates it. */
+/**
+ * The event the choice builds, field by field, as the API builds it from
+ * the same choice: each field and each session comes from the source picked for it.
+ */
 export function preview(p: Proposal, choice: SourceChoice): EventSnapshot {
   const snapshot = (key: string) => sourcesOf(p).find(s => s.sourceKey === key)?.snapshot ?? EMPTY;
-  const base = snapshot(choice.base);
-  let result: EventSnapshot = { ...base, name: (p.after ?? base).name };
-  for (const [field, key] of Object.entries(choice.fields)) {
-    result = field.startsWith(SESSION)
-      ? { ...result, sessions: withSession(result.sessions, snapshot(key).sessions, field.slice(SESSION.length)) }
-      : { ...result, [field]: snapshot(key)[field as keyof EventSnapshot] };
-  }
-  return { ...result, sessions: [...result.sessions].sort((a, b) => a.datetime.localeCompare(b.datetime)) };
+  const from = (field: string) => snapshot(chosenFor(choice, field));
+  const sessions = sessionKeys(p).flatMap(key => sessionAt(from(key), key) ?? []);
+  return {
+    name: (p.after ?? snapshot(choice.base)).name,
+    location: from('location').location,
+    dateInitial: from('dateInitial').dateInitial,
+    dateFinal: from('dateFinal').dateFinal,
+    sessions: sessions.sort((a, b) => a.datetime.localeCompare(b.datetime)),
+  };
 }
 
 export function approveFields(choice: SourceChoice): { sourceKey: string } | { merge: { base: string; fields: Record<string, string> } } {
@@ -70,12 +74,22 @@ export function approveFields(choice: SourceChoice): { sourceKey: string } | { m
 
 /** `session:RACE#1` named as the first source that has it calls it. */
 function sessionName(p: Proposal, field: string): string {
+  return sourcesOf(p).map(s => s.snapshot && sessionAt(s.snapshot, field)).find(Boolean)?.name ?? field;
+}
+
+/** Every `session:TYPE#n` any source has. */
+function sessionKeys(p: Proposal): string[] {
+  const keys = sourcesOf(p).flatMap(s => {
+    const seen: Record<string, number> = {};
+    return (s.snapshot?.sessions ?? []).map(x => `${SESSION}${x.type}#${(seen[x.type] = (seen[x.type] ?? 0) + 1)}`);
+  });
+  return [...new Set(keys)];
+}
+
+/** The `n`th session of a type, for `session:RACE#1`. */
+function sessionAt(snapshot: EventSnapshot, field: string): SessionSnapshot | undefined {
   const [type, n] = field.slice(SESSION.length).split('#');
-  for (const s of sourcesOf(p)) {
-    const session = s.snapshot?.sessions.filter(x => x.type === type)[Number(n) - 1];
-    if (session) return session.name;
-  }
-  return field;
+  return snapshot.sessions.filter(s => s.type === type)[Number(n) - 1];
 }
 
 function shown(values: Record<string, string | null>): Record<string, string | null> {
@@ -86,14 +100,4 @@ function format(value: string): string {
   if (/^\d{4}-\d{2}-\d{2}T/.test(value)) return sessionTime(value);
   if (/^\d{4}-\d{2}-\d{2}$/.test(value)) return value.split('-').reverse().join('/');
   return value;
-}
-
-/** Replaces the `n`th session of a type (`RACE#1`) with the other source's, or drops it if that source lacks it. */
-function withSession(sessions: SessionSnapshot[], from: SessionSnapshot[], key: string): SessionSnapshot[] {
-  const [type, n] = key.split('#');
-  const index = Number(n) - 1;
-  const incoming = from.filter(s => s.type === type)[index];
-  const current = sessions.filter(s => s.type === type)[index];
-  const rest = sessions.filter(s => s !== current);
-  return incoming ? [...rest, incoming] : rest;
 }
