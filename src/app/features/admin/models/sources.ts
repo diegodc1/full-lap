@@ -43,7 +43,7 @@ export function compareRows(p: Proposal): CompareRow[] {
   if (!c) return [];
   return [...c.fields, ...c.sessions].map(f => ({
     key: f.field,
-    label: FIELD_LABELS[f.field] ?? sessionName(p, f.field),
+    label: FIELD_LABELS[f.field] ?? f.name ?? sessionName(p, f.field),
     status: f.status,
     values: shown(f.values),
   }));

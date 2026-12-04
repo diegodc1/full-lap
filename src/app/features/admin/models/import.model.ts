@@ -54,6 +54,7 @@ export interface FieldComparison {
   field: string;
   status: CompareStatus;
   values: Record<string, string | null>;
+  name?: string;
 }
 
 export interface Comparison {
