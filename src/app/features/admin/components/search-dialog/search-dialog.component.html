@@ -1,0 +1,45 @@
+<p-dialog header="Buscar calendários" [modal]="true" [(visible)]="visible" [draggable]="false"
+  [breakpoints]="{ '576px': '94vw' }" [style]="{ width: '30rem' }">
+  @if (running()) {
+    <div class="state" role="status">
+      <p-progress-spinner ariaLabel="Buscando" styleClass="spinner" />
+      <p>Buscando em {{ chosen().size }} {{ chosen().size === 1 ? 'categoria' : 'categorias' }}. Pode levar alguns minutos; você pode fechar esta janela.</p>
+    </div>
+  } @else if (result()) {
+    <div class="state" role="status">
+      <p-tag [value]="statusLabel()" [severity]="failed() ? 'danger' : 'success'" />
+      <p>{{ resultText() }}</p>
+    </div>
+  } @else if (loadingCategories()) {
+    <div class="state"><p-progress-spinner ariaLabel="Carregando categorias" styleClass="spinner" /></div>
+  } @else {
+    <fieldset class="choices">
+      <legend>Quais categorias buscar?</legend>
+      <label class="choice all" for="cat-all">
+        <p-checkbox inputId="cat-all" [binary]="true" [ngModel]="allChosen()" (onChange)="toggleAll()" />
+        <span>Todas</span>
+      </label>
+      @for (c of categories(); track c.code) {
+        <label class="choice" [for]="'cat-' + c.code">
+          <p-checkbox [inputId]="'cat-' + c.code" [binary]="true" [ngModel]="chosen().has(c.code)" (onChange)="toggle(c.code)" />
+          <span>{{ c.name }}</span>
+        </label>
+      }
+    </fieldset>
+  }
+
+  @if (error(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  }
+
+  <ng-template #footer>
+    @if (result()) {
+      <p-button label="Buscar de novo" severity="secondary" [text]="true" (onClick)="result.set(null)" />
+      <p-button label="Fechar" (onClick)="visible.set(false)" />
+    } @else {
+      <p-button label="Cancelar" severity="secondary" [text]="true" (onClick)="visible.set(false)" />
+      <p-button label="Buscar" icon="pi pi-search" [loading]="running()"
+        [disabled]="chosen().size === 0 || loadingCategories()" (onClick)="search()" />
+    }
+  </ng-template>
+</p-dialog>

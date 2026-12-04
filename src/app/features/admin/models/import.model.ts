@@ -1,6 +1,7 @@
 export type ProposalAction = 'NEW' | 'CHANGED' | 'REMOVED';
 export type ProposalStatus = 'PENDING' | 'APPROVED' | 'REJECTED' | 'SUPERSEDED';
 export type RunStatus = 'RUNNING' | 'SUCCESS' | 'FAILED';
+export type Decision = 'APPROVE' | 'REJECT';
 
 /** Session time in Brasília time, as `yyyy-MM-ddTHH:mm:ss`. */
 export interface SessionSnapshot {
@@ -38,4 +39,29 @@ export interface ImportRun {
   finishedAt: string | null;
   proposalsCreated: number | null;
   error: string | null;
+  categories?: string[] | null;
+}
+
+/** A category the import can search. */
+export interface ImportCategory {
+  code: string;
+  name: string;
+}
+
+/** `name` renames a new event; only sent with APPROVE. */
+export interface ProposalDecision {
+  id: string;
+  decision: Decision;
+  name?: string;
+}
+
+export interface DecisionResult {
+  approved: number;
+  rejected: number;
+}
+
+/** Body of a 404 or 409 from the decisions call. */
+export interface DecisionError {
+  proposalId?: string;
+  message?: string;
 }

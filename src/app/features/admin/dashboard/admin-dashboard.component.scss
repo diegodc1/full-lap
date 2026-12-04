@@ -28,6 +28,17 @@
   min-width: 14rem;
 }
 
+.confirm-bar {
+  position: sticky;
+  bottom: 1rem;
+  z-index: 3;
+  padding: 0.75rem 1rem;
+  border-radius: 12px;
+  background: $aux-color-dark;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba($aux-color-primary, 0.6);
+  font-weight: 600;
+}
+
 .batch {
   position: sticky;
   top: 0;

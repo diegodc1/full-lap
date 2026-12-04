@@ -1,18 +1,14 @@
 <section class="d-flex flex-column gap-3">
-  <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
-    <h2 class="section-title">Rodadas de importação</h2>
-    <p-button label="Rodar importação agora" icon="pi pi-refresh" size="small"
-      [loading]="running()" (onClick)="runNow.emit()" />
-  </div>
+  <h2 class="section-title">Buscas feitas</h2>
 
   @if (runs().length === 0) {
-    <p class="empty">Nenhuma rodada ainda.</p>
+    <p class="empty">Nenhuma busca ainda.</p>
   } @else {
     <ul class="runs">
       @for (run of runs(); track run.id) {
         <li class="run">
           <span class="when">{{ when(run.startedAt) }}</span>
-          <span class="source">{{ run.source }}</span>
+          <span class="source">{{ searched(run) }}</span>
           <p-tag [value]="statusLabel(run.status)" [severity]="severity(run.status)" />
           <span class="count">{{ run.proposalsCreated ?? 0 }} propostas</span>
           @if (run.error) {

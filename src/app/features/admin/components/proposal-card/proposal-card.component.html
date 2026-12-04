@@ -1,4 +1,5 @@
-<article class="card-proposal" [class.selected]="selected()">
+<article class="card-proposal" [class.approve]="decision() === 'APPROVE'" [class.reject]="decision() === 'REJECT'"
+  [class.selected]="selected()">
   <header class="d-flex align-items-start gap-3">
     <p-checkbox
       [binary]="true"
@@ -18,14 +19,17 @@
   @if (isNew()) {
     <label class="rename" [for]="'name-' + proposal().id">
       <span>Nome ao aprovar</span>
-      <input pInputText [id]="'name-' + proposal().id" [ngModel]="name()" (ngModelChange)="name.set($event)" maxlength="150" />
+      <input pInputText [id]="'name-' + proposal().id" [ngModel]="name()" (ngModelChange)="onName($event)"
+        maxlength="150" [disabled]="disabled()" />
     </label>
   }
 
-  <footer class="d-flex justify-content-end gap-2 flex-wrap">
-    <p-button label="Rejeitar" icon="pi pi-times" severity="danger" [outlined]="true" size="small"
-      [disabled]="busy()" (onClick)="reject.emit()" />
-    <p-button label="Aprovar" icon="pi pi-check" severity="success" size="small"
-      [loading]="busy()" (onClick)="onApprove()" />
+  <footer class="d-flex justify-content-end gap-2 flex-wrap" role="group" [attr.aria-label]="'Decisão sobre ' + title()">
+    <button pButton type="button" class="p-button-sm" severity="danger" icon="pi pi-times" label="Rejeitar"
+      [class.p-button-outlined]="decision() !== 'REJECT'" [attr.aria-pressed]="decision() === 'REJECT'"
+      [disabled]="disabled()" (click)="pick('REJECT')"></button>
+    <button pButton type="button" class="p-button-sm" severity="success" icon="pi pi-check" label="Aprovar"
+      [class.p-button-outlined]="decision() !== 'APPROVE'" [attr.aria-pressed]="decision() === 'APPROVE'"
+      [disabled]="disabled()" (click)="pick('APPROVE')"></button>
   </footer>
 </article>

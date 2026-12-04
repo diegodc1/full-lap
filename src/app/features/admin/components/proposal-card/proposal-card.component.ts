@@ -3,13 +3,14 @@ import { FormsModule } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
 import { CheckboxModule } from 'primeng/checkbox';
 import { InputTextModule } from 'primeng/inputtext';
-import { Proposal } from '../../models/import.model';
+import { Decision, Proposal } from '../../models/import.model';
 import { categoryLabel } from '../../models/import-labels';
+import { eventName } from '../../models/decisions';
 import { diffRows } from '../../models/snapshot-diff';
 import { ActionTagComponent } from '../action-tag/action-tag.component';
 import { SnapshotDiffComponent } from '../snapshot-diff/snapshot-diff.component';
 
-/** One proposal: what changes, and buttons to approve or reject it. A new event can be renamed. */
+/** One proposal: what changes, and the pick to approve or reject it. A new event can be renamed. */
 @Component({
   selector: 'app-proposal-card',
   standalone: true,
@@ -20,12 +21,13 @@ import { SnapshotDiffComponent } from '../snapshot-diff/snapshot-diff.component'
 export class ProposalCardComponent implements OnInit {
   readonly proposal = input.required<Proposal>();
   readonly selected = input(false);
-  readonly busy = input(false);
+  readonly decision = input<Decision | null>(null);
+  readonly disabled = input(false);
   readonly toggle = output<void>();
-  readonly approve = output<string | undefined>();
-  readonly reject = output<void>();
+  readonly decide = output<Decision | null>();
+  readonly rename = output<string | undefined>();
 
-  readonly title = computed(() => (this.proposal().after ?? this.proposal().before)?.name ?? '');
+  readonly title = computed(() => eventName(this.proposal()));
   readonly subtitle = computed(() => `${categoryLabel(this.proposal().category)} · ${this.proposal().seasonYear}`);
   readonly rows = computed(() => diffRows(this.proposal().before, this.proposal().after));
   readonly isNew = computed(() => this.proposal().action === 'NEW');
@@ -35,8 +37,13 @@ export class ProposalCardComponent implements OnInit {
     this.name.set(this.title());
   }
 
-  onApprove(): void {
-    const name = this.name().trim();
-    this.approve.emit(this.isNew() && name && name !== this.title() ? name : undefined);
+  pick(decision: Decision): void {
+    this.decide.emit(this.decision() === decision ? null : decision);
+  }
+
+  onName(value: string): void {
+    this.name.set(value);
+    const name = value.trim();
+    this.rename.emit(name && name !== this.title() ? name : undefined);
   }
 }
