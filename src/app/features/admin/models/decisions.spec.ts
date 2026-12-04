@@ -25,10 +25,7 @@ describe('decisions', () => {
   it('sends a new name only with an approval', () => {
     const drafts = new Map([['a', 'APPROVE' as const], ['b', 'REJECT' as const]]);
     const names = new Map([['a', 'GP Novo'], ['b', 'ignorado']]);
-    expect(toRequest(drafts, names)).toEqual([
-      { id: 'a', decision: 'APPROVE', name: 'GP Novo' },
-      { id: 'b', decision: 'REJECT' },
-    ]);
+    expect(toRequest(drafts, names)).toEqual({ approve: [{ id: 'a', name: 'GP Novo' }], reject: ['b'] });
   });
 
   it('groups the summary by what reaches the database', () => {

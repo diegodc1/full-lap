@@ -1,7 +1,7 @@
 import { Component, input } from '@angular/core';
 import { TagModule } from 'primeng/tag';
 import { ImportRun, RunStatus } from '../../models/import.model';
-import { categoryLabel, RUN_STATUS_LABELS } from '../../models/import-labels';
+import { RUN_STATUS_LABELS } from '../../models/import-labels';
 
 const SEVERITY: Record<RunStatus, 'info' | 'success' | 'danger'> = {
   RUNNING: 'info',
@@ -28,7 +28,5 @@ export class RunHistoryComponent {
 
   readonly statusLabel = (s: RunStatus) => RUN_STATUS_LABELS[s];
   readonly severity = (s: RunStatus) => SEVERITY[s];
-  readonly searched = (run: ImportRun) =>
-    run.categories?.length ? run.categories.map(categoryLabel).join(', ') : run.source;
   readonly when = (instant: string) => WHEN.format(new Date(instant));
 }

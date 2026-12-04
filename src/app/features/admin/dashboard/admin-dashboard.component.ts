@@ -14,8 +14,8 @@ import { ConfirmDecisionsComponent } from '../components/confirm-decisions/confi
 import { ProposalCardComponent } from '../components/proposal-card/proposal-card.component';
 import { RunHistoryComponent } from '../components/run-history/run-history.component';
 import { SearchDialogComponent } from '../components/search-dialog/search-dialog.component';
-import { Drafts, eventName, Names, onlyListed, summarize, toRequest, withDecision, withName } from '../models/decisions';
-import { Decision, DecisionError, DecisionResult, ImportRun, Proposal, ProposalAction } from '../models/import.model';
+import { Drafts, Names, onlyListed, summarize, toRequest, withDecision, withName } from '../models/decisions';
+import { Decision, ImportRun, Proposal, ProposalAction } from '../models/import.model';
 import { ACTION_LABELS, categoryLabel } from '../models/import-labels';
 import { AdminImportService } from '../services/admin-import.service';
 import { Selection, toggled, withAll, without } from './selection';
@@ -105,7 +105,7 @@ export class AdminDashboardComponent implements OnInit {
     this.api.decide(toRequest(this.drafts(), this.names()))
       .pipe(finalize(() => this.saving.set(false)))
       .subscribe({
-        next: result => this.saved(result),
+        next: () => this.saved(),
         error: err => this.saveFailed(err),
       });
   }
@@ -132,7 +132,8 @@ export class AdminDashboardComponent implements OnInit {
     this.names.update(n => onlyListed(n, proposals));
   }
 
-  private saved({ approved, rejected }: DecisionResult): void {
+  private saved(): void {
+    const [approved, rejected] = [this.approving(), this.rejecting()];
     const done = new Set(this.drafts().keys());
     this.proposals.update(list => list.filter(p => !done.has(p.id)));
     this.clearDrafts();
@@ -142,10 +143,7 @@ export class AdminDashboardComponent implements OnInit {
 
   private saveFailed(err: HttpErrorResponse): void {
     this.confirming.set(false);
-    const body = (err.error ?? {}) as DecisionError;
-    const p = this.proposals().find(x => x.id === body.proposalId);
-    const what = p ? `"${eventName(p)}": ` : '';
-    if (err.status !== 401) this.notify('error', 'Nada foi gravado', what + (body.message ?? errorMessage(err.status)));
+    if (err.status !== 401) this.notify('error', 'Nada foi gravado', errorMessage(err.status));
   }
 
   private fail(err: HttpErrorResponse): void {
@@ -161,10 +159,12 @@ function errorMessage(status: number): string {
   switch (status) {
     case 0:
       return 'Sem conexão com a API.';
+    case 400:
+      return 'Pedido inválido: uma proposta aparece duas vezes. Recarregue a lista.';
     case 404:
       return 'Uma proposta não existe mais. Recarregue a lista.';
     case 409:
-      return 'Uma proposta já foi decidida, o evento não existe mais ou o nome já existe na temporada.';
+      return 'Uma proposta já foi decidida, o evento não existe mais ou o nome já existe na temporada. Recarregue a lista.';
     default:
       return 'Algo deu errado. Tente de novo.';
   }

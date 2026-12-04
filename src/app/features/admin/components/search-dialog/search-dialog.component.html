@@ -19,10 +19,11 @@
         <p-checkbox inputId="cat-all" [binary]="true" [ngModel]="allChosen()" (onChange)="toggleAll()" />
         <span>Todas</span>
       </label>
-      @for (c of categories(); track c.code) {
-        <label class="choice" [for]="'cat-' + c.code">
-          <p-checkbox [inputId]="'cat-' + c.code" [binary]="true" [ngModel]="chosen().has(c.code)" (onChange)="toggle(c.code)" />
-          <span>{{ c.name }}</span>
+      @for (c of categories(); track c.category) {
+        <label class="choice" [for]="'cat-' + c.category">
+          <p-checkbox [inputId]="'cat-' + c.category" [binary]="true" [ngModel]="chosen().has(c.category)"
+            (onChange)="toggle(c.category)" />
+          <span>{{ label(c.category, c.name) }}</span>
         </label>
       }
     </fieldset>

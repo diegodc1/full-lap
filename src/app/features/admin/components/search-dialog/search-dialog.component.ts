@@ -9,7 +9,7 @@ import { ProgressSpinnerModule } from 'primeng/progressspinner';
 import { TagModule } from 'primeng/tag';
 import { Selection, toggled, withAll } from '../../dashboard/selection';
 import { ImportCategory, ImportRun } from '../../models/import.model';
-import { RUN_STATUS_LABELS } from '../../models/import-labels';
+import { categoryLabel, RUN_STATUS_LABELS } from '../../models/import-labels';
 import { AdminImportService } from '../../services/admin-import.service';
 
 /** Picks the categories to search, runs the search and shows how it went. */
@@ -32,6 +32,7 @@ export class SearchDialogComponent {
   readonly running = signal(false);
   readonly result = signal<ImportRun | null>(null);
   readonly error = signal<string | null>(null);
+  readonly label = categoryLabel;
   readonly allChosen = computed(() => this.categories().length > 0 && this.chosen().size === this.categories().length);
   readonly statusLabel = computed(() => RUN_STATUS_LABELS[this.result()?.status ?? 'RUNNING']);
   readonly failed = computed(() => this.result()?.status === 'FAILED');
@@ -51,7 +52,7 @@ export class SearchDialogComponent {
   }
 
   toggleAll(): void {
-    this.chosen.set(this.allChosen() ? new Set() : withAll(new Set(), this.categories().map(c => c.code)));
+    this.chosen.set(this.allChosen() ? new Set() : withAll(new Set(), this.categories().map(c => c.category)));
   }
 
   search(): void {
@@ -88,7 +89,7 @@ function runError(status: number): string {
     case 0:
       return 'Sem conexão com a API.';
     case 400:
-      return 'Escolha ao menos uma categoria válida.';
+      return 'Uma das categorias não tem fonte para buscar.';
     case 409:
       return 'Já existe uma busca em andamento. Espere ela terminar.';
     default:

@@ -1,4 +1,4 @@
-import { Decision, Proposal, ProposalAction, ProposalDecision } from './import.model';
+import { DecideRequest, Decision, Proposal, ProposalAction } from './import.model';
 import { categoryLabel } from './import-labels';
 
 /** Decisions picked on screen and not saved yet, by proposal id. */
@@ -36,11 +36,12 @@ export function onlyListed<T>(map: ReadonlyMap<string, T>, proposals: Proposal[]
   return new Map([...map].filter(([id]) => ids.has(id)));
 }
 
-export function toRequest(drafts: Drafts, names: Names): ProposalDecision[] {
-  return [...drafts].map(([id, decision]) => {
-    const name = decision === 'APPROVE' ? names.get(id) : undefined;
-    return name ? { id, decision, name } : { id, decision };
-  });
+export function toRequest(drafts: Drafts, names: Names): DecideRequest {
+  const ids = (decision: Decision) => [...drafts].filter(([, d]) => d === decision).map(([id]) => id);
+  return {
+    approve: ids('APPROVE').map(id => (names.has(id) ? { id, name: names.get(id) } : { id })),
+    reject: ids('REJECT'),
+  };
 }
 
 export function summarize(proposals: Proposal[], drafts: Drafts, names: Names): Summary {

@@ -39,29 +39,17 @@ export interface ImportRun {
   finishedAt: string | null;
   proposalsCreated: number | null;
   error: string | null;
-  categories?: string[] | null;
 }
 
 /** A category the import can search. */
 export interface ImportCategory {
-  code: string;
+  category: string;
   name: string;
+  source: string;
 }
 
-/** `name` renames a new event; only sent with APPROVE. */
-export interface ProposalDecision {
-  id: string;
-  decision: Decision;
-  name?: string;
-}
-
-export interface DecisionResult {
-  approved: number;
-  rejected: number;
-}
-
-/** Body of a 404 or 409 from the decisions call. */
-export interface DecisionError {
-  proposalId?: string;
-  message?: string;
+/** `name` renames a new event. Applied in one transaction. */
+export interface DecideRequest {
+  approve: { id: string; name?: string }[];
+  reject: string[];
 }

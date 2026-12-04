@@ -25,4 +25,4 @@ const CATEGORY_LABELS: Record<string, string> = {
   COPA_TRUCK: 'Copa Truck',
 };
 
-export const categoryLabel = (key: string) => CATEGORY_LABELS[key] ?? key;
+export const categoryLabel = (key: string, fallback = key) => CATEGORY_LABELS[key] ?? fallback;

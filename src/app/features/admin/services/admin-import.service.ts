@@ -2,7 +2,7 @@ import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
-import { DecisionResult, ImportCategory, ImportRun, Proposal, ProposalDecision } from '../models/import.model';
+import { DecideRequest, ImportCategory, ImportRun, Proposal } from '../models/import.model';
 
 @Injectable({ providedIn: 'root' })
 export class AdminImportService {
@@ -25,7 +25,7 @@ export class AdminImportService {
     return this.http.get<Proposal[]>(`${this.url}/proposals`, { params: { status: 'PENDING' } });
   }
 
-  decide(decisions: ProposalDecision[]): Observable<DecisionResult> {
-    return this.http.post<DecisionResult>(`${this.url}/proposals/decisions`, { decisions });
+  decide(body: DecideRequest): Observable<void> {
+    return this.http.post<void>(`${this.url}/proposals/decide`, body);
   }
 }

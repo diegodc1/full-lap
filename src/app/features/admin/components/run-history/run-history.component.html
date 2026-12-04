@@ -8,7 +8,7 @@
       @for (run of runs(); track run.id) {
         <li class="run">
           <span class="when">{{ when(run.startedAt) }}</span>
-          <span class="source">{{ searched(run) }}</span>
+          <span class="source">{{ run.source }}</span>
           <p-tag [value]="statusLabel(run.status)" [severity]="severity(run.status)" />
           <span class="count">{{ run.proposalsCreated ?? 0 }} propostas</span>
           @if (run.error) {
