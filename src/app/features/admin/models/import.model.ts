@@ -43,29 +43,22 @@ export interface ProposalSource {
   url: string | null;
   confidence: Confidence;
   fetchedAt: string;
-  snapshot: EventSnapshot;
+  snapshot: EventSnapshot | null;
 }
 
-/** `values` by source key; null when that source lacks the field. */
+/**
+ * `field` is a snapshot key, or `session:RACE#1` for the type and its order.
+ * `values` by source key; null when that source lacks the field.
+ */
 export interface FieldComparison {
   field: string;
   status: CompareStatus;
   values: Record<string, string | null>;
 }
 
-/** `key` is the type and its order, as `RACE#1`. */
-export interface SessionComparison {
-  key: string;
-  type: string;
-  name: string;
-  status: CompareStatus;
-  values: Record<string, string | null>;
-}
-
-/** Only when a proposal has two or more sources. */
 export interface Comparison {
   fields: FieldComparison[];
-  sessions: SessionComparison[];
+  sessions: FieldComparison[];
 }
 
 /** A whole source, or a base source with some fields taken from others. */

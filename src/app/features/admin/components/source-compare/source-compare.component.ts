@@ -21,7 +21,7 @@ export class SourceCompareComponent {
   readonly choiceChange = output<SourceChoice>();
 
   readonly sources = computed(() => sourcesOf(this.proposal()));
-  readonly rows = computed(() => (this.proposal().comparison ? compareRows(this.proposal().comparison!) : []));
+  readonly rows = computed(() => compareRows(this.proposal()));
   readonly previewRows = computed(() => diffRows(this.proposal().before, preview(this.proposal(), this.choice())));
 
   chosen(field: string): string {

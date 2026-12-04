@@ -1,4 +1,4 @@
-import { Comparison, CompareStatus, Confidence, EventSnapshot, Proposal, ProposalSource, SessionSnapshot } from './import.model';
+import { CompareStatus, Confidence, EventSnapshot, Proposal, ProposalSource, SessionSnapshot } from './import.model';
 import { sessionTime } from './snapshot-diff';
 
 /** The source behind each field: `base` unless `fields` names another. */
@@ -18,6 +18,7 @@ export const CONFIDENCE_LABELS: Record<Confidence, string> = { HIGH: 'Alta', MED
 
 const FIELD_LABELS: Record<string, string> = { dateInitial: 'Início', dateFinal: 'Fim', location: 'Local' };
 const SESSION = 'session:';
+const EMPTY: EventSnapshot = { name: '', location: null, dateInitial: '', dateFinal: '', sessions: [] };
 
 export const sourcesOf = (p: Proposal): ProposalSource[] => p.sources ?? [];
 export const hasManySources = (p: Proposal) => sourcesOf(p).length > 1;
@@ -37,16 +38,20 @@ export function withField(choice: SourceChoice, field: string, key: string): Sou
   return { base: choice.base, fields: key === choice.base ? rest : { ...rest, [field]: key } };
 }
 
-export function compareRows(c: Comparison): CompareRow[] {
-  return [
-    ...c.fields.map(f => ({ key: f.field, label: FIELD_LABELS[f.field] ?? f.field, status: f.status, values: shown(f.values) })),
-    ...c.sessions.map(s => ({ key: SESSION + s.key, label: s.name, status: s.status, values: shown(s.values) })),
-  ];
+export function compareRows(p: Proposal): CompareRow[] {
+  const c = p.comparison;
+  if (!c) return [];
+  return [...c.fields, ...c.sessions].map(f => ({
+    key: f.field,
+    label: FIELD_LABELS[f.field] ?? sessionName(p, f.field),
+    status: f.status,
+    values: shown(f.values),
+  }));
 }
 
 /** The event the choice builds, before the API validates it. */
 export function preview(p: Proposal, choice: SourceChoice): EventSnapshot {
-  const snapshot = (key: string) => sourcesOf(p).find(s => s.sourceKey === key)!.snapshot;
+  const snapshot = (key: string) => sourcesOf(p).find(s => s.sourceKey === key)?.snapshot ?? EMPTY;
   const base = snapshot(choice.base);
   let result: EventSnapshot = { ...base, name: (p.after ?? base).name };
   for (const [field, key] of Object.entries(choice.fields)) {
@@ -61,6 +66,16 @@ export function approveFields(choice: SourceChoice): { sourceKey: string } | { m
   return Object.keys(choice.fields).length === 0
     ? { sourceKey: choice.base }
     : { merge: { base: choice.base, fields: { ...choice.fields } } };
+}
+
+/** `session:RACE#1` named as the first source that has it calls it. */
+function sessionName(p: Proposal, field: string): string {
+  const [type, n] = field.slice(SESSION.length).split('#');
+  for (const s of sourcesOf(p)) {
+    const session = s.snapshot?.sessions.filter(x => x.type === type)[Number(n) - 1];
+    if (session) return session.name;
+  }
+  return field;
 }
 
 function shown(values: Record<string, string | null>): Record<string, string | null> {

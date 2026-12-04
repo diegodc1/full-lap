@@ -34,7 +34,7 @@ const proposal: Proposal = {
   suggestedSourceKey: 'b.com',
   comparison: {
     fields: [{ field: 'dateInitial', status: 'DIFFER', values: { 'a.com': '2026-04-10', 'b.com': '2026-04-11' } }],
-    sessions: [{ key: 'RACE#1', type: 'RACE', name: 'Corrida', status: 'DIFFER', values: { 'a.com': '2026-04-12T13:00', 'b.com': null } }],
+    sessions: [{ field: 'session:RACE#1', status: 'DIFFER', values: { 'a.com': '2026-04-12T13:00:00', 'b.com': null } }],
   },
 };
 
@@ -64,7 +64,7 @@ describe('sources', () => {
   });
 
   it('formats dates and session times for the rows', () => {
-    const rows = compareRows(proposal.comparison!);
+    const rows = compareRows(proposal);
     expect(rows.map(r => [r.key, r.label, r.values['a.com'], r.values['b.com']])).toEqual([
       ['dateInitial', 'Início', '10/04/2026', '11/04/2026'],
       ['session:RACE#1', 'Corrida', '12/04 13:00', null],
