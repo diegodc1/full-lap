@@ -151,8 +151,10 @@ export class AdminDashboardComponent implements OnInit {
   private saveFailed(err: HttpErrorResponse): void {
     this.confirming.set(false);
     if (err.status === 401) return;
-    const p = this.proposals().find(x => x.id === (err.error as DecideError | null)?.proposalId);
-    this.notify('error', 'Nada foi gravado', (p ? `"${eventName(p)}": ` : '') + errorMessage(err.status));
+    const body = err.error as DecideError | null;
+    const p = this.proposals().find(x => x.id === body?.proposalId);
+    const reason = err.status === 400 && p ? `a escolha de fontes não foi aceita${body?.message ? ` (${body.message})` : ''}.` : errorMessage(err.status);
+    this.notify('error', 'Nada foi gravado', (p ? `"${eventName(p)}": ` : '') + reason);
   }
 
   private fail(err: HttpErrorResponse): void {

@@ -91,6 +91,7 @@ export interface ImportCategory {
 /** Body of a 404 or 409 from decide. */
 export interface DecideError {
   proposalId?: string;
+  message?: string;
 }
 
 export interface DecideRequest {
