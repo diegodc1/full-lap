@@ -20,7 +20,7 @@ describe('diffRows', () => {
       { name: 'Race', type: 'RACE', datetime: '2026-12-06T11:00:00' },
     ]);
     const changed = diffRows(before, after).filter(r => r.changed);
-    expect(changed).toEqual([{ label: 'Corrida', before: '06/12 10:00', after: '06/12 11:00', changed: true }]);
+    expect(changed).toEqual([{ label: 'Corrida', before: '06/12 10:00', after: '06/12 11:00', changed: true, session: true }]);
   });
 
   it('shows a new event with an empty before', () => {

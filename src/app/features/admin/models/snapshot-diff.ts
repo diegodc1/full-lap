@@ -5,6 +5,7 @@ export interface DiffRow {
   before: string;
   after: string;
   changed: boolean;
+  session: boolean;
 }
 
 /** Before and after of an event, field by field and session by session, in Brasília time. */
@@ -23,11 +24,12 @@ export function sessionTime(datetime: string): string {
   return `${dayMonth(date)} ${time.slice(0, 5)}`;
 }
 
-function row(label: string, before?: string | null, after?: string | null): DiffRow {
-  return { label, before: before ?? '', after: after ?? '', changed: (before ?? '') !== (after ?? '') };
+function row(label: string, before?: string | null, after?: string | null, session = false): DiffRow {
+  return { label, before: before ?? '', after: after ?? '', changed: (before ?? '') !== (after ?? ''), session };
 }
 
-function dateRange(s: EventSnapshot | null): string {
+/** `29/08 a 30/08/2026`. */
+export function dateRange(s: EventSnapshot | null): string {
   if (!s) return '';
   return `${dayMonth(s.dateInitial)} a ${dayMonth(s.dateFinal)}/${s.dateFinal.slice(0, 4)}`;
 }
@@ -47,6 +49,6 @@ function pairByType(before: SessionSnapshot[], after: SessionSnapshot[], type: s
   const b = before.filter(s => s.type === type);
   const a = after.filter(s => s.type === type);
   return Array.from({ length: Math.max(b.length, a.length) }, (_, i) =>
-    row(b[i]?.name ?? a[i].name, b[i] && sessionTime(b[i].datetime), a[i] && sessionTime(a[i].datetime))
+    row(b[i]?.name ?? a[i].name, b[i] && sessionTime(b[i].datetime), a[i] && sessionTime(a[i].datetime), true)
   );
 }

@@ -1,33 +1,34 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
-import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { finalize, forkJoin } from 'rxjs';
 import { MessageService } from 'primeng/api';
-import { ButtonModule } from 'primeng/button';
-import { CheckboxModule } from 'primeng/checkbox';
-import { ProgressSpinnerModule } from 'primeng/progressspinner';
-import { SelectModule } from 'primeng/select';
+import { SkeletonModule } from 'primeng/skeleton';
 import { ToastModule } from 'primeng/toast';
 import { AuthService } from '../../../core/auth/auth.service';
+import { ConfirmBarComponent } from '../components/confirm-bar/confirm-bar.component';
+import { CategoryMarkComponent } from '../components/category-mark/category-mark.component';
 import { ConfirmDecisionsComponent } from '../components/confirm-decisions/confirm-decisions.component';
+import { EmptyStateComponent } from '../components/empty-state/empty-state.component';
+import { FlowStepsComponent } from '../components/flow-steps/flow-steps.component';
 import { ProposalCardComponent } from '../components/proposal-card/proposal-card.component';
+import { ReviewSummaryComponent } from '../components/review-summary/review-summary.component';
 import { RunHistoryComponent } from '../components/run-history/run-history.component';
 import { SearchDialogComponent } from '../components/search-dialog/search-dialog.component';
 import { Choices, Drafts, eventName, Names, onlyListed, summarize, toRequest, withDecision, withName } from '../models/decisions';
 import { defaultChoice, hasManySources, SourceChoice } from '../models/sources';
 import { DecideError, Decision, ImportRun, Proposal, ProposalAction } from '../models/import.model';
-import { ACTION_LABELS, categoryLabel } from '../models/import-labels';
+import { categoryLabel } from '../models/import-labels';
+import { CategoryGroup, currentStep, groupByCategory, reviewStats } from '../models/review';
 import { AdminImportService } from '../services/admin-import.service';
-import { Selection, toggled, withAll, without } from './selection';
 
 /** Searches calendars, then picks a decision per proposal and saves them all at once. */
 @Component({
   selector: 'app-admin-dashboard',
   standalone: true,
   imports: [
-    FormsModule, ButtonModule, CheckboxModule, ProgressSpinnerModule, SelectModule, ToastModule,
-    ConfirmDecisionsComponent, ProposalCardComponent, RunHistoryComponent, SearchDialogComponent,
+    SkeletonModule, ToastModule, CategoryMarkComponent, ConfirmBarComponent, ConfirmDecisionsComponent, EmptyStateComponent,
+    FlowStepsComponent, ProposalCardComponent, ReviewSummaryComponent, RunHistoryComponent, SearchDialogComponent,
   ],
   providers: [MessageService],
   templateUrl: './admin-dashboard.component.html',
@@ -44,27 +45,21 @@ export class AdminDashboardComponent implements OnInit {
   readonly loading = signal(true);
   readonly saving = signal(false);
   readonly confirming = signal(false);
-  readonly selected = signal<Selection>(new Set());
   readonly drafts = signal<Drafts>(new Map());
   readonly names = signal<Names>(new Map());
   readonly choices = signal<Choices>(new Map());
   readonly category = signal<string | null>(null);
   readonly action = signal<ProposalAction | null>(null);
 
-  readonly actionOptions = (['NEW', 'CHANGED', 'REMOVED'] as const).map(value => ({
-    value,
-    label: ACTION_LABELS[value],
-  }));
   readonly categoryOptions = computed(() =>
-    [...new Set(this.proposals().map(p => p.category))].map(value => ({ value, label: categoryLabel(value) }))
+    groupByCategory(this.proposals()).map(g => ({ value: g.category, label: categoryLabel(g.category), count: g.proposals.length }))
   );
   readonly shown = computed(() =>
     this.proposals().filter(p => (!this.category() || p.category === this.category()) && (!this.action() || p.action === this.action()))
   );
-  readonly marked = computed(() => this.shown().filter(p => this.selected().has(p.id)).map(p => p.id));
-  readonly allMarked = computed(() => this.shown().length > 0 && this.marked().length === this.shown().length);
-  readonly approving = computed(() => [...this.drafts().values()].filter(d => d === 'APPROVE').length);
-  readonly rejecting = computed(() => this.drafts().size - this.approving());
+  readonly groups = computed(() => groupByCategory(this.shown()));
+  readonly stats = computed(() => reviewStats(this.proposals(), this.drafts()));
+  readonly step = computed(() => (this.confirming() ? 3 : currentStep(this.proposals().length, this.drafts().size)));
   readonly summary = computed(() => summarize(this.proposals(), this.drafts(), this.names(), this.choices()));
 
   ngOnInit(): void {
@@ -97,9 +92,17 @@ export class AdminDashboardComponent implements OnInit {
     this.choices.update(c => new Map(c).set(id, choice));
   }
 
-  decideMarked(decision: Decision): void {
-    this.drafts.update(d => withDecision(d, this.marked(), decision));
-    this.selected.update(s => without(s, this.marked()));
+  decideGroup(group: CategoryGroup, decision: Decision): void {
+    this.drafts.update(d => withDecision(d, group.proposals.map(p => p.id), decision));
+  }
+
+  toggleCategory(category: string): void {
+    this.category.update(c => (c === category ? null : category));
+  }
+
+  clearFilters(): void {
+    this.category.set(null);
+    this.action.set(null);
   }
 
   clearDrafts(): void {
@@ -116,15 +119,6 @@ export class AdminDashboardComponent implements OnInit {
       });
   }
 
-  toggle(id: string): void {
-    this.selected.update(s => toggled(s, id));
-  }
-
-  toggleAll(): void {
-    const ids = this.shown().map(p => p.id);
-    this.selected.update(s => (this.allMarked() ? without(s, ids) : withAll(s, ids)));
-  }
-
   logout(): void {
     this.auth.logout();
     this.router.navigate(['/admin/login']);
@@ -133,14 +127,13 @@ export class AdminDashboardComponent implements OnInit {
   private show(proposals: Proposal[], runs: ImportRun[]): void {
     this.proposals.set(proposals);
     this.runs.set(runs);
-    this.selected.set(new Set());
     this.drafts.update(d => onlyListed(d, proposals));
     this.names.update(n => onlyListed(n, proposals));
     this.choices.update(c => new Map(proposals.filter(hasManySources).map(p => [p.id, c.get(p.id) ?? defaultChoice(p)])));
   }
 
   private saved(): void {
-    const [approved, rejected] = [this.approving(), this.rejecting()];
+    const { approving: approved, rejecting: rejected } = this.stats();
     const done = new Set(this.drafts().keys());
     this.proposals.update(list => list.filter(p => !done.has(p.id)));
     this.clearDrafts();

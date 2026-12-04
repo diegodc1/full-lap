@@ -26,3 +26,26 @@ const CATEGORY_LABELS: Record<string, string> = {
 };
 
 export const categoryLabel = (key: string, fallback = key) => CATEGORY_LABELS[key] ?? fallback;
+
+const CATEGORY_MARKS: Record<string, { short: string; color: string }> = {
+  FORMULA1: { short: 'F1', color: '#E10600' },
+  FIA_FORMULA2: { short: 'F2', color: '#0090D0' },
+  FIA_FORMULA3: { short: 'F3', color: '#E9A23B' },
+  FORMULA_INDY: { short: 'INDY', color: '#2459D6' },
+  FORMULA_E: { short: 'FE', color: '#14B8A6' },
+  MOTO_GP: { short: 'GP', color: '#D92D4B' },
+  STOCK_CAR: { short: 'SC', color: '#F2C200' },
+  NASCAR_BRASIL: { short: 'NB', color: '#FF8A3D' },
+  PORSCHE_CUP: { short: 'PC', color: '#C9A16E' },
+  COPA_TRUCK: { short: 'CT', color: '#5CC657' },
+};
+
+/** Short name and colour that mark a category, like the app's category chips. */
+export const categoryMark = (key: string) =>
+  CATEGORY_MARKS[key] ?? { short: key.slice(0, 2), color: '#5B8CFF' };
+
+export const ACTION_ICONS: Record<ProposalAction, string> = {
+  NEW: 'pi pi-plus-circle',
+  CHANGED: 'pi pi-pencil',
+  REMOVED: 'pi pi-trash',
+};

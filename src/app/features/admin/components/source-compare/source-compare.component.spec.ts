@@ -17,13 +17,14 @@ class HostComponent {
 describe('SourceCompareComponent', () => {
   let fixture: ComponentFixture<HostComponent>;
   const el = () => fixture.nativeElement as HTMLElement;
-  const previewValue = (label: string) =>
-    [...el().querySelectorAll('app-snapshot-diff .diff-row')]
-      .find(r => r.querySelector('.label')?.textContent?.trim() === label)
-      ?.querySelector('.after')?.textContent?.trim();
+  const previewOf = (label: string) => {
+    const lines = [...el().querySelectorAll('.preview li, .preview .field')];
+    const line = lines.find(l => (l.querySelector('.name, dt')?.textContent ?? '').trim() === label);
+    return line?.querySelector('.time, dd')?.textContent?.replace(/\s+/g, ' ').trim();
+  };
   const radio = (label: string, source: number) =>
-    [...el().querySelectorAll('.compare .row')]
-      .find(r => r.querySelector('.label')?.textContent?.includes(label))!
+    [...el().querySelectorAll('fieldset')]
+      .find(f => f.querySelector('legend')?.textContent?.includes(label))!
       .querySelectorAll<HTMLInputElement>('input[type=radio]')[source];
   const click = (target: HTMLElement) => {
     target.click();
@@ -36,16 +37,22 @@ describe('SourceCompareComponent', () => {
   });
 
   it('updates the preview as soon as a field changes source', () => {
-    expect(previewValue('Corrida')).toBe('12/04 13:00');
+    expect(previewOf('Corrida')).toBe('12/04 13:00');
     click(radio('Corrida', 1));
-    expect(previewValue('Corrida')).toBe('12/04 14:00');
+    expect(previewOf('Corrida')).toBe('12/04 14:00');
     expect(fixture.componentInstance.choice().fields).toEqual({ 'session:RACE#1': 'b' });
   });
 
   it('follows "Usar esta fonte inteira"', () => {
     click(el().querySelectorAll<HTMLButtonElement>('.source button')[1]);
-    expect(previewValue('Datas')).toBe('11/04 a 12/04/2026');
-    expect(previewValue('Treino Livre 2')).toBe('11/04 12:00');
-    expect(previewValue('Corrida')).toBe('12/04 14:00');
+    expect(previewOf('Datas')).toBe('11/04 a 12/04/2026');
+    expect(previewOf('Treino Livre 2')).toBe('11/04 12:00');
+    expect(previewOf('Corrida')).toBe('12/04 14:00');
+  });
+
+  it('asks only about the fields the sources disagree on', () => {
+    const legends = [...el().querySelectorAll('legend')].map(l => l.textContent?.trim().split(/\s+/)[0]);
+    expect(legends.length).toBe(5);
+    expect(el().querySelector('.agree')?.textContent).toContain('Fim');
   });
 });

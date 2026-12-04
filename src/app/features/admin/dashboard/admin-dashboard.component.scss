@@ -1,66 +1,54 @@
-@use 'colors' as *;
+@use 'admin' as fl;
 
-.admin {
-  width: 100%;
-  max-width: 64rem;
-  margin: 0 auto;
+.admin { display: flex; flex-direction: column; gap: 1.5rem; width: 100%; max-width: 68rem; margin: 0 auto; padding: 1.5rem 0 2rem; color: fl.$text; }
+
+.hero {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 1.25rem 2rem;
+  padding: 1.75rem;
+  border-radius: fl.$radius-lg;
+  background: radial-gradient(120% 140% at 100% 0%, rgba(fl.$ink, 0.55), transparent 60%), fl.$card;
+  @include fl.edge;
 }
+.eyebrow { @include fl.label; color: fl.$accent; }
+.hero h1 { margin: 0.35rem 0; font-size: clamp(1.6rem, 3vw, 2.2rem); font-weight: 900; }
+.hero p { margin: 0; max-width: 38rem; color: fl.$text-soft; }
+.hero-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 0.5rem; }
+.steps { grid-column: 1 / -1; }
 
-.page-title {
-  margin: 0;
-  font-size: 1.75rem;
-  font-weight: 800;
-}
+.search-btn { @include fl.pill(fl.$ink, true); color: #fff; min-height: 3rem; padding: 0 1.5rem; }
+.logout { @include fl.pill(fl.$text-soft); box-shadow: none; }
+.logout:hover:not(:disabled) { background: fl.$raised; }
 
-.section-title {
-  margin: 0;
-  font-size: 1.25rem;
-  font-weight: 700;
-}
 
-.hint,
-.empty {
-  margin: 0;
-  color: $text-semi-dark-gray;
-}
+.chip { @include fl.pill(fl.$text-soft); min-height: 2.5rem; padding: 0 0.9rem 0 0.5rem; font-weight: 600; @include fl.edge; }
+.chip:first-child { padding-left: 0.9rem; }
+.chip[aria-pressed='true'] { background: fl.$ink; color: #fff; box-shadow: none; }
+.count { padding: 0 0.45rem; border-radius: 999px; background: rgba(#fff, 0.1); font-size: 0.8rem; }
+.mini-mark { transform: scale(0.65); margin: 0 -0.5rem; }
 
-.filters p-select {
-  min-width: 14rem;
-}
+.shortcuts { margin: -0.5rem 0 0; color: fl.$muted; font-size: 0.85rem; }
+.shortcuts i { margin-right: 0.3rem; }
+kbd { padding: 0.05rem 0.4rem; border-radius: 4px; background: fl.$quiet; color: fl.$text-soft; font: inherit; font-size: 0.75rem; }
 
-.confirm-bar {
-  position: sticky;
-  bottom: 1rem;
-  z-index: 3;
-  padding: 0.75rem 1rem;
-  border-radius: 12px;
-  background: $aux-color-dark;
-  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba($aux-color-primary, 0.6);
-  font-weight: 600;
-}
+.group-head { display: flex; align-items: center; gap: 0.9rem; padding-top: 0.5rem; }
+.group-title h2 { margin: 0; font-size: 1.35rem; font-weight: 800; }
+.group-title span { color: fl.$muted; font-size: 0.85rem; }
+.bulk { display: flex; gap: 0.5rem; }
+.bulk button { min-height: 2.25rem; padding: 0 0.9rem; font-size: 0.85rem; }
+.bulk-approve { @include fl.pill(fl.$success); }
+.bulk-reject { @include fl.pill(fl.$danger); }
 
-.batch {
-  position: sticky;
-  top: 0;
-  z-index: 2;
-  padding: 0.75rem 1rem;
-  border-radius: 12px;
-  background: $aux-color-dark;
+@media (max-width: 768px) {
+  .hero { grid-template-columns: 1fr; padding: 1.25rem; }
+  .hero-actions { flex-direction: row; align-items: center; }
+  .group-head { flex-wrap: wrap; }
+  .bulk { width: 100%; }
+  .bulk button { flex: 1; }
 }
 
 @media (max-width: 576px) {
-  .filters p-select {
-    flex: 1 1 100%;
-  }
-}
-
-// The site removes every border globally; keep checkbox and outlined button edges visible.
-:host ::ng-deep {
-  .p-checkbox-box {
-    box-shadow: inset 0 0 0 1.5px $text-semi-dark-gray;
-  }
-
-  .p-button-outlined {
-    box-shadow: inset 0 0 0 1px currentColor;
-  }
+  .admin { padding-top: 1rem; }
+  .shortcuts { display: none; }
 }

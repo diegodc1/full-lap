@@ -1,0 +1,71 @@
+// Full Lap look for the admin area, from the app's v2 design (lib/theme.dart).
+$bg: #061029;
+$card: #0F2149;
+$raised: #15295A;
+$quiet: #1A2C57;
+$border: #233A70;
+$text: #F3F6FC;
+$text-soft: #C5CEE0;
+$muted: #9AA6C2;
+$accent: #5B8CFF;
+$ink: #2459D6;
+$success: #5CC657;
+$amber: #FFB547;
+$danger: #FF6B81;
+
+$radius-sm: 8px;
+$radius-md: 14px;
+$radius-lg: 20px;
+
+// The site removes every border; edges are inset shadows.
+@mixin edge($color: $border, $width: 1px) {
+  box-shadow: inset 0 0 0 $width $color;
+}
+
+@mixin card {
+  background: $card;
+  border-radius: $radius-lg;
+  @include edge;
+}
+
+@mixin label {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+@mixin focus-ring {
+  &:focus-visible {
+    outline: 2px solid $accent;
+    outline-offset: 2px;
+  }
+}
+
+// Pill button: filled, or outlined in its colour.
+@mixin pill($color, $filled: false) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0 1.25rem;
+  border-radius: 999px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+  @include focus-ring;
+  @if $filled {
+    background: $color;
+    color: #061029;
+  } @else {
+    background: transparent;
+    color: $color;
+    @include edge($color, 1.5px);
+  }
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}

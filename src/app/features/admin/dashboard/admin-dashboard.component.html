@@ -2,65 +2,82 @@
 <app-search-dialog #search (finished)="afterSearch($event)" />
 <app-confirm-decisions [(visible)]="confirming" [summary]="summary()" [saving]="saving()" (confirm)="save()" />
 
-<div class="admin d-flex flex-column gap-5 py-4">
-  <header class="d-flex justify-content-between align-items-center flex-wrap gap-2">
-    <div>
-      <h1 class="page-title">Importação de calendários</h1>
-      <p class="hint">Horários em horário de Brasília.</p>
+<div class="admin">
+  <header class="hero">
+    <div class="hero-text">
+      <span class="eyebrow">Full Lap · Admin</span>
+      <h1>Aprovação de calendários</h1>
+      <p>Busque as categorias, revise cada proposta e confirme. Nada é gravado até você clicar em Confirmar. Horários de Brasília.</p>
     </div>
-    <div class="d-flex gap-2">
-      <p-button label="Buscar calendários" icon="pi pi-search" [loading]="search.running()" (onClick)="search.open()" />
-      <p-button label="Sair" icon="pi pi-sign-out" severity="secondary" [text]="true" (onClick)="logout()" />
+    <div class="hero-actions">
+      <button type="button" class="search-btn" [disabled]="search.running()" (click)="search.open()">
+        <i [class]="search.running() ? 'pi pi-spin pi-spinner' : 'pi pi-search'" aria-hidden="true"></i>
+        {{ search.running() ? 'Buscando…' : 'Buscar calendários' }}
+      </button>
+      <button type="button" class="logout" (click)="logout()"><i class="pi pi-sign-out" aria-hidden="true"></i>Sair</button>
     </div>
+    <app-flow-steps class="steps" [current]="step()" />
   </header>
 
-  <section class="d-flex flex-column gap-3">
-    <h2 class="section-title">Propostas pendentes ({{ proposals().length }})</h2>
-    <p class="hint">Escolha aprovar ou rejeitar em cada proposta. Nada é gravado até você clicar em Confirmar.</p>
-
-    <div class="filters d-flex flex-wrap gap-2">
-      <p-select [options]="categoryOptions()" optionLabel="label" optionValue="value" [showClear]="true"
-        placeholder="Todas as categorias" ariaLabel="Categoria"
-        [ngModel]="category()" (ngModelChange)="category.set($event)" />
-      <p-select [options]="actionOptions" optionLabel="label" optionValue="value" [showClear]="true"
-        placeholder="Todas as ações" ariaLabel="Ação"
-        [ngModel]="action()" (ngModelChange)="action.set($event)" />
-    </div>
-
-    @if (shown().length > 0) {
-      <div class="batch d-flex flex-wrap align-items-center gap-2">
-        <label class="d-flex align-items-center gap-2 me-auto" for="mark-all">
-          <p-checkbox inputId="mark-all" [binary]="true" [ngModel]="allMarked()" (onChange)="toggleAll()" />
-          <span>Marcar todas ({{ shown().length }})</span>
-        </label>
-        <p-button label="Rejeitar marcadas" icon="pi pi-times" severity="danger" [outlined]="true" size="small"
-          [disabled]="marked().length === 0 || saving()" (onClick)="decideMarked('REJECT')" />
-        <p-button [label]="'Aprovar marcadas (' + marked().length + ')'" icon="pi pi-check" severity="success"
-          [outlined]="true" size="small" [disabled]="marked().length === 0 || saving()" (onClick)="decideMarked('APPROVE')" />
-      </div>
-    }
-
-    @if (loading()) {
-      <div class="d-flex justify-content-center py-5"><p-progress-spinner ariaLabel="Carregando" /></div>
-    } @else {
-      @for (p of shown(); track p.id) {
-        <app-proposal-card [proposal]="p" [selected]="selected().has(p.id)" [decision]="drafts().get(p.id) ?? null"
-          [choice]="choices().get(p.id) ?? null" [disabled]="saving()" (toggle)="toggle(p.id)"
-          (decide)="decide(p.id, $event)" (rename)="rename(p.id, $event)" (choiceChange)="choose(p.id, $event)" />
-      } @empty {
-        <p class="empty">Nenhuma proposta pendente{{ category() || action() ? ' com esses filtros' : '' }}.</p>
+  @if (loading()) {
+    <div class="d-flex flex-column gap-3" aria-busy="true" aria-label="Carregando propostas">
+      <p-skeleton height="5.5rem" borderRadius="14px" />
+      @for (i of [1, 2, 3]; track i) {
+        <p-skeleton height="12rem" borderRadius="20px" />
       }
+    </div>
+  } @else if (proposals().length === 0) {
+    <app-empty-state icon="pi pi-inbox" title="Nada para revisar"
+      text="Busque os calendários das categorias que quiser. As propostas aparecem aqui para você aprovar ou rejeitar.">
+      <button type="button" class="search-btn" (click)="search.open()"><i class="pi pi-search" aria-hidden="true"></i>Buscar calendários</button>
+    </app-empty-state>
+  } @else {
+    <app-review-summary [stats]="stats()" [action]="action()" (actionChange)="action.set($event)" />
+
+    <nav class="d-flex flex-wrap gap-2" aria-label="Filtrar por categoria">
+      <button type="button" class="chip" [attr.aria-pressed]="!category()" (click)="category.set(null)">
+        Todas <span class="count">{{ proposals().length }}</span>
+      </button>
+      @for (c of categoryOptions(); track c.value) {
+        <button type="button" class="chip" [attr.aria-pressed]="category() === c.value" (click)="toggleCategory(c.value)">
+          <app-category-mark class="mini-mark" [category]="c.value" />{{ c.label }} <span class="count">{{ c.count }}</span>
+        </button>
+      }
+    </nav>
+
+    <p class="shortcuts"><i class="pi pi-info-circle" aria-hidden="true"></i>
+      Atalhos com uma proposta em foco: <kbd>↑</kbd> <kbd>↓</kbd> navegam, <kbd>A</kbd> aprova, <kbd>R</kbd> rejeita.</p>
+
+    @for (g of groups(); track g.category) {
+      <section class="d-flex flex-column gap-3" [attr.aria-labelledby]="'cat-' + g.category">
+        <header class="group-head">
+          <app-category-mark [category]="g.category" />
+          <div class="group-title d-flex flex-column me-auto">
+            <h2 [id]="'cat-' + g.category">{{ g.label }}</h2>
+            <span>{{ g.proposals.length }} {{ g.proposals.length === 1 ? 'proposta' : 'propostas' }}</span>
+          </div>
+          <div class="bulk">
+            <button type="button" class="bulk-reject" [disabled]="saving()" (click)="decideGroup(g, 'REJECT')">Rejeitar todas</button>
+            <button type="button" class="bulk-approve" [disabled]="saving()" (click)="decideGroup(g, 'APPROVE')">Aprovar todas</button>
+          </div>
+        </header>
+        @for (p of g.proposals; track p.id) {
+          <app-proposal-card [proposal]="p" [decision]="drafts().get(p.id) ?? null" [choice]="choices().get(p.id) ?? null"
+            [disabled]="saving()" (decide)="decide(p.id, $event)" (rename)="rename(p.id, $event)"
+            (choiceChange)="choose(p.id, $event)" />
+        }
+      </section>
+    } @empty {
+      <app-empty-state icon="pi pi-filter-slash" title="Nada com esses filtros" text="Tire um filtro para ver as outras propostas.">
+        <button type="button" class="logout" (click)="clearFilters()">Limpar filtros</button>
+      </app-empty-state>
     }
-  </section>
+  }
 
   <app-run-history [runs]="runs()" />
 
   @if (drafts().size > 0) {
-    <div class="confirm-bar d-flex flex-wrap align-items-center gap-2" role="region" aria-label="Decisões a gravar">
-      <span class="me-auto">{{ approving() }} para aprovar · {{ rejecting() }} para rejeitar</span>
-      <p-button label="Desfazer escolhas" severity="secondary" [text]="true" size="small" [disabled]="saving()"
-        (onClick)="clearDrafts()" />
-      <p-button label="Confirmar" icon="pi pi-check" [loading]="saving()" (onClick)="confirming.set(true)" />
-    </div>
+    <app-confirm-bar [stats]="stats()" [picked]="drafts().size" [saving]="saving()" (undo)="clearDrafts()"
+      (confirm)="confirming.set(true)" />
   }
 </div>
