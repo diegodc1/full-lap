@@ -1,10 +1,10 @@
-<div class="sub-header-container">
+<div class="sub-header-container fl-dark">
   <div class="fl-container">
     <nav class="categories-nav" #categoriesContainer aria-label="Categorias">
       
-      <button #chip
-        *ngFor="let category of visibleCategories" 
-        class="fl-chip"
+      <button #chip type="button"
+        *ngFor="let category of visibleCategories"
+        class="item"
         [attr.aria-current]="isCategoryActive(category.value) ? 'page' : null"
         [class.active]="isCategoryActive(category.value)"
         [class.disabled]="category.disabled"
@@ -12,10 +12,10 @@
         {{ category.label }}
         <span *ngIf="category.badge" class="badge">{{ category.badge }}</span>
       </button>
-      
-            <div *ngIf="overflowCategories.length > 0" class="dropdown-container">
-        <button 
-          class="fl-chip dropdown-toggle"
+
+      <div *ngIf="overflowCategories.length > 0" class="dropdown-container">
+        <button type="button"
+          class="item dropdown-toggle"
           (click)="toggleDropdown()"
           [attr.aria-expanded]="showDropdown"
           [class.active]="showDropdown">

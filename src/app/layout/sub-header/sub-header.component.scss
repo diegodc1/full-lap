@@ -1,56 +1,96 @@
 @use 'theme' as fl;
 
+:host {
+  position: sticky;
+  top: 4rem;
+  z-index: 99;
+  display: block;
+  margin-bottom: 1.25rem;
+}
+
 .sub-header-container {
-  margin-bottom: 2rem;
-  background: fl.$bg;
+  background: fl.$surface;
+  box-shadow: inset 0 -1px 0 fl.$border;
 }
 
 .categories-nav {
   display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.65rem 0;
+  align-items: stretch;
+  height: 2.75rem;
+  margin-left: -0.875rem;
 }
 
-.fl-chip .badge,
-.dropdown-item .badge {
-  @include fl.pill(fl.$orange);
-}
-
-.fl-chip.disabled,
-.dropdown-item.disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.dropdown-item {
+.item {
+  position: relative;
   display: flex;
+  flex-shrink: 0;
   align-items: center;
   gap: 0.4rem;
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: fl.$text-soft;
+  padding: 0 0.875rem;
+  border: 0;
   background: transparent;
+  color: fl.$muted;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
   cursor: pointer;
+  transition: color 0.15s;
+
+  &::after {
+    content: '';
+    position: absolute;
+    left: 0.875rem;
+    right: 0.875rem;
+    bottom: 0;
+    height: 2px;
+    background: fl.$accent;
+    transform: skewX(-24deg) scaleX(0);
+    transform-origin: left;
+    transition: transform 0.2s ease;
+  }
+
+  &:hover:not(.disabled) {
+    color: fl.$text;
+  }
 
   &.active {
-    background: fl.$ink;
-    color: #fff;
+    color: fl.$text;
+
+    &::after {
+      transform: skewX(-24deg) scaleX(1);
+    }
   }
+
+  &:focus-visible {
+    outline: 2px solid fl.$accent;
+    outline-offset: -4px;
+  }
+
+  &.disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+.badge {
+  @include fl.pill(fl.$orange);
 }
 
 .dropdown-container {
   position: relative;
+  display: flex;
   flex-shrink: 0;
 }
 
 .dropdown-toggle {
-  &::after {
+  &.active::after {
     display: none;
   }
 
   .pi-chevron-down {
-    font-size: 0.75rem;
+    font-size: 0.7rem;
     transition: transform 0.2s ease;
 
     &.rotated {
@@ -62,28 +102,48 @@
 .dropdown-menu {
   display: block;
   position: absolute;
-  top: calc(100% + 0.4rem);
-  left: 0;
+  top: 100%;
+  right: 0;
   z-index: 1000;
   min-width: 13rem;
   max-height: 60vh;
   overflow-y: auto;
   padding: 0.35rem;
-  background: fl.$raised;
-  border-radius: fl.$radius-md;
-  @include fl.edge;
-  box-shadow: inset 0 0 0 1px fl.$border, 0 12px 32px rgba(0, 0, 0, 0.4);
+  background: fl.$surface;
+  border-radius: fl.$radius-sm;
+  box-shadow: inset 0 0 0 1px fl.$border, 0 8px 20px rgba(0, 0, 0, 0.35);
 }
 
 .dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
   width: 100%;
   padding: 0.6rem 0.75rem;
-  border-radius: fl.$radius-sm;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: fl.$text-soft;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
   text-align: left;
+  text-transform: uppercase;
+  cursor: pointer;
 
   &:hover:not(.disabled):not(.active) {
-    background: fl.$quiet;
+    background: fl.$raised;
     color: fl.$text;
+  }
+
+  &.active {
+    color: fl.$text;
+    box-shadow: inset 2px 0 0 fl.$accent;
+  }
+
+  &.disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
   }
 }
 
@@ -93,11 +153,7 @@
   z-index: 999;
 }
 
-@include fl.phone {
-  .sub-header-container {
-    margin-bottom: 1.25rem;
-  }
-
+@media (max-width: 768px) {
   .categories-nav {
     overflow-x: auto;
     scrollbar-width: none;
@@ -106,19 +162,22 @@
       display: none;
     }
   }
+}
+
+@include fl.phone {
+  :host {
+    top: 3.5rem;
+    margin-bottom: 1rem;
+  }
 
   .categories-nav {
+    height: 2.5rem;
     scroll-snap-type: x proximity;
     scroll-behavior: smooth;
     scroll-padding-inline: 1rem;
   }
 
-  .fl-chip {
+  .item {
     scroll-snap-align: center;
-  }
-
-  .dropdown-menu {
-    left: auto;
-    right: 0;
   }
 }
