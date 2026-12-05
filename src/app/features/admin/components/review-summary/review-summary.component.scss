@@ -1,0 +1,88 @@
+@use 'admin' as fl;
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(0, 1.6fr);
+  gap: 0.75rem;
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.25rem;
+  min-height: 5.5rem;
+  padding: 0.9rem 1rem;
+  border-radius: fl.$radius-md;
+  background: fl.$card;
+  color: fl.$text;
+  text-align: left;
+  font: inherit;
+  @include fl.edge;
+}
+
+.value {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1.75rem;
+  font-weight: 900;
+  line-height: 1;
+
+  i { font-size: 1rem; }
+}
+
+.name {
+  @include fl.label;
+  color: fl.$muted;
+}
+
+.filter {
+  cursor: pointer;
+  transition: background 0.15s, box-shadow 0.15s;
+  @include fl.focus-ring;
+
+  &:hover { background: fl.$raised; }
+}
+
+@each $tone, $color in (new: fl.$success, changed: fl.$amber, removed: fl.$danger) {
+  .#{$tone} .value { color: $color; }
+  .#{$tone}[aria-pressed='true'] {
+    background: fl.fade($color, 14%);
+    @include fl.edge($color, 2px);
+  }
+}
+
+.picks-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  font-weight: 800;
+
+  i { margin-right: 0.35rem; }
+}
+
+.approve { color: fl.$success; }
+.reject { color: fl.$danger; }
+
+.bar {
+  height: 0.45rem;
+  margin: 0.35rem 0;
+  border-radius: 999px;
+  background: fl.$quiet;
+  overflow: hidden;
+
+  span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, fl.$ink, fl.$accent);
+    transition: width 0.25s;
+  }
+}
+
+@media (max-width: 768px) {
+  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .picks { grid-column: 1 / -1; }
+  .tile { min-height: 4.5rem; }
+}

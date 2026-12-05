@@ -1,0 +1,22 @@
+<div class="tiles">
+  <div class="tile total">
+    <span class="value">{{ stats().total }}</span>
+    <span class="name">Pendentes</span>
+  </div>
+  @for (f of filters; track f.action) {
+    <button type="button" class="tile filter" [class]="'tile filter ' + f.tone" [attr.aria-pressed]="action() === f.action"
+      [attr.aria-label]="'Mostrar só ' + f.label.toLowerCase() + ': ' + stats().byAction[f.action]" (click)="toggle(f.action)">
+      <span class="value"><i [class]="icons[f.action]" aria-hidden="true"></i>{{ stats().byAction[f.action] }}</span>
+      <span class="name">{{ f.label }}</span>
+    </button>
+  }
+  <div class="tile picks">
+    <div class="picks-line">
+      <span class="approve"><i class="pi pi-check" aria-hidden="true"></i>{{ stats().approving }} aprovar</span>
+      <span class="reject"><i class="pi pi-times" aria-hidden="true"></i>{{ stats().rejecting }} rejeitar</span>
+    </div>
+    <div class="bar" role="progressbar" [attr.aria-valuenow]="progress()" aria-valuemin="0" aria-valuemax="100"
+      aria-label="Propostas revisadas"><span [style.width.%]="progress()"></span></div>
+    <span class="name">{{ progress() }}% revisado</span>
+  </div>
+</div>

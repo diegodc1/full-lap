@@ -1,0 +1,32 @@
+@use 'colors' as *;
+
+.login {
+  width: 100%;
+  max-width: 24rem;
+  margin: 3rem auto;
+  padding: 2rem;
+  border-radius: 16px;
+  background: $secondary-color;
+}
+
+.title {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+
+.hint {
+  margin: 0.25rem 0 0;
+  color: $text-semi-dark-gray;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.9rem;
+
+  input {
+    width: 100%;
+  }
+}

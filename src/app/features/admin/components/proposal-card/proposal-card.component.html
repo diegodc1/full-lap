@@ -1,0 +1,62 @@
+<article class="card" tabindex="0" [class.approve]="decision() === 'APPROVE'" [class.reject]="decision() === 'REJECT'"
+  [class]="'card ' + proposal().action.toLowerCase()" [attr.aria-labelledby]="'title-' + proposal().id">
+  <header class="head">
+    <div class="titles">
+      <app-action-tag [action]="proposal().action" />
+      <h3 class="title" [id]="'title-' + proposal().id">{{ title() }}</h3>
+      <p class="meta">
+        @if (dates()) {
+          <span><i class="pi pi-calendar" aria-hidden="true"></i>{{ dates() }}</span>
+        }
+        @if (event()?.location; as place) {
+          <span><i class="pi pi-map-marker" aria-hidden="true"></i>{{ place }}</span>
+        }
+        @if (sources().length === 1) {
+          <span class="source"><i class="pi pi-globe" aria-hidden="true"></i><app-source-badge [source]="sources()[0]" /></span>
+        } @else if (sources().length > 1) {
+          <span class="source"><i class="pi pi-clone" aria-hidden="true"></i>{{ sources().length }} fontes</span>
+        }
+      </p>
+    </div>
+    @if (decision(); as d) {
+      <span class="stamp" role="status">
+        <i [class]="d === 'APPROVE' ? 'pi pi-check-circle' : 'pi pi-times-circle'" aria-hidden="true"></i>
+        {{ d === 'APPROVE' ? 'Vai aprovar' : 'Vai rejeitar' }}
+      </span>
+    }
+  </header>
+
+  @if (!decision()) {
+    <div class="body">
+      @if (compare()) {
+        <app-source-compare [proposal]="proposal()" [choice]="choice()!" [disabled]="disabled()"
+          (choiceChange)="choiceChange.emit($event)" />
+      } @else {
+        <app-change-list [rows]="rows()" [action]="proposal().action" />
+      }
+
+      @if (isNew()) {
+        <label class="rename" [for]="'name-' + proposal().id">
+          <span>Nome no calendário</span>
+          <input pInputText [id]="'name-' + proposal().id" [ngModel]="name()" (ngModelChange)="onName($event)"
+            maxlength="150" [disabled]="disabled()" />
+        </label>
+      }
+    </div>
+  }
+
+  <footer class="actions" role="group" [attr.aria-label]="'Decisão sobre ' + title()">
+    @if (decision()) {
+      <button type="button" class="undo" [disabled]="disabled()" (click)="undo()">
+        <i class="pi pi-undo" aria-hidden="true"></i>Desfazer
+      </button>
+    } @else {
+      <button type="button" class="reject-btn" [disabled]="disabled()" (click)="choose('REJECT')">
+        <i class="pi pi-times" aria-hidden="true"></i>Rejeitar <kbd aria-hidden="true">R</kbd>
+      </button>
+      <button type="button" class="approve-btn" [disabled]="disabled()" (click)="choose('APPROVE')">
+        <i class="pi pi-check" aria-hidden="true"></i>Aprovar <kbd aria-hidden="true">A</kbd>
+      </button>
+    }
+  </footer>
+</article>
