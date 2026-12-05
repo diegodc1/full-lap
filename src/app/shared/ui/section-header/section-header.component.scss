@@ -1,0 +1,22 @@
+@use 'theme' as fl;
+
+:host {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+h1, h2 {
+  margin: 0;
+  font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.2rem);
+  line-height: 1.1;
+}
+
+.sub {
+  max-width: 48rem;
+  margin: 0.4rem 0 0;
+  color: fl.$muted;
+  font-weight: 600;
+}

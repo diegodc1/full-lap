@@ -1,33 +1,136 @@
 @use "bootstrap/scss/bootstrap";
-@use 'colors' as *;
+@use 'theme' as fl;
 
-@import url('https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100..900;1,100..900&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@0,100..900;1,100..900&display=swap');
 @import 'material-symbols/rounded.css';
 @import 'primeicons/primeicons.css';
 
-
-
-
-
 * {
-    // font-family: "Roboto", sans-serif;
-    font-family: "Exo 2", sans-serif;
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-    border: none !important;
-    color: $text-primary-color;
+  font-family: "Exo 2", sans-serif;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  border: none !important;
+  color: fl.$text;
+}
+
+html {
+  color-scheme: dark;
 }
 
 body {
   height: 100%;
-    background-color: $base-color;
-    border: none !important;
+  background: fl.$bg;
+  -webkit-font-smoothing: antialiased;
 }
 
 app-root {
   display: flex;
   flex-direction: column;
   flex: 1;
+  min-height: 100vh;
 }
+
+h1, h2, h3 {
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+a, button, input, [tabindex] {
+  &:focus-visible {
+    @include fl.focus-ring;
+  }
+}
+
+::selection {
+  background: rgba(fl.$accent, 0.35);
+}
+
+.material-symbols-rounded {
+  color: inherit;
+}
+
+.p-progressspinner-circle {
+  stroke: fl.$accent !important;
+}
+
+.fl-container {
+  width: 100%;
+  max-width: fl.$container;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+
+  @include fl.phone {
+    padding: 0 1rem;
+  }
+}
+
+.fl-empty {
+  @include fl.card;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 2rem 1rem;
+  text-align: center;
+  color: fl.$muted;
+
+  .material-symbols-rounded {
+    font-size: 2.5rem;
+    color: fl.$accent;
+  }
+}
+
+.fl-skeleton {
+  min-height: 11rem;
+  border-radius: fl.$radius-lg;
+  background: linear-gradient(90deg, fl.$card 0%, fl.$raised 50%, fl.$card 100%) 0 0 / 200% 100%;
+  animation: fl-shimmer 1.2s linear infinite;
+}
+
+@keyframes fl-shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+.fl-input {
+  padding: 0.7rem 1rem;
+  border-radius: fl.$radius-md;
+  background: fl.$raised;
+  @include fl.edge;
+  outline: none;
+
+  &:focus {
+    @include fl.edge(fl.$accent);
+  }
+}
+
+.fl-btn {
+  padding: 0.6rem 0.9rem;
+  border-radius: 999px;
+  background: fl.$raised;
+  @include fl.edge;
+  color: fl.$text-soft;
+  font-weight: 700;
+  cursor: pointer;
+
+  &.selected,
+  &.primary {
+    background: fl.$ink;
+    box-shadow: none;
+    color: #fff;
+  }
+}
+
+.fl-icon-tile {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: fl.$radius-md;
+  background: rgba(fl.$accent, 0.16);
+  color: fl.$accent;
+}
+
