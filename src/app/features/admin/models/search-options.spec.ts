@@ -22,8 +22,8 @@ const cat = (overrides: Partial<ImportCategory> = {}): ImportCategory => ({
 });
 
 describe('search-options', () => {
-  it('lists previous, current and next season years', () => {
-    expect(seasonYears(NOW)).toEqual([2025, 2026, 2027]);
+  it('lists season years from 2020 through current year + 2', () => {
+    expect(seasonYears(NOW)).toEqual([2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027, 2028]);
   });
 
   it('falls back to legacy single source when sources array is absent', () => {

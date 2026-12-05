@@ -45,6 +45,13 @@ const RUN_RESULT: ImportRun = {
   finishedAt: '2026-12-05T18:01:00Z',
   proposalsCreated: 4,
   error: null,
+  warnings: [
+    {
+      category: 'FORMULA1',
+      source: 'sportstimes',
+      message: 'Fórmula 1 2027: nenhum calendário publicado encontrado',
+    },
+  ],
   notes: [
     'COPA_TRUCK (2026): 4 eventos válidos em 1 fontes (1200 in / 2100 out tokens, US$ 0.0021)',
     'COPA_TRUCK (2026): 1 eventos descartados na validação',
@@ -74,9 +81,16 @@ describe('SearchDialogComponent', () => {
     fixture.detectChanges();
   });
 
-  it('defaults season year to current year and selects both sources', () => {
-    expect(component.selectedYear()).toBe(new Date().getFullYear());
+  it('defaults season year to current year in the select list (2020..year+2) and selects both sources', () => {
+    const currentYear = new Date().getFullYear();
+    expect(component.selectedYear()).toBe(currentYear);
     expect([...component.selectedSources()]).toEqual(['sportstimes', 'gemini']);
+
+    const select = fixture.nativeElement.querySelector('#season-year') as HTMLSelectElement | null;
+    expect(select).not.toBeNull();
+    const values = Array.from(select!.options).map(o => o.textContent?.trim());
+    expect(values[0]).toBe('2020');
+    expect(values[values.length - 1]).toBe(String(currentYear + 2));
   });
 
   it('shows category sources, displays unlock date and disables locked Gemini-only category', () => {
@@ -106,6 +120,8 @@ describe('SearchDialogComponent', () => {
 
     expect(api.run).toHaveBeenCalledWith(['FORMULA1'], 2027, ['sportstimes']);
     const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
+    expect(text).toContain('Aviso da busca');
+    expect(text).toContain('Fórmula 1 2027: nenhum calendário publicado encontrado');
     expect(text).toContain('Observações da rodada');
     expect(text).toContain('1200 in / 2100 out tokens');
     expect(text).toContain('descartados na validação');
