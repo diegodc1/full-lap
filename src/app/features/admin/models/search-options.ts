@@ -27,11 +27,17 @@ const DATE_FMT = new Intl.DateTimeFormat('pt-BR', {
   timeZone: 'America/Sao_Paulo',
 });
 
+const FIRST_SEASON_YEAR = 2020;
+
 export const sourceLabel = (key: string): string => SOURCE_LABELS[key.toLowerCase()] ?? key;
 
 export function seasonYears(now = new Date()): number[] {
-  const current = now.getFullYear();
-  return [current - 1, current, current + 1];
+  const last = Math.max(FIRST_SEASON_YEAR, now.getFullYear() + 2);
+  const years: number[] = [];
+  for (let year = FIRST_SEASON_YEAR; year <= last; year++) {
+    years.push(year);
+  }
+  return years;
 }
 
 export function categorySources(category: ImportCategory): string[] {

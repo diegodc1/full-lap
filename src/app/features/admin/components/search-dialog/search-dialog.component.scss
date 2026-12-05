@@ -10,31 +10,54 @@
   margin: 0;
   padding: 0;
 
-  legend {
+  legend,
+  .section-label {
+    display: block;
     margin-bottom: 0.5rem;
     @include fl.label;
     color: fl.$accent;
   }
 }
 
-.year-pills {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
+.select-wrap {
+  position: relative;
+  display: inline-block;
+  width: 100%;
+  max-width: 12rem;
 }
 
-.year-pill {
-  @include fl.pill(fl.$text-soft);
-  min-height: 2.25rem;
-  padding: 0 1rem;
-  font-size: 0.9rem;
+.year-select {
+  width: 100%;
+  appearance: none;
+  padding: 0.55rem 2.25rem 0.55rem 0.85rem;
+  border-radius: fl.$radius-sm;
+  background: fl.$raised;
   @include fl.edge;
+  color: fl.$text;
+  font: inherit;
+  font-weight: 700;
+  font-size: 0.95rem;
+  cursor: pointer;
+  outline: none;
 
-  &[aria-checked='true'] {
-    background: fl.$ink;
-    color: #fff;
-    box-shadow: none;
+  &:focus-visible {
+    @include fl.edge(fl.$accent, 1.5px);
   }
+
+  option {
+    background: fl.$card;
+    color: fl.$text;
+  }
+}
+
+.select-caret {
+  position: absolute;
+  right: 0.75rem;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  font-size: 0.8rem;
+  color: fl.$muted;
 }
 
 .sources-row {

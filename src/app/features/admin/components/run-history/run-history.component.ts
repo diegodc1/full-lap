@@ -3,6 +3,7 @@ import { TagModule } from 'primeng/tag';
 import { ImportRun, RunStatus } from '../../models/import.model';
 import { categoryLabel, RUN_STATUS_LABELS } from '../../models/import-labels';
 import { RunNotesComponent } from '../run-notes/run-notes.component';
+import { RunWarningsComponent } from '../run-warnings/run-warnings.component';
 
 const SEVERITY: Record<RunStatus, 'info' | 'success' | 'danger'> = {
   RUNNING: 'info',
@@ -20,7 +21,7 @@ const WHEN = new Intl.DateTimeFormat('pt-BR', {
 @Component({
   selector: 'app-run-history',
   standalone: true,
-  imports: [TagModule, RunNotesComponent],
+  imports: [TagModule, RunNotesComponent, RunWarningsComponent],
   templateUrl: './run-history.component.html',
   styleUrl: './run-history.component.scss',
 })

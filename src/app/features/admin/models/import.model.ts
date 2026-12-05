@@ -70,6 +70,12 @@ export interface ApproveItem {
   merge?: { base: string; fields: Record<string, string> };
 }
 
+export interface ImportRunWarning {
+  category: string;
+  source: string;
+  message: string;
+}
+
 export interface ImportRun {
   id: string;
   source: string;
@@ -79,6 +85,7 @@ export interface ImportRun {
   proposalsCreated: number | null;
   error: string | null;
   notes?: string | null;
+  warnings?: ImportRunWarning[] | null;
   categories: string[];
 }
 

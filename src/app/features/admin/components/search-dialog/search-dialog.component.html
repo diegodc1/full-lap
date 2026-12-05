@@ -12,6 +12,9 @@
     <div class="state" role="status">
       <p-tag [value]="statusLabel()" [severity]="failed() ? 'danger' : 'success'" />
       <p class="result-text">{{ resultText() }}</p>
+      @if (hasWarnings()) {
+        <app-run-warnings [warnings]="result()?.warnings" />
+      }
       @if (hasNotes()) {
         <div class="notes-box">
           <span class="group-label">Observações da rodada</span>
@@ -23,17 +26,18 @@
     <div class="state"><p-progress-spinner ariaLabel="Carregando categorias" styleClass="spinner" /></div>
   } @else {
     <div class="form-sections">
-      <fieldset class="section">
-        <legend>Ano da temporada</legend>
-        <div class="year-pills" role="radiogroup" aria-label="Ano da temporada">
-          @for (year of years; track year) {
-            <button type="button" class="year-pill" role="radio"
-              [attr.aria-checked]="selectedYear() === year" (click)="pickYear(year)">
-              {{ year }}
-            </button>
-          }
+      <div class="section">
+        <label class="section-label" for="season-year">Ano da temporada</label>
+        <div class="select-wrap">
+          <select id="season-year" class="year-select" aria-label="Ano da temporada"
+            [ngModel]="selectedYear()" (ngModelChange)="pickYear($event)">
+            @for (year of years; track year) {
+              <option [ngValue]="year">{{ year }}</option>
+            }
+          </select>
+          <i class="pi pi-chevron-down select-caret" aria-hidden="true"></i>
         </div>
-      </fieldset>
+      </div>
 
       <fieldset class="section">
         <legend>Fontes da busca</legend>

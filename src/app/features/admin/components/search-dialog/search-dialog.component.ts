@@ -22,12 +22,16 @@ import {
 } from '../../models/search-options';
 import { AdminImportService } from '../../services/admin-import.service';
 import { RunNotesComponent } from '../run-notes/run-notes.component';
+import { RunWarningsComponent } from '../run-warnings/run-warnings.component';
 
-/** Picks season year, sources and categories to search, then displays the run outcome and notes. */
+/** Picks season year, sources and categories to search, then displays the run outcome, warnings and notes. */
 @Component({
   selector: 'app-search-dialog',
   standalone: true,
-  imports: [FormsModule, ButtonModule, CheckboxModule, DialogModule, ProgressSpinnerModule, TagModule, RunNotesComponent],
+  imports: [
+    FormsModule, ButtonModule, CheckboxModule, DialogModule, ProgressSpinnerModule, TagModule,
+    RunNotesComponent, RunWarningsComponent,
+  ],
   templateUrl: './search-dialog.component.html',
   styleUrl: './search-dialog.component.scss',
 })
@@ -67,6 +71,7 @@ export class SearchDialogComponent {
   });
   readonly statusLabel = computed(() => RUN_STATUS_LABELS[this.result()?.status ?? 'RUNNING']);
   readonly failed = computed(() => this.result()?.status === 'FAILED');
+  readonly hasWarnings = computed(() => (this.result()?.warnings ?? []).some(w => Boolean(w?.message?.trim())));
   readonly hasNotes = computed(() => parseRunNotes(this.result()?.notes).length > 0);
   readonly resultText = computed(() => {
     const run = this.result();
@@ -84,8 +89,9 @@ export class SearchDialogComponent {
     this.loadCategories();
   }
 
-  pickYear(year: number): void {
-    this.selectedYear.set(year);
+  pickYear(year: number | string): void {
+    const parsed = Number(year);
+    if (Number.isInteger(parsed)) this.selectedYear.set(parsed);
   }
 
   toggleSource(sourceKey: string): void {

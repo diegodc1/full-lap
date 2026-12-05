@@ -14,6 +14,9 @@
           @if (run.error) {
             <span class="error">{{ run.error }}</span>
           }
+          @if (run.warnings?.length) {
+            <app-run-warnings class="run-warnings" [warnings]="run.warnings" />
+          }
           @if (run.notes) {
             <app-run-notes class="run-notes" [notes]="run.notes" />
           }
