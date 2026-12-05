@@ -78,14 +78,33 @@ export interface ImportRun {
   finishedAt: string | null;
   proposalsCreated: number | null;
   error: string | null;
+  notes?: string | null;
   categories: string[];
 }
 
-/** A category the import can search. */
+export type ImportSourceKey = 'sportstimes' | 'gemini';
+
+export interface ImportCategoryAiSettings {
+  enabled: boolean;
+  referenceUrls: string[];
+  lastSearchAt: string | null;
+  availableAt: string | null;
+}
+
+/** A category the import can search, with its available sources and AI lock info. */
 export interface ImportCategory {
   category: string;
   name: string;
-  source: string;
+  source: string | null;
+  sources?: string[];
+  searchable?: boolean;
+  ai?: ImportCategoryAiSettings | null;
+}
+
+export interface RunImportRequest {
+  categories: string[];
+  year?: number | null;
+  sources?: string[];
 }
 
 /** `name` renames a new event. Applied in one transaction. */

@@ -2,7 +2,7 @@ import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
-import { DecideRequest, ImportCategory, ImportRun, Proposal } from '../models/import.model';
+import { DecideRequest, ImportCategory, ImportRun, Proposal, RunImportRequest } from '../models/import.model';
 
 @Injectable({ providedIn: 'root' })
 export class AdminImportService {
@@ -17,8 +17,11 @@ export class AdminImportService {
     return this.http.get<ImportRun[]>(`${this.url}/runs`);
   }
 
-  run(categories: string[]): Observable<ImportRun> {
-    return this.http.post<ImportRun>(`${this.url}/run`, { categories });
+  run(categories: string[], year?: number | null, sources?: string[]): Observable<ImportRun> {
+    const body: RunImportRequest = { categories };
+    if (year != null) body.year = year;
+    if (sources && sources.length > 0) body.sources = sources;
+    return this.http.post<ImportRun>(`${this.url}/run`, body);
   }
 
   pendingProposals(): Observable<Proposal[]> {

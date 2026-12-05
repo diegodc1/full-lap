@@ -77,7 +77,11 @@ export class AdminDashboardComponent implements OnInit {
   }
 
   afterSearch(run: ImportRun): void {
-    if (run.status !== 'FAILED') this.reload();
+    if (run.status !== 'FAILED') {
+      this.reload();
+    } else {
+      this.runs.update(list => [run, ...list.filter(r => r.id !== run.id)]);
+    }
   }
 
   decide(id: string, decision: Decision | null): void {

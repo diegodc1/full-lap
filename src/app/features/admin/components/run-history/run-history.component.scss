@@ -49,6 +49,10 @@
   overflow-wrap: anywhere;
 }
 
+.run-notes {
+  grid-column: 1 / -1;
+}
+
 @media (max-width: 576px) {
   .run {
     grid-template-columns: 1fr auto;
