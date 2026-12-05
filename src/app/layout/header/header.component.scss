@@ -1,101 +1,174 @@
 @use 'theme' as fl;
 
-.bar {
+:host {
   position: sticky;
   top: 0;
   z-index: 100;
+  display: block;
+}
+
+.bar {
   background: fl.$bg;
   box-shadow: inset 0 -1px 0 fl.$border;
 }
 
 .inner {
   display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  min-height: 4.5rem;
+  align-items: stretch;
+  gap: 2.5rem;
+  height: 4rem;
 }
 
 .logo {
-  margin-right: auto;
+  display: flex;
+  align-items: center;
 
   img {
     display: block;
-    width: 8.5rem;
+    width: 8rem;
     height: auto;
   }
 }
 
 .menu {
   display: flex;
-  gap: 0.25rem;
-  padding: 0.3rem;
-  border-radius: 999px;
-  background: fl.$raised;
-  @include fl.edge;
+  margin-right: auto;
 
   a {
+    position: relative;
     display: flex;
     align-items: center;
-    gap: 0.4rem;
-    height: 2.5rem;
     padding: 0 1rem;
-    border-radius: 999px;
     color: fl.$muted;
-    font-weight: 600;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
     text-decoration: none;
-    transition: background 0.15s, color 0.15s;
+    transition: color 0.15s;
+
+    &::after {
+      content: '';
+      position: absolute;
+      left: 1rem;
+      right: 1rem;
+      bottom: 0;
+      height: 3px;
+      background: fl.$accent;
+      transform: skewX(-24deg) scaleX(0);
+      transform-origin: left;
+      transition: transform 0.2s ease;
+    }
 
     &:hover {
       color: fl.$text;
     }
 
     &.active {
-      background: fl.$ink;
-      color: #fff;
+      color: fl.$text;
+
+      &::after {
+        transform: skewX(-24deg) scaleX(1);
+      }
+    }
+
+    &:focus-visible {
+      outline: 2px solid fl.$accent;
+      outline-offset: -6px;
     }
   }
 
-  .material-symbols-rounded {
-    font-size: 1.35rem;
+  .icon {
+    display: none;
+  }
+}
+
+.tools {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding-left: 1.25rem;
+  box-shadow: inset 1px 0 0 fl.$border;
+  margin-block: 1rem;
+}
+
+.tool {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 0;
+  border-radius: fl.$radius-sm;
+  background: transparent;
+  color: fl.$text-soft;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+
+  &:hover {
+    background: fl.$raised;
+    color: fl.$text;
+  }
+
+  &:focus-visible {
+    @include fl.focus-ring;
   }
 }
 
 @include fl.phone {
   .inner {
-    min-height: 4rem;
+    justify-content: space-between;
+    height: 3.5rem;
   }
 
   .logo img {
-    width: 7rem;
+    width: 6.75rem;
+  }
+
+  .tools {
+    padding-left: 0;
+    box-shadow: none;
+    margin-block: 0.5rem;
   }
 
   .menu {
     position: fixed;
-    left: 50%;
+    left: 0.75rem;
+    right: 0.75rem;
     bottom: calc(0.75rem + env(safe-area-inset-bottom));
-    transform: translateX(-50%);
-    padding: 0.3rem;
-    background: fl.$raised;
-    box-shadow: inset 0 0 0 1px fl.$border, 0 6px 16px rgba(11, 27, 63, 0.12);
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    margin: 0;
+    border-radius: fl.$radius-md;
+    background: fl.$surface;
+    @include fl.edge;
 
     a {
+      flex-direction: column;
       justify-content: center;
-      width: 3.25rem;
-      height: 3rem;
+      gap: 0.15rem;
+      height: 3.75rem;
       padding: 0;
+      font-size: 0.625rem;
+      letter-spacing: 0.04em;
 
-      &.active {
-        width: 4.5rem;
+      &::after {
+        top: 0;
+        bottom: auto;
+        left: calc(50% - 0.9rem);
+        right: calc(50% - 0.9rem);
+        transform-origin: center;
       }
+
     }
 
-    .label {
-      display: none;
+    .icon {
+      display: block;
+      font-size: 1.375rem;
     }
-  }
 
-  :host-context(.fl-light) .menu {
-    @include fl.palette(light);
-    background: fl.$card;
+    .active .icon {
+      color: fl.$accent;
+    }
   }
 }

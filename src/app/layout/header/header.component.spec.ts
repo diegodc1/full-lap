@@ -25,4 +25,15 @@ describe('HeaderComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('lists the four sections as text links', () => {
+    const labels = Array.from<HTMLElement>(fixture.nativeElement.querySelectorAll('.menu a .label')).map(el => el.textContent?.trim());
+    expect(labels).toEqual(['Início', 'Calendário', 'Categorias', 'Corridas']);
+  });
+
+  it('names the search and theme buttons for screen readers', () => {
+    const tools = Array.from<HTMLElement>(fixture.nativeElement.querySelectorAll('.tools .tool')).map(el => el.getAttribute('aria-label'));
+    expect(tools[0]).toBe('Buscar corridas');
+    expect(tools[1]).toMatch(/^Ativar modo (claro|escuro)$/);
+  });
 });
