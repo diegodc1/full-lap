@@ -1,7 +1,7 @@
 import { Category } from "./category.model";
 import { Circuit } from "./circuit.model";
 import { Season } from "./season.model";
-import { Session } from "./session.model";
+import { Session, SessionRes } from "./session.model";
 import { Transmission } from "./transmission.model";
 
 export interface RaceEvent {
@@ -49,7 +49,8 @@ export interface RaceWeekEventRes {
   circuitDescription: string;
   slug: string;
   curiosity: string;
-  session: Session[]
+  session: Session[];
+  sessions?: SessionRes[];
 }
 
 export interface EventsCalendar {
@@ -60,10 +61,11 @@ export interface EventsCalendar {
 
 export interface EventCalendarResponse {
   id: string;
+  slug: string;
   name: string;
   description: string;
-  dateInitial: Date;
-  dateFinal: Date;
+  dateInitial: string;
+  dateFinal: string;
   city: string;
   country: string;
   seasonName: string;

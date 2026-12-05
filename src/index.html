@@ -1,9 +1,14 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR" class="fl-light">
   <!-- <script src="assets/js/cmp.js" type="text/javascript" async></script> -->
 
   <head>
     <meta charset="utf-8">
+    <script>
+      try {
+        if (localStorage.getItem('fl-theme') === 'dark') document.documentElement.className = 'fl-dark';
+      } catch (e) {}
+    </script>
     <title>FullLap - Acompanhe a Fórmula 1, Stock Car e as principais categorias do mundo</title>
     <base href="/">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -22,7 +27,7 @@
     <meta name="author" content="FullLap">
     <meta name="robots" content="index, follow">
     <meta name="language" content="pt-BR">
-    <meta name="theme-color" content="#111827">
+    <meta name="theme-color" content="#EEF1F6">
     
     <!-- Open Graph tags para redes sociais -->
     <meta property="og:title" content="FullLap - Acompanhe o calendário das principais categorias do mundo">

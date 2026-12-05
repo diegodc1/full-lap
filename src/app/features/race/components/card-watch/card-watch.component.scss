@@ -1,26 +1,26 @@
-@use 'colors' as *;
-@use 'variables' as *;
+@use 'theme' as fl;
 
 .card-watch {
-    border-radius: $default_border_radius;
-    padding: 0.5rem 0.7rem;
-    text-decoration: none;
-    font-weight: $fw_semi_bold;
-    background-color: #1E2837 !important;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.55rem 1rem;
+  border-radius: 999px;
+  background: fl.$card;
+  @include fl.edge(fl.fade(fl.$accent, 60%));
+  font-weight: 700;
+  text-decoration: none;
 
-    &:hover {
-        cursor: pointer;
-        transform: scale(1.02);
-    }
-}
-
-// MEDIA QUERIES
-@media (max-width: 767px) {
-  .card-watch .material-symbols-rounded {
-    font-size: 1.3rem !important;
+  &:hover:not(.disabled) {
+    background: fl.$raised;
   }
 
-  .watch-title {
-    font-size: 0.8rem !important;
+  &.disabled {
+    opacity: 0.6;
+    cursor: default;
+  }
+
+  .material-symbols-rounded {
+    color: fl.$accent;
   }
 }

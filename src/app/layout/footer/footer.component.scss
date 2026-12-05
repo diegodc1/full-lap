@@ -1,37 +1,85 @@
-@use 'colors' as *;
-@use 'variables' as *;
+@use 'theme' as fl;
 
-
-
-#container-footer {
-    width: 100%;
-    background-color: $secondary-color;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 1rem 0;
-    margin-top: auto;
+.footer {
+  margin-top: auto;
+  padding: 2.5rem 0 1.5rem;
+  background: fl.$surface;
+  box-shadow: inset 0 1px 0 fl.$border;
 }
 
-.box-left {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 0.3rem;
+.inner {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 2rem;
 }
 
-.logo {
-    height: 4rem;
-    width: 12rem;
+.brand {
+  img {
+    width: 8rem;
+    height: auto;
+  }
+
+  p {
+    max-width: 22rem;
+    margin-top: 0.75rem;
+    color: fl.$muted;
+  }
 }
 
-.social-icon {
-    text-decoration: none;
-    color: white;
-
-    &:hover {
-        cursor: pointer;
-    }
+.links,
+.author {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
 }
 
+.title {
+  @include fl.label;
+  color: fl.$muted;
+}
+
+a {
+  color: fl.$text-soft;
+  text-decoration: none;
+
+  &:hover {
+    color: fl.$accent;
+  }
+}
+
+.social {
+  display: flex;
+  gap: 0.5rem;
+
+  a {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    background: fl.$card;
+    @include fl.edge;
+  }
+}
+
+.copy {
+  margin-top: 2rem;
+  padding-top: 1.25rem;
+  box-shadow: inset 0 1px 0 fl.$border;
+  font-size: 0.85rem;
+  color: fl.$muted;
+}
+
+@include fl.phone {
+  .footer {
+    padding-bottom: 6rem;
+  }
+
+  .inner {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .brand {
+    grid-column: 1 / -1;
+  }
+}

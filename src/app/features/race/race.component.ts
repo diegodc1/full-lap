@@ -3,11 +3,12 @@ import { Component, OnInit, OnDestroy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { CardWatchComponent } from "./components/card-watch/card-watch.component";
+import { SessionRowComponent } from './components/session-row/session-row.component';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { RaceEvent } from '../../models/event.model';
 import { EventService } from '../../services/event.service';
 import { ProgressSpinnerModule } from 'primeng/progressspinner';
-import { formatDateInfo, formatTime } from '../../utils/date.utils';
+import { formatDateInfo, formatTime, formatCountdown } from '../../utils/date.utils';
 import { SessionRes } from '../../models/session.model';
 import { SessionService } from '../../services/session.service';
 import { Transmission } from '../../models/transmission.model';
@@ -20,6 +21,9 @@ import { RaceAlertService } from '../../services/race-alert.service';
 import { ToastModule } from 'primeng/toast';
 import { ButtonModule } from 'primeng/button';
 import { MessageService } from 'primeng/api';
+import { CategoryImagePipe } from '../../shared/pipes/category-image.pipe';
+import { SectionHeaderComponent } from '../../shared/ui/section-header/section-header.component';
+import { GroupHeaderComponent } from '../../shared/ui/group-header/group-header.component';
 
 
 
@@ -27,7 +31,7 @@ import { MessageService } from 'primeng/api';
 @Component({
   selector: 'app-race',
   standalone: true,
-  imports: [CommonModule, CardWatchComponent, ProgressSpinnerModule, ReactiveFormsModule, ToastModule, ButtonModule],
+  imports: [CommonModule, CardWatchComponent, ProgressSpinnerModule, ReactiveFormsModule, ToastModule, ButtonModule, CategoryImagePipe, SectionHeaderComponent, GroupHeaderComponent, SessionRowComponent],
   templateUrl: './race.component.html',
   styleUrl: './race.component.scss',
   providers: [MessageService],
@@ -46,6 +50,18 @@ import { MessageService } from 'primeng/api';
 export class RaceComponent implements OnInit, OnDestroy {
   id = '';
   slug = '';
+  readonly alertTimes = [
+    { value: '180', label: '3 horas antes' },
+    { value: '120', label: '2 horas antes' },
+    { value: '60', label: '1 hora antes' },
+    { value: '30', label: '30 minutos antes' },
+    { value: '15', label: '15 minutos antes' },
+    { value: '5', label: '5 minutos antes' }
+  ];
+  readonly alertTypes = [
+    { value: 'false', label: 'Individual (Somente para esta corrida)' },
+    { value: 'true', label: 'Categoria (Para todas as corridas desta categoria)' }
+  ];
   race: RaceEvent | undefined;
   listSessions: SessionRes[] | undefined;
   mapSession: Map<string, SessionRes[]> = new Map();
@@ -272,19 +288,8 @@ export class RaceComponent implements OnInit, OnDestroy {
       return;
     }
 
-    const days = Math.floor(timeDiff / (1000 * 60 * 60 * 24));
-    const hours = Math.floor((timeDiff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-    const minutes = Math.floor((timeDiff % (1000 * 60 * 60)) / (1000 * 60));
-    const seconds = Math.floor((timeDiff % (1000 * 60)) / 1000);
-
-    if (days > 0) {
-      this.countdownDisplay = `${days}d ${hours}h ${minutes}m ${seconds}s`;
-    } else if (hours > 0) {
-      this.countdownDisplay = `${hours}h ${minutes}m ${seconds}s`;
-    } else {
-      this.countdownDisplay = `${minutes}m ${seconds}s`;
-     }
-   }
+    this.countdownDisplay = formatCountdown(timeDiff);
+  }
 
   private loadWeatherData(): void {
     console.log('loadWeatherData called');

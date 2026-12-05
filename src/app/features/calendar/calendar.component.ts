@@ -5,7 +5,6 @@ import dayGridPlugin from '@fullcalendar/daygrid';
 import ptBrLocale from '@fullcalendar/core/locales/pt-br';
 import tippy from 'tippy.js';
 import 'tippy.js/dist/tippy.css';
-import { TimelineModule } from 'primeng/timeline';
 import { CardModule } from 'primeng/card';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
@@ -14,9 +13,10 @@ import { SessionCalendar } from '../../models/session.model';
 import { SessionService } from '../../services/session.service';
 import { EventService } from '../../services/event.service';
 import { EventsCalendar } from '../../models/event.model';
-import { CapitalizePipe } from '../../shared/pipes/capitalize.pipe';
 import { CategoryImagePipe } from '../../shared/pipes/category-image.pipe';
 import { ProgressSpinnerModule } from 'primeng/progressspinner';
+import { SectionHeaderComponent } from '../../shared/ui/section-header/section-header.component';
+import { GroupHeaderComponent } from '../../shared/ui/group-header/group-header.component';
 
 interface Evento {
   id: number;
@@ -39,7 +39,7 @@ interface Circuit {
 
 @Component({
   selector: 'app-calendar',
-  imports: [FullCalendarModule, TimelineModule, CardModule, CommonModule, RouterModule, CapitalizePipe, ProgressSpinnerModule, CategoryImagePipe],
+  imports: [FullCalendarModule, CardModule, CommonModule, RouterModule, ProgressSpinnerModule, CategoryImagePipe, SectionHeaderComponent, GroupHeaderComponent],
   standalone: true,
   templateUrl: './calendar.component.html',
   styleUrl: './calendar.component.scss'
@@ -119,5 +119,16 @@ export class CalendarComponent implements OnInit{
   
   parseDate(datetime: string): string {
     return datetime.split('T')[0];
+  }
+
+  raceCount(week: EventsCalendar): string {
+    return week.events.length === 1 ? '1 corrida' : `${week.events.length} corridas`;
+  }
+
+  isCurrentWeek(week: EventsCalendar): boolean {
+    const now = new Date();
+    const end = new Date(week.dateFinal);
+    end.setHours(23, 59, 59);
+    return new Date(week.dateInic) <= now && now <= end;
   }
 }

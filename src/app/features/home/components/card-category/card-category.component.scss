@@ -1,56 +1,52 @@
-@use 'variables' as *;
-@use 'colors' as *;
+@use 'theme' as fl;
 
-.card-category-container {
-    width: 100%;
-    height: 100%;
-    max-height: 10rem;
-    min-height: 8rem;
-    position: relative;
-    transition: all linear 0.2s;
+.tile {
+  position: relative;
+  display: block;
+  height: 8.5rem;
+  overflow: hidden;
+  border-radius: fl.$radius-lg;
+  background: fl.$quiet;
+  @include fl.lift;
 
-    &:hover {
-        cursor: pointer;
-        transform: scale(1.02);
-    }
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(0deg, fl.fade(fl.$bg, 95%) 5%, transparent 70%);
+    box-shadow: inset 0 0 0 1px fl.$border;
+  }
+}
 
-    .card-category-image {
-        width: 100%;
-        height: 100%;
-        border-radius: $default_border_radius;
-        object-fit: cover;
-        z-index: 3;
-    }
+.image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s ease;
 
-    .card-category-title {
-        position: absolute;
-        bottom: 0;
-        font-weight: 800;
-        padding: 0 0 0.8rem 0.8rem;
-        font-size: 1.3rem;
-        z-index: 10;
-    }
+  .tile:hover & {
+    transform: scale(1.05);
+  }
+}
 
-    .card-image-author {
-        position: absolute;
-        bottom: 0;
-        right: 0;
-        font-size: 0.7rem;
-        font-weight: 400;
-        padding: 0 0.5rem 0.3rem 0;
-        color: rgba(255, 255, 255, 0.7);
-        z-index: 10;
-        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
-    }
+.title,
+.author {
+  position: absolute;
+  z-index: 1;
+  bottom: 0;
+}
 
-    .card-category-cover {
-        width: 100%;
-        height: 100%;
-        position: absolute;
-        top: 0;
-background: #000000;
-background: linear-gradient(0deg, rgba(0, 0, 0, 1) 8%, rgba(8, 8, 8, 0) 67%);
-        border-radius: $default_border_radius;
-        z-index: 5;
-    }
+.title {
+  left: 0;
+  padding: 0 0.9rem 0.8rem;
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.author {
+  right: 0;
+  padding: 0 0.6rem 0.4rem 0;
+  font-size: 0.7rem;
+  color: fl.$text-soft;
 }

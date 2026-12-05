@@ -49,3 +49,14 @@ export function formatTime(date: string): string {
   }
   return dateFormated;
 }
+export function formatCountdown(ms: number): string {
+  const total = Math.max(0, Math.floor(ms / 1000));
+  const parts = [
+    [Math.floor(total / 86400), 'd'],
+    [Math.floor(total / 3600) % 24, 'h'],
+    [Math.floor(total / 60) % 60, 'm'],
+    [total % 60, 's']
+  ] as const;
+  const first = parts.findIndex(([value]) => value > 0);
+  return parts.slice(first < 0 ? 3 : Math.min(first, 2)).map(([value, unit]) => `${value}${unit}`).join(' ');
+}
