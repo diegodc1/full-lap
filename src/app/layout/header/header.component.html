@@ -5,14 +5,16 @@
     </a>
     <nav class="menu" aria-label="Menu principal">
       @for (link of links; track link.path) {
-        <a [routerLink]="link.path" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: link.path === '/' }">
+        <a [routerLink]="link.path" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: link.path === '/' }" [attr.aria-label]="link.label">
           <span class="material-symbols-rounded" aria-hidden="true">{{ link.icon }}</span>
-          <span class="long">{{ link.label }}</span>
-          <span class="short">{{ link.short }}</span>
+          <span class="label">{{ link.label }}</span>
         </a>
       }
     </nav>
-    <button type="button" class="theme-toggle" (click)="theme.toggle()"
+    <a class="fl-icon-btn" routerLink="/all-races" aria-label="Buscar corridas" title="Buscar corridas">
+      <span class="material-symbols-rounded" aria-hidden="true">search</span>
+    </a>
+    <button type="button" class="fl-icon-btn" (click)="theme.toggle()"
       [attr.aria-label]="theme.isDark() ? 'Ativar modo claro' : 'Ativar modo escuro'"
       [attr.title]="theme.isDark() ? 'Modo claro' : 'Modo escuro'">
       <span class="material-symbols-rounded" aria-hidden="true">{{ theme.isDark() ? 'light_mode' : 'dark_mode' }}</span>

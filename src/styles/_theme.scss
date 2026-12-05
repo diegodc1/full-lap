@@ -103,9 +103,9 @@ $phone: 767px;
 }
 
 @mixin label {
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 800;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.07em;
   line-height: 1.2;
   text-transform: uppercase;
 }
@@ -119,9 +119,9 @@ $phone: 767px;
   @include label;
   display: inline-flex;
   align-items: center;
-  gap: 0.3rem;
-  padding: 0.25rem 0.55rem;
-  border-radius: $radius-sm;
+  gap: 0.25rem;
+  padding: 0.1875rem 0.4375rem;
+  border-radius: 5px;
   color: if($filled, #fff, $color);
   background: if($filled, $color, fade($color, 14%));
 }

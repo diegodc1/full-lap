@@ -12,7 +12,9 @@ import { ThemeService } from '../../core/services/theme.service';
 export class HeaderComponent {
   readonly theme = inject(ThemeService);
   readonly links = [
-    { path: '/', label: 'Página Inicial', short: 'Início', icon: 'home' },
-    { path: '/calendar', label: 'Calendário', short: 'Calendário', icon: 'calendar_month' }
+    { path: '/', label: 'Início', icon: 'home' },
+    { path: '/calendar', label: 'Calendário', icon: 'calendar_month' },
+    { path: '/categories', label: 'Categorias', icon: 'emoji_events' },
+    { path: '/all-races', label: 'Corridas', icon: 'flag' }
   ];
 }

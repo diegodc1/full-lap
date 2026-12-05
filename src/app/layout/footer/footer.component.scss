@@ -71,6 +71,10 @@ a {
 }
 
 @include fl.phone {
+  .footer {
+    padding-bottom: 6rem;
+  }
+
   .inner {
     grid-template-columns: 1fr 1fr;
   }

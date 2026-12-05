@@ -2,21 +2,20 @@
   <div class="fl-container">
     <nav class="categories-nav" #categoriesContainer aria-label="Categorias">
       
-      <button 
+      <button #chip
         *ngFor="let category of visibleCategories" 
-        class="category-item"
+        class="fl-chip"
         [attr.aria-current]="isCategoryActive(category.value) ? 'page' : null"
         [class.active]="isCategoryActive(category.value)"
         [class.disabled]="category.disabled"
-        (click)="onCategoryClick(category.value)">
+        (click)="onCategoryClick(category.value); reveal(chip)">
         {{ category.label }}
         <span *ngIf="category.badge" class="badge">{{ category.badge }}</span>
       </button>
       
-      <!-- Dropdown para categorias em overflow -->
-      <div *ngIf="overflowCategories.length > 0" class="dropdown-container">
+            <div *ngIf="overflowCategories.length > 0" class="dropdown-container">
         <button 
-          class="category-item dropdown-toggle"
+          class="fl-chip dropdown-toggle"
           (click)="toggleDropdown()"
           [attr.aria-expanded]="showDropdown"
           [class.active]="showDropdown">
@@ -40,5 +39,4 @@
   </div>
 </div>
 
-<!-- Overlay para fechar dropdown -->
 <div *ngIf="showDropdown" class="dropdown-overlay" (click)="closeDropdown()"></div>
