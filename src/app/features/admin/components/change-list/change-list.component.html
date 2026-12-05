@@ -1,0 +1,48 @@
+<ng-template #value let-l>
+  @switch (l.state) {
+    @case ('changed') {
+      <s class="old"><span class="visually-hidden">antes: </span>{{ l.old }}</s>
+      <i class="pi pi-arrow-right arrow" aria-hidden="true"></i>
+      <strong class="now"><span class="visually-hidden">depois: </span>{{ l.now }}</strong>
+    }
+    @case ('added') {
+      <strong class="now">{{ l.now }}</strong><span class="mini added">nova</span>
+    }
+    @case ('removed') {
+      <s class="old"><span class="visually-hidden">sai: </span>{{ l.old || '—' }}</s>
+    }
+    @default {
+      <span>{{ l.now || '—' }}</span>
+    }
+  }
+</ng-template>
+
+@if (fields().length) {
+  <dl class="fields">
+    @for (l of fields(); track l.label) {
+      <div class="field" [class]="'field ' + l.state">
+        <dt>{{ l.label }}</dt>
+        <dd><ng-container *ngTemplateOutlet="value; context: { $implicit: l }" /></dd>
+      </div>
+    }
+  </dl>
+}
+
+@if (sessions().length) {
+  <h4 class="title">{{ sessionTitle() }}</h4>
+  <ol class="timeline">
+    @for (l of sessions(); track $index) {
+      <li [class]="l.state">
+        <span class="name">{{ l.label }}</span>
+        <span class="time"><ng-container *ngTemplateOutlet="value; context: { $implicit: l }" /></span>
+      </li>
+    }
+  </ol>
+}
+
+@if (lines().length === 0) {
+  <p class="quiet">Nenhuma diferença nos dados.</p>
+}
+@if (unchanged() > 0) {
+  <p class="quiet"><i class="pi pi-check" aria-hidden="true"></i> {{ unchanged() }} {{ unchanged() === 1 ? 'item continua igual' : 'itens continuam iguais' }}</p>
+}

@@ -1,0 +1,39 @@
+@use 'admin' as fl;
+
+:host { display: flex; flex-direction: column; gap: 1rem; }
+
+.sources { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 0.75rem; }
+.source { display: flex; flex-direction: column; gap: 0.6rem; padding: 0.8rem; border-radius: fl.$radius-md; background: fl.$quiet; }
+.source.active { background: fl.fade(fl.$accent, 16%); @include fl.edge(fl.$accent, 2px); }
+.source-name { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; color: fl.$text; font-weight: 700; }
+.suggested { display: inline-flex; align-items: center; gap: 0.3rem; @include fl.label; color: fl.$accent; }
+.suggested i { font-size: 0.65rem; }
+.use { @include fl.pill(fl.$text-soft); min-height: 2.25rem; padding: 0 0.9rem; font-size: 0.85rem; align-self: flex-start; }
+.use[aria-pressed='true'] { background: fl.$ink; color: #fff; box-shadow: none; }
+
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem; align-items: start; }
+.picks { display: flex; flex-direction: column; gap: 0.75rem; }
+.hint { margin: 0; color: fl.$amber; font-weight: 600; font-size: 0.9rem; }
+.hint i { margin-right: 0.35rem; }
+
+.field { margin: 0; padding: 0.75rem; border-radius: fl.$radius-md; background: fl.fade(fl.$amber, 8%); @include fl.edge(fl.fade(fl.$amber, 50%)); }
+legend { float: left; width: 100%; margin-bottom: 0.5rem; font-size: 0.95rem; font-weight: 700; color: fl.$text; }
+.flag { margin-left: 0.4rem; @include fl.label; font-size: 0.65rem; color: fl.$amber; }
+.options { clear: both; display: flex; flex-direction: column; gap: 0.4rem; }
+.option { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 0.6rem; padding: 0.5rem 0.7rem; border-radius: fl.$radius-sm; background: fl.$card; cursor: pointer; }
+.option.picked { background: fl.fade(fl.$accent, 16%); @include fl.edge(fl.$accent, 1.5px); }
+.option.empty { cursor: not-allowed; opacity: 0.6; }
+.option input { width: 1.1rem; height: 1.1rem; accent-color: fl.$accent; }
+.value { color: fl.$text; font-weight: 700; overflow-wrap: anywhere; }
+.from { color: fl.$muted; font-size: 0.8rem; text-align: right; }
+
+.agree { margin: 0; color: fl.$text-soft; font-size: 0.85rem; }
+.agree i { color: fl.$success; margin-right: 0.3rem; }
+
+.preview { position: sticky; top: 1rem; display: flex; flex-direction: column; gap: 0.6rem; padding: 1rem; border-radius: fl.$radius-md; background: fl.$bg; @include fl.edge; }
+.preview h4 { margin: 0; @include fl.label; color: fl.$accent; }
+
+@media (max-width: 768px) {
+  .layout { grid-template-columns: 1fr; }
+  .preview { position: static; }
+}

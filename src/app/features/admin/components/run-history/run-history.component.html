@@ -1,0 +1,21 @@
+<section class="d-flex flex-column gap-3">
+  <h2 class="section-title">Buscas feitas</h2>
+
+  @if (runs().length === 0) {
+    <p class="empty">Nenhuma busca ainda.</p>
+  } @else {
+    <ul class="runs">
+      @for (run of runs(); track run.id) {
+        <li class="run">
+          <span class="when">{{ when(run.startedAt) }}</span>
+          <span class="source">{{ searched(run) }}</span>
+          <p-tag [value]="statusLabel(run.status)" [severity]="severity(run.status)" />
+          <span class="count">{{ run.proposalsCreated ?? 0 }} propostas</span>
+          @if (run.error) {
+            <span class="error">{{ run.error }}</span>
+          }
+        </li>
+      }
+    </ul>
+  }
+</section>

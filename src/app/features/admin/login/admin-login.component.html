@@ -1,0 +1,26 @@
+<section class="login d-flex flex-column gap-4">
+  <div>
+    <h1 class="title">Área de admin</h1>
+    <p class="hint">Entre para revisar as importações de calendário.</p>
+  </div>
+
+  <form class="d-flex flex-column gap-3" (ngSubmit)="submit()" autocomplete="on">
+    <label class="field" for="admin-username">
+      <span>Usuário</span>
+      <input pInputText id="admin-username" name="username" autocomplete="username" required
+        [(ngModel)]="username" />
+    </label>
+    <label class="field" for="admin-password">
+      <span>Senha</span>
+      <input pInputText id="admin-password" name="password" type="password" autocomplete="current-password"
+        required [(ngModel)]="password" />
+    </label>
+
+    @if (error()) {
+      <p-message severity="error" [text]="error()" />
+    }
+
+    <p-button type="submit" label="Entrar" icon="pi pi-sign-in" [loading]="loading()"
+      [disabled]="!username || !password" styleClass="w-100" />
+  </form>
+</section>

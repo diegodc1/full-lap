@@ -36,5 +36,11 @@ export const routes: Routes = [
     path: 'all-races',
     loadComponent: () =>
       import('./features/all-races/all-races.component').then(m => m.AllRacesComponent)
+  },
+
+  {
+    path: 'admin',
+    loadChildren: () =>
+      import('./features/admin/admin.routes').then(m => m.ADMIN_ROUTES)
   }
 ];

@@ -1,0 +1,54 @@
+<div class="sources" role="group" aria-label="Fontes">
+  @for (s of sources(); track s.sourceKey) {
+    <div class="source" [class.active]="isWhole(s.sourceKey)">
+      <div class="source-name">
+        <app-source-badge [source]="s" />
+        @if (s.sourceKey === proposal().suggestedSourceKey) {
+          <span class="suggested"><i class="pi pi-star-fill" aria-hidden="true"></i>Sugerida</span>
+        }
+      </div>
+      <button type="button" class="use" [attr.aria-pressed]="isWhole(s.sourceKey)" [disabled]="disabled()"
+        (click)="useWhole(s.sourceKey)">
+        <i [class]="isWhole(s.sourceKey) ? 'pi pi-check-circle' : 'pi pi-circle'" aria-hidden="true"></i>
+        Usar esta fonte inteira
+      </button>
+    </div>
+  }
+</div>
+
+<div class="layout">
+  <div class="picks">
+    @if (differ().length) {
+      <p class="hint">
+        <i class="pi pi-exclamation-triangle" aria-hidden="true"></i>
+        {{ differ().length === 1 ? '1 campo diverge' : differ().length + ' campos divergem' }} entre as fontes. Escolha o valor de cada um.
+      </p>
+    }
+    @for (r of differ(); track r.key) {
+      <fieldset class="field" [disabled]="disabled()">
+        <legend>
+          {{ r.label }}
+          <span class="flag">{{ r.status === 'MISSING' ? 'falta em uma fonte' : 'diverge' }}</span>
+        </legend>
+        <div class="options">
+          @for (s of sources(); track s.sourceKey) {
+            <label class="option" [class.picked]="chosen(r.key) === s.sourceKey" [class.empty]="!r.values[s.sourceKey]">
+              <input type="radio" [name]="proposal().id + '-' + r.key" [checked]="chosen(r.key) === s.sourceKey"
+                [disabled]="!r.values[s.sourceKey]" (change)="pick(r.key, s.sourceKey)" />
+              <span class="value">{{ r.values[s.sourceKey] ?? 'sem dado' }}</span>
+              <span class="from">{{ s.label }}</span>
+            </label>
+          }
+        </div>
+      </fieldset>
+    }
+    @if (agree().length) {
+      <p class="agree"><i class="pi pi-check-circle" aria-hidden="true"></i> Iguais em todas as fontes: {{ agreeLabels() }}</p>
+    }
+  </div>
+
+  <aside class="preview" aria-live="polite">
+    <h4>Prévia do resultado</h4>
+    <app-change-list [rows]="previewRows()" [action]="proposal().action" [all]="true" />
+  </aside>
+</div>

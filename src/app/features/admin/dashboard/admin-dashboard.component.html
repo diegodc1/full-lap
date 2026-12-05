@@ -1,0 +1,83 @@
+<p-toast position="top-right" />
+<app-search-dialog #search (finished)="afterSearch($event)" />
+<app-confirm-decisions [(visible)]="confirming" [summary]="summary()" [saving]="saving()" (confirm)="save()" />
+
+<div class="admin">
+  <header class="hero">
+    <div class="hero-text">
+      <span class="eyebrow">Full Lap · Admin</span>
+      <h1>Aprovação de calendários</h1>
+      <p>Busque as categorias, revise cada proposta e confirme. Nada é gravado até você clicar em Confirmar. Horários de Brasília.</p>
+    </div>
+    <div class="hero-actions">
+      <button type="button" class="search-btn" [disabled]="search.running()" (click)="search.open()">
+        <i [class]="search.running() ? 'pi pi-spin pi-spinner' : 'pi pi-search'" aria-hidden="true"></i>
+        {{ search.running() ? 'Buscando…' : 'Buscar calendários' }}
+      </button>
+      <button type="button" class="logout" (click)="logout()"><i class="pi pi-sign-out" aria-hidden="true"></i>Sair</button>
+    </div>
+    <app-flow-steps class="steps" [current]="step()" />
+  </header>
+
+  @if (loading()) {
+    <div class="d-flex flex-column gap-3" aria-busy="true" aria-label="Carregando propostas">
+      <p-skeleton height="5.5rem" borderRadius="14px" />
+      @for (i of [1, 2, 3]; track i) {
+        <p-skeleton height="12rem" borderRadius="20px" />
+      }
+    </div>
+  } @else if (proposals().length === 0) {
+    <app-empty-state icon="pi pi-inbox" title="Nada para revisar"
+      text="Busque os calendários das categorias que quiser. As propostas aparecem aqui para você aprovar ou rejeitar.">
+      <button type="button" class="search-btn" (click)="search.open()"><i class="pi pi-search" aria-hidden="true"></i>Buscar calendários</button>
+    </app-empty-state>
+  } @else {
+    <app-review-summary [stats]="stats()" [action]="action()" (actionChange)="action.set($event)" />
+
+    <nav class="d-flex flex-wrap gap-2" aria-label="Filtrar por categoria">
+      <button type="button" class="chip" [attr.aria-pressed]="!category()" (click)="category.set(null)">
+        Todas <span class="count">{{ proposals().length }}</span>
+      </button>
+      @for (c of categoryOptions(); track c.value) {
+        <button type="button" class="chip" [attr.aria-pressed]="category() === c.value" (click)="toggleCategory(c.value)">
+          <app-category-mark class="mini-mark" [category]="c.value" />{{ c.label }} <span class="count">{{ c.count }}</span>
+        </button>
+      }
+    </nav>
+
+    <p class="shortcuts"><i class="pi pi-info-circle" aria-hidden="true"></i>
+      Atalhos com uma proposta em foco: <kbd>↑</kbd> <kbd>↓</kbd> navegam, <kbd>A</kbd> aprova, <kbd>R</kbd> rejeita.</p>
+
+    @for (g of groups(); track g.category) {
+      <section class="d-flex flex-column gap-3" [attr.aria-labelledby]="'cat-' + g.category">
+        <header class="group-head">
+          <app-category-mark [category]="g.category" />
+          <div class="group-title d-flex flex-column me-auto">
+            <h2 [id]="'cat-' + g.category">{{ g.label }}</h2>
+            <span>{{ g.proposals.length }} {{ g.proposals.length === 1 ? 'proposta' : 'propostas' }}</span>
+          </div>
+          <div class="bulk">
+            <button type="button" class="bulk-reject" [disabled]="saving()" (click)="decideGroup(g, 'REJECT')">Rejeitar todas</button>
+            <button type="button" class="bulk-approve" [disabled]="saving()" (click)="decideGroup(g, 'APPROVE')">Aprovar todas</button>
+          </div>
+        </header>
+        @for (p of g.proposals; track p.id) {
+          <app-proposal-card [proposal]="p" [decision]="drafts().get(p.id) ?? null" [choice]="choices().get(p.id) ?? null"
+            [disabled]="saving()" (decide)="decide(p.id, $event)" (rename)="rename(p.id, $event)"
+            (choiceChange)="choose(p.id, $event)" />
+        }
+      </section>
+    } @empty {
+      <app-empty-state icon="pi pi-filter-slash" title="Nada com esses filtros" text="Tire um filtro para ver as outras propostas.">
+        <button type="button" class="logout" (click)="clearFilters()">Limpar filtros</button>
+      </app-empty-state>
+    }
+  }
+
+  <app-run-history [runs]="runs()" />
+
+  @if (drafts().size > 0) {
+    <app-confirm-bar [stats]="stats()" [picked]="drafts().size" [saving]="saving()" (undo)="clearDrafts()"
+      (confirm)="confirming.set(true)" />
+  }
+</div>
