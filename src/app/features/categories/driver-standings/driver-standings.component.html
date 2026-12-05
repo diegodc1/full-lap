@@ -5,7 +5,7 @@
   </div>
 
   <!-- Loading State -->
-  <div *ngIf="isLoading" class="loading-container">
+  <div *ngIf="isLoading" class="loading-container" aria-busy="true" aria-label="Carregando classificação">
     <div class="loading-spinner"></div>
     <span class="loading-text">Carregando classificação...</span>
   </div>

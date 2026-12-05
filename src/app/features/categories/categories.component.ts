@@ -8,6 +8,7 @@ import { NewsCardComponent } from '../components/news-card/news-card.component';
 import { NewsService } from '../../services/news.service';
 import { News } from '../../models/news.model';
 import { CommonModule } from '@angular/common';
+import { currentSeasonYear } from './season-years';
 
 
 @Component({
@@ -25,7 +26,7 @@ import { CommonModule } from '@angular/common';
 export class CategoriesComponent implements OnInit, OnDestroy {
   selectedCategory: string = 'FORMULA1';
   nameCategorySelected: string = 'Fórmula 1';
-  selectedSeasonYear: number = 2026;
+  selectedSeasonYear: number = currentSeasonYear();
   private subscription: Subscription = new Subscription();
   newsList: News[] = [];
 
