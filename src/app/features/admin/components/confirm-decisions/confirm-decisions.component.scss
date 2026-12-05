@@ -1,0 +1,24 @@
+@use 'colors' as *;
+
+.intro {
+  margin: 0 0 1rem;
+  color: $text-semi-dark-gray;
+}
+
+.group {
+  margin-bottom: 1rem;
+
+  h3 {
+    margin: 0 0 0.4rem;
+    font-size: 0.95rem;
+    font-weight: 700;
+  }
+
+  ul {
+    margin: 0;
+    padding-left: 1.25rem;
+    max-height: 12rem;
+    overflow-y: auto;
+    font-size: 0.9rem;
+  }
+}

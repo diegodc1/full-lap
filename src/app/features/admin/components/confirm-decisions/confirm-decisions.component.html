@@ -1,0 +1,19 @@
+<p-dialog header="Confirmar e gravar" [modal]="true" [(visible)]="visible" [draggable]="false" [closable]="!saving()"
+  [breakpoints]="{ '576px': '94vw' }" [style]="{ width: '34rem' }">
+  <p class="intro">Tudo é gravado de uma vez: se um item falhar, nada muda.</p>
+  @for (g of groups(); track g.title) {
+    <section class="group">
+      <h3>{{ g.title }} ({{ g.items.length }})</h3>
+      <ul>
+        @for (item of g.items; track $index) {
+          <li>{{ item }}</li>
+        }
+      </ul>
+    </section>
+  }
+
+  <ng-template #footer>
+    <p-button label="Voltar" severity="secondary" [text]="true" [disabled]="saving()" (onClick)="visible.set(false)" />
+    <p-button label="Confirmar e gravar" icon="pi pi-check" [loading]="saving()" (onClick)="confirm.emit()" />
+  </ng-template>
+</p-dialog>
