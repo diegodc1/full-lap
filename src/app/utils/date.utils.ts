@@ -49,3 +49,25 @@ export function formatTime(date: string): string {
   }
   return dateFormated;
 }
+export function formatCountdown(ms: number): string {
+  const total = Math.max(0, Math.floor(ms / 1000));
+  const parts = [
+    [Math.floor(total / 86400), 'd'],
+    [Math.floor(total / 3600) % 24, 'h'],
+    [Math.floor(total / 60) % 60, 'm'],
+    [total % 60, 's']
+  ] as const;
+  const first = parts.findIndex(([value]) => value > 0);
+  return parts.slice(first < 0 ? 3 : Math.min(first, 2)).map(([value, unit]) => `${value}${unit}`).join(' ');
+}
+
+export function formatWeekRange(start: Date, end: Date): string {
+  const day = (d: Date) => d.getDate().toString().padStart(2, '0');
+  const month = (d: Date) => d.toLocaleString('pt-BR', { month: 'long' });
+  const sameYear = start.getFullYear() === end.getFullYear();
+  const sameMonth = sameYear && start.getMonth() === end.getMonth();
+  const from = sameMonth ? day(start)
+    : sameYear ? `${day(start)} de ${month(start)}`
+    : `${day(start)} de ${month(start)} de ${start.getFullYear()}`;
+  return `${from} a ${day(end)} de ${month(end)} de ${end.getFullYear()}`;
+}

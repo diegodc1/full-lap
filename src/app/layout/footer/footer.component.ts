@@ -1,13 +1,13 @@
 import { Component } from '@angular/core';
-import { ChipModule } from 'primeng/chip';
+import { RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-footer',
   standalone: true,
-  imports: [ChipModule],
+  imports: [RouterLink],
   templateUrl: './footer.component.html',
   styleUrl: './footer.component.scss'
 })
 export class FooterComponent {
-
+  readonly year = new Date().getFullYear();
 }

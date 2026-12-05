@@ -1,274 +1,166 @@
-<div *ngIf="race != undefined; then raceBlock else msgBlock"></div>
-
 <p-toast></p-toast>
 
-<ng-template #raceBlock>
-    <div class="d-flex w-100 flex-column gap-5"> 
+@if (race) {
+  <div class="race">
+    <header class="hero fl-dark">
+      @if (race.category?.categoryShort | categoryImage; as photo) {
+        <img class="hero-photo" [src]="photo" alt="" aria-hidden="true">
+      }
+      <div class="hero-text">
+        <span class="eyebrow">{{race.category?.name}}</span>
+        <h1 class="title">{{race.description}} <img class="flag" [src]="'https://flagcdn.com/w40/' + race.countryFlagCode + '.png'" width="32" height="24" alt="" /></h1>
+        <div class="hero-tags">
+          <span class="status" [class.past]="isRacePast">{{ isRacePast ? 'Realizada' : 'Em breve' }}</span>
+          <span>{{eventDayInitial}} - {{eventDayFinal}} {{eventMonth}} {{eventYear}}</span>
+          <span>{{race.country}}</span>
+        </div>
+      </div>
+    </header>
 
-        <div class="race-container">
+    <div class="layout">
+      <div class="main">
+        <div class="panel facts">
+          <div class="fact">
+            <span class="fl-icon-tile material-symbols-rounded" aria-hidden="true">calendar_month</span>
+            <div><span class="fact-label">Data</span>{{eventDayInitial}} a {{eventDayFinal}} de {{eventMonth}}, {{eventYear}}</div>
+          </div>
+          <div class="fact">
+            <span class="fl-icon-tile material-symbols-rounded" aria-hidden="true">location_on</span>
+            <div><span class="fact-label">Local</span>{{race.city}}, {{race.country}}</div>
+          </div>
+          @if (race.curiosity) {
+            <div class="fact">
+              <span class="fl-icon-tile material-symbols-rounded" aria-hidden="true">wb_incandescent</span>
+              <div><span class="fact-label">Curiosidade sobre a corrida</span>{{race.curiosity}}</div>
+            </div>
+          }
+        </div>
 
-            <div class="race-wrapper d-flex flex-column">
-                <div class="race-wrapper__header d-flex flex-column gap-1">
-                    <span class="race-wrapper__category">{{race?.category?.name}}</span>
-                    <h1 class="race-wrapper__title">{{race?.description}} <img class="mx-2" style="border-radius: 5px;" [src]="'https://flagcdn.com/w40/' + race?.countryFlagCode + '.png'" /></h1>
-                </div>
-
-                <div class="race-date-wrapper d-flex gap-5">
-                    <div class="race-date-wrapper__box">
-                        <span class="race-date-wrapper__icon material-symbols-rounded">calendar_month</span>      
-                        <div class="race-date-wrapper__details d-flex flex-column">
-                            <span class="race-date-wrapper__title">Data</span>
-                            <span>{{eventDayInitial}} a {{eventDayFinal}} de {{eventMonth}}, {{eventYear}}</span>
-                        </div>
-                    </div>
-                    <div class="race-date-wrapper__box">
-                        <span class="race-date-wrapper__icon material-symbols-rounded">location_on</span>      
-                        <div class="race-date-wrapper__details d-flex flex-column">
-                            <span class="race-date-wrapper__title">Local</span>
-                            <span>{{race?.city}}, {{race?.country}}</span>
-                        </div>
-                    </div>
-                </div>
-
-                 <div class="race-date-wrapper__box align-items-start mt-2" *ngIf="race?.curiosity">
-                    <span class="race-date-wrapper__icon material-symbols-rounded">wb_incandescent</span>      
-                    <div class="race-date-wrapper__details d-flex flex-column">
-                        <span class="race-date-wrapper__title">Curiosidade sobre a corrida</span>
-                        <span>{{race?.curiosity}}</span>
-                    </div>
-                 </div>
-
-
-                <!-- Race Alert -->
+        @if (showWeather) {
+          <div class="panel fact">
+            @if (weatherLoading) {
+              <p-progressSpinner [style]="{width: '24px', height: '24px'}"></p-progressSpinner>
+            } @else {
+              <span class="fl-icon-tile material-symbols-rounded" aria-hidden="true">{{weatherData?.icon || 'cloud'}}</span>
+              @if (weatherData) {
                 <div>
-                    <div class="info-card-wrapper race-alert d-flex align-items-center gap-2" (click)="clickRaceAlert()">
-                        <span class="info-card-wrapper__icon material-symbols-rounded">notification_add</span>
-                        <p-progressSpinner *ngIf="weatherLoading" [style]="{width: '24px', height: '24px'}"></p-progressSpinner>
-                        <div class="info-card-wrapper__content d-flex flex-column">
-                            <span class="info-card-wrapper__title">Configurar Alerta</span>
-                            <div class="info-card-wrapper__details d-flex gap-3">
-                                <span class="font-10">Receba lembretes antes da corrida começar</span>
-                            </div>
-                        </div>
-            
-                        <div>
-                            <span class="info-card-wrapper__arrow-alert material-symbols-rounded">arrow_forward_ios</span>
-                        </div>
-                    </div>
-
-
-                     <div class="race-alert__container" *ngIf="showAlertBox" @toggleRaceAlert>
-                        <div class="race-alert__header d-flex gap-2 align-items-center">
-                            <span class="info-card-wrapper__icon material-symbols-rounded">settings</span>
-                            <span>Configurar Notificação</span>
-                        </div>
-
-                        <form [formGroup]="alertForm" (ngSubmit)="onSubmit()" class="race-alert__body">
-                            <div class="race-alert__input-box mb-3">
-                                <span class="d-flex gap-1 align-items-center"><span class="material-symbols-rounded">mail</span>Seu e-mail</span>
-                                <input type="email" class="race-alert__input" name="email" formControlName="email" placeholder="Digite seu e-mail" />
-                            </div>
-
-                            <div class="race-alert__input-box">
-                                <label class="form-label d-flex gap-1 align-items-center"><span class="material-symbols-rounded">alarm</span> Quando deseja ser avisado?</label>
-                                <div class="race-alert__time-options">
-                                    <div class="time-options__option"
-                                        [class.selected]="alertForm.value.time === '180'"
-                                        (click)="selectTime('180')">
-                                        3 horas antes
-                                    </div>
-
-                                    <div class="time-options__option"
-                                        [class.selected]="alertForm.value.time === '120'"
-                                        (click)="selectTime('120')">
-                                        2 horas antes
-                                    </div>
-
-                                    <div class="time-options__option"
-                                        [class.selected]="alertForm.value.time === '60'"
-                                        (click)="selectTime('60')">
-                                        1 horas antes
-                                    </div>
-
-                                    <div class="time-options__option"
-                                        [class.selected]="alertForm.value.time === '30'"
-                                        (click)="selectTime('30')">
-                                        30 minutos antes
-                                    </div>
-
-                                    <div class="time-options__option"
-                                        [class.selected]="alertForm.value.time === '15'"
-                                        (click)="selectTime('15')">
-                                        15 minutos antes
-                                    </div>
-                                    <div class="time-options__option"
-                                        [class.selected]="alertForm.value.time === '5'"
-                                        (click)="selectTime('5')">
-                                        5 minutos antes
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="race-alert__input-box mt-3">
-                                <label class="form-label d-flex gap-1 align-items-center"><span class="material-symbols-rounded">alarm_smart_wake</span>Qual tipo de alerta você deseja?</label>
-                                <div class="race-alert__time-options">
-                                    <div class="time-options__option"
-                                        [class.selected]="alertForm.value.allRaces === 'false'"
-                                        (click)="selectAllRaces('false')">
-                                        Individual (Somente para esta corrida)
-                                    </div>
-                                    <div class="time-options__option"
-                                        [class.selected]="alertForm.value.allRaces === 'true'"
-                                        (click)="selectAllRaces('true')">
-                                        Categoria (Para todas as corridas desta categoria)
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="race-alert__actions-box d-flex gap-2 justify-content-end mt-3">
-                                <button  type="button" class="btn btn-sm btn-cancel" (click)="closeAlert()">Cancelar</button>
-                                <button type="submit" class="btn btn-sm btn-save-alert">Salvar Alerta</button>
-                            </div>
-                        </form>
-                    </div>
-                 </div>
-                
-                <!-- Weather Forecast -->
-                <div class="info-card-wrapper d-flex align-items-center gap-2" *ngIf="showWeather">
-                    <span class="info-card-wrapper__icon material-symbols-rounded" *ngIf="!weatherLoading">{{weatherData?.icon || 'cloud'}}</span>
-                    <p-progressSpinner *ngIf="weatherLoading" [style]="{width: '24px', height: '24px'}"></p-progressSpinner>
-                    <div class="info-card-wrapper__content d-flex flex-column" *ngIf="!weatherLoading && weatherData">
-                        <span class="info-card-wrapper__title">Previsão para o dia da corrida</span>
-                        <div class="info-card-wrapper__details d-flex gap-3">
-                            <span class="info-card-wrapper__temp">{{weatherData.temperature}}°C</span>
-                            <span class="info-card-wrapper__desc">{{weatherData.description}}</span>
-                            <span class="info-card-wrapper__wind">Vento: {{weatherData.windSpeed}} km/h</span>
-                        </div>
-                    </div>
-                    <div class="info-card-wrapper__content d-flex flex-column" *ngIf="!weatherLoading && !weatherData">
-                        <span class="info-card-wrapper__title">Previsão do tempo</span>
-                        <span class="info-card-wrapper__error">Ainda não é possível obter a previsão para esta corrida</span>
-                    </div>
+                  <span class="fact-label">Previsão para o dia da corrida</span>
+                  <span class="weather"><strong>{{weatherData.temperature}}°C</strong> {{weatherData.description}} · Vento: {{weatherData.windSpeed}} km/h</span>
                 </div>
+              } @else {
+                <div><span class="fact-label">Previsão do tempo</span>Ainda não é possível obter a previsão para esta corrida</div>
+              }
+            }
+          </div>
+        }
 
-                <!-- Countdown Timer -->
-                <div class="countdown-wrapper d-flex align-items-center gap-2" *ngIf="showCountdown">
-                    <span class="countdown-wrapper__icon material-symbols-rounded">schedule</span>
-                    <div class="countdown-wrapper__content d-flex flex-column gap-1">
-                        <span class="countdown-wrapper__title">Contagem regressiva até a corrida</span>
-                        <span class="countdown-wrapper__timer">{{countdownDisplay}}</span>
-                    </div>
-                </div>
+        <div class="panel reminder">
+          <button type="button" class="alert-toggle fact" (click)="clickRaceAlert()" [attr.aria-expanded]="showAlertBox">
+            <span class="fl-icon-tile material-symbols-rounded" aria-hidden="true">notification_add</span>
+            <div><span class="fact-label">Configurar Alerta</span>Receba lembretes antes da corrida começar</div>
+            <span class="material-symbols-rounded chevron" [class.open]="showAlertBox" aria-hidden="true">expand_more</span>
+          </button>
 
-                <div class="race-watch-wrapper d-flex flex-column gap-1" *ngIf="mapTransmissionArray.length > 0 && !isRacePast">
-                    <h4 class="race-watch-wrapper__title">Onde Assistir</h4>
-                    <div class="race-watch-wrapper__content d-flex gap-2">
-                        <app-card-watch *ngFor="let trans of mapTransmissionArray" [watchTitle]="trans.name" [type]="trans.transmission.platformType" [url]="trans.transmission.url" [watchColor]="trans.transmission.color"></app-card-watch>
-                    </div>
-                </div>
+          @if (showAlertBox) {
+            <form [formGroup]="alertForm" (ngSubmit)="onSubmit()" class="alert-form" @toggleRaceAlert>
+              <label class="field">
+                <span class="fact-label">Seu e-mail</span>
+                <input class="fl-input" type="email" name="email" formControlName="email" placeholder="Digite seu e-mail" />
+              </label>
 
-                <div class="race-highlights-wrapper d-flex flex-column gap-1" *ngIf="isRacePast && race && race.youtubeVideoUrls && race.youtubeVideoUrls.length > 0">
-                    <h4 class="race-highlights-wrapper__title d-flex align-items-center gap-2">
-                        <span class="countdown-wrapper__icon material-symbols-rounded">motion_play</span>
-                        Veja como foi:</h4>
-                    <div class="race-highlights-wrapper__content d-flex flex-column gap-3">
-                        <div class="highlight-video" *ngFor="let videoUrl of race?.youtubeVideoUrls">
-                             <iframe 
-                                 [src]="getSafeUrl(videoUrl)" 
-                                 width="100%" 
-                                 height="315" 
-                                 frameborder="0" 
-                                 allowfullscreen>
-                             </iframe>
-                         </div>
-                    </div>
+              <fieldset>
+                <legend class="fact-label">Quando deseja ser avisado?</legend>
+                <div class="options">
+                  @for (opt of alertTimes; track opt.value) {
+                    <button type="button" class="fl-btn" [class.selected]="alertForm.value.time === opt.value"
+                      [attr.aria-pressed]="alertForm.value.time === opt.value" (click)="selectTime(opt.value)">{{opt.label}}</button>
+                  }
                 </div>
-            </div>
+              </fieldset>
 
+              <fieldset>
+                <legend class="fact-label">Qual tipo de alerta você deseja?</legend>
+                <div class="options split">
+                  @for (opt of alertTypes; track opt.value) {
+                    <button type="button" class="fl-btn" [class.selected]="alertForm.value.allRaces === opt.value"
+                      [attr.aria-pressed]="alertForm.value.allRaces === opt.value" (click)="selectAllRaces(opt.value)">{{opt.label}}</button>
+                  }
+                </div>
+              </fieldset>
 
-            <div class="circuit">
-                <div class="circuit-wrapper">
-                    <span class="circuit-wrapper__title">{{race?.circuit?.description}}</span>
-                    <img class="circuit-wrapper__image" [src]="'assets' + race?.circuit?.pathImage"/>
-                </div>
-                <div class="circuit-details d-flex flex-column gap-3">
-                    <span class="circuit-details__title">Informações do Circuito</span>
-                    <div class="circuit-details__wrapper d-flex w-100 justify-content-between">
-                        <div class="circuit-content">
-                            <div class="circuit-content__info">{{race?.circuit?.qtdCurves}}</div> 
-                            <div class="circuit-content__title">Curvas</div>
-                        </div>
-                        <div class="circuit-content">
-                            <div class="circuit-content__info">{{race?.circuit?.length}}km</div>
-                            <div class="circuit-content__title">Comprimento</div>
-                        </div>
-                        <div class="circuit-content">
-                            <div class="circuit-content__info">{{race?.circuit?.yearInauguration}}</div>
-                            <div class="circuit-content__title">Ano Inauguração</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
+              <div class="actions">
+                <button type="button" class="fl-btn" (click)="closeAlert()">Cancelar</button>
+                <button type="submit" class="fl-btn primary">Salvar Alerta</button>
+              </div>
+            </form>
+          }
         </div>
 
-        <div class="schedule">
-            <div class="schedule__header">
-                <h2 class="schedule__title">Programação Completa <span class="schedule__subtitle">(Horário de Brasília)</span></h2>
-                <div class="schedule__divider"></div>
+        @if (showCountdown) {
+          <div class="panel countdown">
+            <span class="fact-label">Contagem regressiva até a corrida</span>
+            <span class="timer">{{countdownDisplay}}</span>
+          </div>
+        }
+
+        @if (mapTransmissionArray.length > 0 && !isRacePast) {
+          <section class="block">
+            <h2 class="block-title">Onde Assistir</h2>
+            <div class="watch">
+              <app-card-watch *ngFor="let trans of mapTransmissionArray" [watchTitle]="trans.name" [type]="trans.transmission.platformType" [url]="trans.transmission.url" [watchColor]="trans.transmission.color"></app-card-watch>
             </div>
+          </section>
+        }
 
-            <div *ngIf="!sessionsLoaded; then sessionLoading else sessionContent"></div>
-            <ng-template #sessionContent>
-                <div *ngIf="mapSessionArray.length > 0; then sessionsContent else noSessionsMessage"></div>
-            </ng-template>
-            <ng-template #sessionsContent>
-                <div class="schedule__content">
-                    <div class="schedule-wrapper" *ngFor="let group of mapSessionArray">
-                        <h4 class="schedule-wrapper__day-title">
-                            {{ formatDateInfo(group.sessions[0].datetime, 'weekday') }}, {{ group.date }}
-                        </h4>
+        @if (isRacePast && race.youtubeVideoUrls?.length) {
+          <section class="block">
+            <h2 class="block-title">Veja como foi</h2>
+            <div class="videos">
+              <iframe *ngFor="let videoUrl of race.youtubeVideoUrls" [src]="getSafeUrl(videoUrl)" title="Vídeo da corrida" width="100%" height="315" frameborder="0" allowfullscreen></iframe>
+            </div>
+          </section>
+        }
+        <section class="panel circuit">
+          <span class="fact-label">Circuito</span>
+          <h2 class="circuit-name">{{race.circuit?.description}}</h2>
+          <div class="track">
+            <img [src]="'assets' + race.circuit?.pathImage" alt="Traçado do circuito {{race.circuit?.description}}" />
+          </div>
+          <span class="fact-label">Informações do Circuito</span>
+          <div class="stats">
+            <div><strong>{{race.circuit?.qtdCurves}}</strong><span>Curvas</span></div>
+            <div><strong>{{race.circuit?.length}}km</strong><span>Comprimento</span></div>
+            <div><strong>{{race.circuit?.yearInauguration}}</strong><span>Ano Inauguração</span></div>
+          </div>
+        </section>
+      </div>
 
-                        <div class="schedule-content">
-                            <div class="schedule-content__card" *ngFor="let ses of group.sessions">
-                                <div class="schedule-content__card-infos">
-                                    <span class="schedule-content__title">{{ ses.name }}</span>
-                                
-                                </div>
-                                <div class="schedule-session d-flex w-100 justify-content-end">
-                                    <span class="schedule-session__time">
-                                        <span class="material-symbols-rounded" *ngIf="formatTime(ses.datetime) != ''">schedule</span>
-                                        {{ formatTime(ses.datetime) }}
-                                    </span>
+      <section class="schedule">
+        <app-section-header heading="Programação Completa" subtitle="Horário de Brasília" />
 
-                                    <div class="vertical-divider" *ngIf="formatTime(ses.datetime) != ''"></div>
-                                    <div class="schedule-session__transmission">
-                                        <a *ngFor="let trans of ses.transmissions" [href]="trans.url" target="_blank" class="schedule-session__transmission-item">{{trans.name}}</a>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </ng-template>
-            <ng-template #noSessionsMessage>
-                <div class="w-100 d-flex align-items-center justify-content-center text-center p-4">
-                    <div class="d-flex flex-column align-items-center gap-2">
-                        <span class="material-symbols-rounded" style="font-size: 48px; color: #6c757d;">event_busy</span>
-                        <h5 class="mb-1 text-white" style="color: #6c757d !important;">Informações de Programação Indisponíveis</h5>
-                        <p class="mb-0 text-white" style="color: #6c757d !important;">Não há informações de horários e programação disponíveis para esta corrida no momento.</p>
-                    </div>
-                </div>
-            </ng-template>
-            <ng-template #sessionLoading>
-                <div class="w-100 d-flex align-items-center justify-content-center">
-                    <p-progress-spinner strokeWidth="8" styleClass="custom-spinner" color="#00B7DC" fill="transparent" animationDuration=".5s" [style]="{ width: '50px', height: '50px', color: '#00B7DC'}" />
-                </div>
-            </ng-template>
-        </div>
+        @if (!sessionsLoaded) {
+          <div class="fl-skeleton"></div>
+        } @else if (mapSessionArray.length === 0) {
+          <div class="fl-empty">
+            <span class="material-symbols-rounded" aria-hidden="true">event_busy</span>
+            <strong>Informações de Programação Indisponíveis</strong>
+            Não há informações de horários e programação disponíveis para esta corrida no momento.
+          </div>
+        } @else {
+          <div class="days">
+            @for (group of mapSessionArray; track group.date) {
+              <div class="day">
+                <app-group-header [heading]="formatDateInfo(group.sessions[0].datetime, 'weekday')" [caption]="group.date" />
+                @for (ses of group.sessions; track $index) {
+                  <app-session-row [name]="ses.name" [datetime]="ses.datetime" [transmissions]="ses.transmissions" />
+                }
+              </div>
+            }
+          </div>
+        }
+      </section>
     </div>
-</ng-template>
-    <ng-template #msgBlock>
-        <div class="w-100 d-flex align-items-center justify-content-center">
-            <p-progress-spinner strokeWidth="8" styleClass="custom-spinner" color="#00B7DC" fill="transparent" animationDuration=".5s" [style]="{ width: '50px', height: '50px', color: '#00B7DC'}" />
-        </div>
-    </ng-template>
+  </div>
+} @else {
+  <div class="fl-skeleton" aria-busy="true"></div>
+}

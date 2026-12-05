@@ -1,0 +1,12 @@
+<span class="time" [class.empty]="!time">{{ time || '--:--' }}</span>
+<div class="text">
+  <span class="name">{{ name }}</span>
+  <span class="channels">
+    @if (time) {
+      <span class="fl-tag" [class.success]="done" [class.quiet]="!done">{{ done ? 'Concluída' : 'Agendada' }}</span>
+    }
+    @for (trans of transmissions; track $index) {
+      <a [href]="trans.url" target="_blank" rel="noopener">{{ trans.name }}</a>
+    }
+  </span>
+</div>

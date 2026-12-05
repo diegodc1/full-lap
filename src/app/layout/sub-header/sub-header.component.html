@@ -1,22 +1,23 @@
-<div class="sub-header-container">
-  <div class="sub-header-content">
-    <div class="categories-nav" #categoriesContainer>
+<div class="sub-header-container fl-dark">
+  <div class="fl-container">
+    <nav class="categories-nav" #categoriesContainer aria-label="Categorias">
       
-      <button 
-        *ngFor="let category of visibleCategories" 
-        class="category-item"
+      <button #chip type="button"
+        *ngFor="let category of visibleCategories"
+        class="item"
+        [attr.aria-current]="isCategoryActive(category.value) ? 'page' : null"
         [class.active]="isCategoryActive(category.value)"
         [class.disabled]="category.disabled"
-        (click)="onCategoryClick(category.value)">
+        (click)="onCategoryClick(category.value); reveal(chip)">
         {{ category.label }}
         <span *ngIf="category.badge" class="badge">{{ category.badge }}</span>
       </button>
-      
-      <!-- Dropdown para categorias em overflow -->
+
       <div *ngIf="overflowCategories.length > 0" class="dropdown-container">
-        <button 
-          class="category-item dropdown-toggle"
+        <button type="button"
+          class="item dropdown-toggle"
           (click)="toggleDropdown()"
+          [attr.aria-expanded]="showDropdown"
           [class.active]="showDropdown">
           Mais categorias
           <i class="pi pi-chevron-down" [class.rotated]="showDropdown"></i>
@@ -34,9 +35,8 @@
           </button>
         </div>
       </div>
-    </div>
+    </nav>
   </div>
 </div>
 
-<!-- Overlay para fechar dropdown -->
 <div *ngIf="showDropdown" class="dropdown-overlay" (click)="closeDropdown()"></div>

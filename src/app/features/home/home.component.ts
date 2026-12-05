@@ -5,30 +5,33 @@ import { RaceWeekEventRes } from '../../models/event.model';
 import { EventService } from '../../services/event.service';
 import { CommonModule } from '@angular/common';
 import { Session, SessionRes } from '../../models/session.model';
-import { formatDateInfo, formatTime } from '../../utils/date.utils';
+import { formatDateInfo, formatTime, formatWeekRange } from '../../utils/date.utils';
 import { ProgressSpinnerModule } from 'primeng/progressspinner';
 import {RouterLink} from '@angular/router';
 import { NewsCardComponent } from '../components/news-card/news-card.component';
 import { NewsService } from '../../services/news.service';
 import { News } from '../../models/news.model';
+import { SectionHeaderComponent } from '../../shared/ui/section-header/section-header.component';
+import { FeaturedRaceComponent } from './components/featured-race/featured-race.component';
+
+const NEWS_COUNT = 8;
+
+type Featured = { event: RaceWeekEventRes; session: SessionRes };
 
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [CardCategoryComponent, CardRaceWeekComponent, NewsCardComponent, CommonModule, ProgressSpinnerModule, RouterLink],
+  imports: [CardCategoryComponent, CardRaceWeekComponent, NewsCardComponent, CommonModule, ProgressSpinnerModule, RouterLink, SectionHeaderComponent, FeaturedRaceComponent],
   templateUrl: './home.component.html',
   styleUrl: './home.component.scss'
 })
 export class HomeComponent implements OnInit {
   listEventsOfWeek: RaceWeekEventRes[] = [];
-  weekDateInit: string = '';
-  weekDateFinal: string = '';
-  weekDateMonth: string = '';
-  weekDateYear: string = '';
+  featured: Featured | null = null;
+  weekRange: string = '';
   formatDateInfo = formatDateInfo;
   formatTime = formatTime;
-  principalNews: News[] = [];
-  secondaryNews: News[] = [];
+  news: News[] = [];
 
   isLoading: boolean = true;
 
@@ -61,6 +64,7 @@ export class HomeComponent implements OnInit {
     this.eventsService.getEventOfWeekByDate(dateInitialStr, dateFinalStr).subscribe({
       next: (value) => {
         this.listEventsOfWeek = value;
+        this.featured = this.findNextSession(value);
         this.isLoading = false;
       },
       error: (err) => {
@@ -69,33 +73,24 @@ export class HomeComponent implements OnInit {
       }
     });
 
-    this.weekDateInit = formatDateInfo(dateInitial.toString(), 'day');
-    this.weekDateFinal = formatDateInfo(dateFinal.toString(), 'day');
-
-    const monthInitial = formatDateInfo(dateInitial.toString(), 'monthLong');
-    const monthFinal = formatDateInfo(dateFinal.toString(), 'monthLong');
-
-    if (monthInitial === monthFinal) {
-      this.weekDateMonth = monthInitial;
-    } else {
-      this.weekDateMonth = `${monthInitial} / ${monthFinal}`;
-    }
+    this.weekRange = formatWeekRange(dateInitial, dateFinal);
   }
 
   loadNews(): void {
-    this.newsService.getAllNews(15)
+    this.newsService.getAllNews(NEWS_COUNT)
       .subscribe({
-        next: (news) => {
-          
-          if (news.length > 9) {
-            this.principalNews = news.slice(0, 9);
-            this.secondaryNews = news.slice(9, 15);
-          } else {
-            this.principalNews = news;
-          }
-        },
-        error: () => this.principalNews = []
+        next: (news) => this.news = news.slice(0, NEWS_COUNT),
+        error: () => this.news = []
     });
+  }
+
+  private findNextSession(events: RaceWeekEventRes[]): Featured | null {
+    const now = Date.now();
+    const time = (session: SessionRes) => new Date(session.datetime).getTime();
+    return events
+      .flatMap(event => (event.sessions ?? []).map(session => ({ event, session })))
+      .filter(({ session }) => time(session) > now)
+      .sort((a, b) => time(a.session) - time(b.session))[0] ?? null;
   }
 
   getRaceSessionTime(event: any): string {

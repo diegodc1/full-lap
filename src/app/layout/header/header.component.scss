@@ -1,58 +1,174 @@
-@use 'colors.scss' as *;
-@use 'variables' as *;
+@use 'theme' as fl;
 
-#container-header {
-    background-color: $secondary-dark;
-    padding: 0.7rem 2rem;
-
-    span {
-        font-size: 1.5rem;
-        font-weight: 900;
-    }
-
-    img {
-        width: 10rem;
-        height: 2rem;
-    }   
+:host {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  display: block;
 }
 
-.box-menu-items {
-    a {
-        color: $text-primary-color;
-        padding: 1rem 1.5rem;
-        border-radius: $default_border_radius;
-        text-decoration: none;
-    }
-
-    a:hover {
-        background-color: $base-color;
-    }
+.bar {
+  background: fl.$bg;
+  box-shadow: inset 0 -1px 0 fl.$border;
 }
 
+.inner {
+  display: flex;
+  align-items: stretch;
+  gap: 2.5rem;
+  height: 4rem;
+}
 
+.logo {
+  display: flex;
+  align-items: center;
 
+  img {
+    display: block;
+    width: 8rem;
+    height: auto;
+  }
+}
 
-// MEDIA QUERIES 
-@media (max-width: 767px) {
-  .container-header {
-    flex-direction: column !important;
-    gap: 1rem;
-    margin-bottom: 0.2rem !important;
+.menu {
+  display: flex;
+  margin-right: auto;
+
+  a {
+    position: relative;
+    display: flex;
+    align-items: center;
+    padding: 0 1rem;
+    color: fl.$muted;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: color 0.15s;
+
+    &::after {
+      content: '';
+      position: absolute;
+      left: 1rem;
+      right: 1rem;
+      bottom: 0;
+      height: 3px;
+      background: fl.$accent;
+      transform: skewX(-24deg) scaleX(0);
+      transform-origin: left;
+      transition: transform 0.2s ease;
+    }
+
+    &:hover {
+      color: fl.$text;
+    }
+
+    &.active {
+      color: fl.$text;
+
+      &::after {
+        transform: skewX(-24deg) scaleX(1);
+      }
+    }
+
+    &:focus-visible {
+      outline: 2px solid fl.$accent;
+      outline-offset: -6px;
+    }
   }
 
-  .box-logo {
-    padding-top: 1rem;
+  .icon {
+    display: none;
+  }
+}
+
+.tools {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding-left: 1.25rem;
+  box-shadow: inset 1px 0 0 fl.$border;
+  margin-block: 1rem;
+}
+
+.tool {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 0;
+  border-radius: fl.$radius-sm;
+  background: transparent;
+  color: fl.$text-soft;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+
+  &:hover {
+    background: fl.$raised;
+    color: fl.$text;
   }
 
-  .box-menu-items {
-    gap: 0.2rem !important;
-    width: 100%;
+  &:focus-visible {
+    @include fl.focus-ring;
+  }
+}
+
+@include fl.phone {
+  .inner {
     justify-content: space-between;
-    flex-wrap: wrap;
+    height: 3.5rem;
+  }
+
+  .logo img {
+    width: 6.75rem;
+  }
+
+  .tools {
+    padding-left: 0;
+    box-shadow: none;
+    margin-block: 0.5rem;
+  }
+
+  .menu {
+    position: fixed;
+    left: 0.75rem;
+    right: 0.75rem;
+    bottom: calc(0.75rem + env(safe-area-inset-bottom));
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    margin: 0;
+    border-radius: fl.$radius-md;
+    background: fl.$surface;
+    @include fl.edge;
 
     a {
-        padding: 0.5rem 0.2rem;
-        font-size: 0.9rem;
+      flex-direction: column;
+      justify-content: center;
+      gap: 0.15rem;
+      height: 3.75rem;
+      padding: 0;
+      font-size: 0.625rem;
+      letter-spacing: 0.04em;
+
+      &::after {
+        top: 0;
+        bottom: auto;
+        left: calc(50% - 0.9rem);
+        right: calc(50% - 0.9rem);
+        transform-origin: center;
+      }
+
+    }
+
+    .icon {
+      display: block;
+      font-size: 1.375rem;
+    }
+
+    .active .icon {
+      color: fl.$accent;
     }
   }
 }

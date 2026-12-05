@@ -20,6 +20,7 @@ import { ReviewStats } from '../../models/review';
   `,
   styles: `
     @use 'admin' as fl;
+    @use 'theme' as site;
     :host { position: sticky; bottom: 1rem; z-index: 3; }
     .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; padding: 0.75rem 0.75rem 0.75rem 1.25rem; border-radius: fl.$radius-lg;
       background: fl.$raised; box-shadow: 0 10px 30px rgba(#000, 0.45), inset 0 0 0 1px fl.$accent; }
@@ -35,6 +36,9 @@ import { ReviewStats } from '../../models/review';
       .bar { padding: 0.75rem; }
       .tally { width: 100%; }
       button { flex: 1; }
+    }
+    @include site.phone {
+      :host { bottom: calc(5rem + env(safe-area-inset-bottom)); }
     }
   `,
 })

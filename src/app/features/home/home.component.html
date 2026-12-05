@@ -1,32 +1,29 @@
+<div class="home">
+  @if (featured; as f) {
+    <app-featured-race [session]="f.session.name" [race]="f.event.name" [category]="f.event.category.name"
+      [categoryShort]="f.event.category.categoryShort" [slug]="f.event.slug" [datetime]="f.session.datetime" />
+  }
 
-<div class="d-flex w-100 flex-column align-items-center">
-  <div class="container-main w-100 align-items-center pb-5 d-flex flex-column gap-2">
+  <section class="week">
+    <app-section-header [level]="1" heading="Corridas desta Semana"
+      [subtitle]="weekRange">
+      <a class="fl-icon-btn" [routerLink]="['/all-races']" aria-label="Ver todas as corridas da semana" title="Ver todas as corridas">
+        <span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span>
+      </a>
+    </app-section-header>
 
-    <div class="container-week-races w-100 d-flex flex-column gap-4 mt-4">
-      <div class="header-week-races d-flex justify-content-between">
-        <div class="box-title d-flex flex-column">
-          <h1 class="m-0">Corridas desta Semana</h1>
-          <h2 class="fw-lighter" style="font-size: 1.2rem;">As principais corridas que acontecem de {{weekDateInit}} a {{weekDateFinal}} de {{weekDateMonth}} de 2025</h2>
-        </div>
-        <div class="box-search d-flex align-items-end">
-          <div class="box-input-search">
-            <span class="material-symbols-rounded fw-lighter">search</span>
-            <input id="input-search" placeholder="Buscar Categoria" type="text"/>
-          </div>
-        </div>
+    @if (isLoading) {
+      <div class="race-grid" aria-busy="true">
+        <div class="fl-skeleton"></div>
+        <div class="fl-skeleton"></div>
       </div>
-
-      <!-- LOADING -->
-      <div *ngIf="isLoading" class="w-100 d-flex align-items-center justify-content-center">
-        <p-progress-spinner strokeWidth="8" styleClass="custom-spinner" color="#00B7DC" fill="transparent"
-          animationDuration=".5s" [style]="{ width: '90px', height: '50px', color: '#00B7DC'}" />
+    } @else if (listEventsOfWeek.length === 0) {
+      <div class="fl-empty">
+        <span class="material-symbols-rounded" aria-hidden="true">event_busy</span>
+        Nenhuma corrida encontrada para esta semana
       </div>
-
-      <div *ngIf="!isLoading && listEventsOfWeek?.length === 0" class="text-center mt-4">
-        Nenhuma corrida encontrada para esta semana 😢
-      </div>
-
-      <div *ngIf="!isLoading && listEventsOfWeek.length > 0" class="main-week-races d-flex flex-column gap-4">
+    } @else {
+      <div class="race-grid">
         <app-card-race-week *ngFor="let event of listEventsOfWeek"
           [cardTitle]="event.category.name"
           [cardTime]="formatTime(getRaceSessionTime(event))"
@@ -35,75 +32,37 @@
           [cardRaceWeekDay]="formatDateInfo(getRaceSessionTime(event), 'weekday')"
           [cardImagePath]="event.category.categoryShort"
           [cardRaceName]="event.name"
-          [cardCircuit]="event.circuitName + ' - ' + event.country"
+          [cardCircuit]="event.circuitName"
+          [cardCountry]="event.country"
           [cardRaceId]="event.slug"
           [cardCountryFlagCode]="event.countryFlagCode"
         ></app-card-race-week>
       </div>
+    }
+  </section>
+
+  <section>
+    <app-section-header [level]="1" heading="Categorias" subtitle="Acompanhe as principais categorias do mundo" />
+    <div class="category-grid">
+      <app-card-category cardCategoryName="Fórmula 1" cardCategoryImagePath="formula1/ferrari-2.jpg" cardCategoryShortName="FORMULA1"></app-card-category>
+      <app-card-category cardCategoryName="Fórmula Indy" cardCategoryImagePath="formula-indy/formula-indy-1.jpg" cardCategoryShortName="FORMULA_INDY"></app-card-category>
+      <app-card-category cardCategoryName="Stock Car" cardCategoryImagePath="stock-car/stock-car-1.jpg" cardCategoryShortName="STOCK_CAR"></app-card-category>
+      <app-card-category cardCategoryName="Nascar Brasil" cardCategoryImagePath="nascar/nascar.jpg" cardCategoryShortName="NASCAR_BRASIL"></app-card-category>
+      <app-card-category cardCategoryName="Porsche Cup" cardCategoryImagePath="porsche-cup/porsche-cup.jpg" cardCategoryShortName="PORSCHE_CUP"></app-card-category>
+      <a class="more" [routerLink]="['/categories']">
+        <span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span>
+        Ver todas as categorias
+      </a>
     </div>
+  </section>
 
-
-    <div class="divider-box w-100 d-flex align-items-center w-100 justify-content-center gap-2 mt-4">
-      <span class="line"></span>
-      <a class="card-footer__details" [routerLink]="['/all-races']">Ver todas as corridas</a>
-      <span class="line"></span>
+  <section>
+    <app-section-header [level]="1" heading="Notícias" subtitle="As principais notícias do mundo do automobilismo" />
+    <div class="news">
+      <app-news-card *ngFor="let pNews of news"
+        [title]="pNews.title" [description]="pNews.summary" [imageUrl]="pNews.imageUrl"
+        [readMoreLink]="pNews.link" [category]="pNews.category" [source]="pNews.source" [newsUrl]="pNews.link">
+      </app-news-card>
     </div>
-
-
-    <div class="container-categories w-100 d-flex flex-column gap-4 mt-5">
-     <div class="header-categories d-flex justify-content-between">
-        <div class="box-title d-flex flex-column">
-          <h1 class="m-0">Categorias</h1>
-          <span class="fw-lighter">Acompanhe as principais categorias do mundo</span>
-        </div>
-      </div>
-      <div class="main-categories">
-        <app-card-category cardCategoryName="Fórmula 1" cardCategoryImagePath="formula1/ferrari-2.jpg" cardCategoryShortName="FORMULA1"></app-card-category>
-        <app-card-category cardCategoryName="Fórmula Indy" cardCategoryImagePath="formula-indy/formula-indy-1.jpg" cardCategoryShortName="FORMULA_INDY"></app-card-category>
-        <app-card-category cardCategoryName="Stock Car" cardCategoryImagePath="stock-car/stock-car-1.jpg" cardCategoryShortName="STOCK_CAR"></app-card-category>
-        <app-card-category cardCategoryName="Nascar Brasil" cardCategoryImagePath="nascar/nascar.jpg" cardCategoryShortName="NASCAR_BRASIL"></app-card-category>
-        <app-card-category cardCategoryName="Porsche Cup" cardCategoryImagePath="porsche-cup/porsche-cup.jpg" cardCategoryShortName="PORSCHE_CUP"></app-card-category>
-        <a class="card-more-category-container d-flex flex-column gap-1 align-items-center justify-content-center text-decoration-none" [routerLink]="['/categories']">
-            <span class="material-symbols-rounded card-icon">arrow_circle_right</span>
-            <span class="card-more-category-title text-center">Ver todas as categorias</span>
-        </a>
-      </div>
-    </div>
-
-    <div class="container-news w-100 d-flex flex-column gap-4 mt-5">
-      <div class="header-categories d-flex justify-content-between">
-        <div class="box-title d-flex flex-column">
-          <h1 class="m-0">Notícias</h1>
-          <span class="fw-lighter">As principais notícias do mundo do automobilismo</span>
-        </div>
-      </div>
-      <div class="body-news">
-          <div class="box-news-focus gap-3 w-75 h-25">
-            <app-news-card
-                *ngFor="let pNews of principalNews"
-                [title]="pNews.title"
-                [description]="pNews.summary"
-                [imageUrl]="pNews.imageUrl"
-                [readMoreLink]="pNews.link"
-                [category]="pNews.category"
-                [source]="pNews.source"
-                [newsUrl]="pNews.link">
-            </app-news-card>
-          </div>
-          <div class="box-news-secondary w-25">
-            <app-news-card
-              *ngFor="let pNews of secondaryNews"
-              [title]="pNews.title"
-              [description]="pNews.summary"
-              [imageUrl]="pNews.imageUrl"
-              [readMoreLink]="pNews.link"
-              [category]="pNews.category"
-              [source]="pNews.source"
-              [newsUrl]="pNews.link">
-            </app-news-card>
-          </div>
-      </div>
-    </div>
-
-  </div>
+  </section>
 </div>

@@ -1,11 +1,25 @@
-<div id="container-header" class="container-header d-flex w-100 justify-content-between align-items-center">
-    <div class="box-logo">
-        <a href="/">
-            <img [src]="'assets/logos/logo-2.png'" width="120" height="40" alt="Full Lap - Logo do site de Fórmula 1 e automobilismo" loading="eager">
+<header class="bar fl-dark">
+  <div class="fl-container inner">
+    <a class="logo" routerLink="/" aria-label="FullLap, página inicial">
+      <img src="assets/logos/logo-2.png" width="120" height="40" alt="Full Lap - Logo do site de Fórmula 1 e automobilismo" loading="eager">
+    </a>
+    <nav class="menu" aria-label="Menu principal">
+      @for (link of links; track link.path) {
+        <a [routerLink]="link.path" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ exact: link.path === '/' }">
+          <span class="material-symbols-rounded icon" aria-hidden="true">{{ link.icon }}</span>
+          <span class="label">{{ link.label }}</span>
         </a>
+      }
+    </nav>
+    <div class="tools">
+      <a class="tool" routerLink="/all-races" aria-label="Buscar corridas" title="Buscar corridas">
+        <span class="material-symbols-rounded" aria-hidden="true">search</span>
+      </a>
+      <button type="button" class="tool" (click)="theme.toggle()"
+        [attr.aria-label]="theme.isDark() ? 'Ativar modo claro' : 'Ativar modo escuro'"
+        [attr.title]="theme.isDark() ? 'Modo claro' : 'Modo escuro'">
+        <span class="material-symbols-rounded" aria-hidden="true">{{ theme.isDark() ? 'light_mode' : 'dark_mode' }}</span>
+      </button>
     </div>
-    <div class="box-menu-items d-flex gap-2 align-items-center">
-        <a [routerLink]="['/']">Página Inicial</a>
-        <a [routerLink]="['/calendar']">Calendário</a>
-    </div>
-</div>
+  </div>
+</header>

@@ -151,6 +151,10 @@ export class SubHeaderComponent implements OnInit, OnDestroy, AfterViewInit {
     this.isOnCategoriesPage = this.router.url.includes('/categories');
   }
 
+  reveal(chip: HTMLElement): void {
+    chip.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+  }
+
   isCategoryActive(categoryValue: string | null): boolean {
     if (!this.isOnCategoriesPage) {
       return false;

@@ -1,13 +1,26 @@
-<div  id="container-footer" class="container-footer">
-    <div class="box-left">
-<!--        <img class="logo" src="assets/logos/logo-2.png" alt="">-->
-        <span>&copy; 20226 Fullap. Todos os direitos reservados</span>
-        <div>
-          <p>Desenvolvido por: <a>Diego Alves</a></p>
-            <div class="d-flex justify-content-center gap-2">
-                <div><a href="https://www.linkedin.com/in/diegoalves-dc" target="_blank" class="social-icon pi pi-linkedin" alt="LinkedIn Diego Alves"></a> </div>
-                <div><a href="https://github.com/diegodc1 " target="_blank" class="social-icon pi pi-github" alt="GitHub Diego Alves" alt="Github Diego Alves"></a> </div>
-            </div>
-        </div>
+<footer class="footer fl-dark">
+  <div class="fl-container inner">
+    <div class="brand">
+      <img src="assets/logos/logo-2.png" width="120" height="40" alt="FullLap" loading="lazy">
+      <p>Calendário, horários e transmissões das principais categorias do automobilismo.</p>
     </div>
-</div>
+
+    <nav class="links" aria-label="Rodapé">
+      <span class="title">Navegue</span>
+      <a routerLink="/">Página Inicial</a>
+      <a routerLink="/calendar">Calendário</a>
+      <a routerLink="/categories">Categorias</a>
+      <a routerLink="/all-races">Corridas da semana</a>
+    </nav>
+
+    <div class="author">
+      <span class="title">Desenvolvido por</span>
+      <span>Diego Alves</span>
+      <div class="social">
+        <a href="https://www.linkedin.com/in/diegoalves-dc" target="_blank" rel="noopener" aria-label="LinkedIn de Diego Alves"><i class="pi pi-linkedin"></i></a>
+        <a href="https://github.com/diegodc1" target="_blank" rel="noopener" aria-label="GitHub de Diego Alves"><i class="pi pi-github"></i></a>
+      </div>
+    </div>
+  </div>
+  <div class="fl-container copy">&copy; {{ year }} Fullap. Todos os direitos reservados</div>
+</footer>

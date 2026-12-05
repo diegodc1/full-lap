@@ -1,0 +1,19 @@
+<section class="hero fl-dark" aria-labelledby="featured-title">
+  @if (categoryShort | categoryImage; as photo) {
+    <img class="photo" [src]="photo" width="1200" height="500" alt="" loading="eager">
+  }
+  <h2 class="title" id="featured-title">Destaque</h2>
+  <a class="card" [routerLink]="['/race', slug]">
+    <span class="session">{{ session }}</span>
+    <span class="race">{{ category }} · {{ race }}</span>
+    <span class="tags">
+      <span class="fl-tag live">Próxima sessão</span>
+      <span class="when">
+        <span class="material-symbols-rounded" aria-hidden="true">schedule</span>
+        {{ when }}
+      </span>
+    </span>
+    <span class="countdown" aria-live="off">em {{ countdown() }}</span>
+    <span class="arrow material-symbols-rounded" aria-hidden="true">arrow_forward</span>
+  </a>
+</section>

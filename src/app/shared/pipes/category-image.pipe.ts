@@ -1,31 +1,24 @@
 import { Pipe, PipeTransform } from '@angular/core';
 
+const IMAGES: Record<string, string> = {
+  FORMULA1: 'formula1/ferrari.jpg',
+  FORMULA_E: 'formula-e/formula-e.jpg',
+  STOCK_CAR: 'stock-car/stock-car-1.jpg',
+  FORMULA_INDY: 'formula-indy/formula-indy-1.jpg',
+  NASCAR_BRASIL: 'nascar/nascar.jpg',
+  PORSCHE_CUP: 'porsche-cup/porsche-cup.jpg',
+  COPA_TRUCK: 'copa-truck/copa-truck.jpg',
+  DRIFT: 'drift/drift.jpg',
+};
+
 @Pipe({
   name: 'categoryImage'
 })
 export class CategoryImagePipe implements PipeTransform {
 
-  transform(category: string): string {
-     switch (category) {
-        case 'FORMULA1':
-            return 'formula1/ferrari.jpg';
-        case 'FORMULA_E':
-            return 'formula-e/formula-e.jpg';
-        case 'STOCK_CAR':
-            return 'stock-car/stock-car-1.jpg';
-        case 'FORMULA_INDY':
-            return 'formula-indy/formula-indy-1.jpg';        
-        case 'NASCAR_BRASIL':
-            return 'nascar/nascar.jpg';
-        case 'PORSCHE_CUP':
-            return 'porsche-cup/porsche-cup.jpg';
-        case 'COPA_TRUCK':
-            return 'copa-truck/copa-truck.jpg';
-        case 'DRIFT':
-            return 'cdrift/drift.jpg';
-        default:
-            return'default.jpg';
-    }
+  transform(category: string | null | undefined): string {
+    const image = IMAGES[category ?? ''];
+    return image ? `assets/categories/${image}` : '';
   }
 
 }
