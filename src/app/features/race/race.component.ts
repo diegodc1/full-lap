@@ -8,7 +8,7 @@ import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { RaceEvent } from '../../models/event.model';
 import { EventService } from '../../services/event.service';
 import { ProgressSpinnerModule } from 'primeng/progressspinner';
-import { formatDateInfo, formatTime } from '../../utils/date.utils';
+import { formatDateInfo, formatTime, formatCountdown } from '../../utils/date.utils';
 import { SessionRes } from '../../models/session.model';
 import { SessionService } from '../../services/session.service';
 import { Transmission } from '../../models/transmission.model';
@@ -288,19 +288,8 @@ export class RaceComponent implements OnInit, OnDestroy {
       return;
     }
 
-    const days = Math.floor(timeDiff / (1000 * 60 * 60 * 24));
-    const hours = Math.floor((timeDiff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-    const minutes = Math.floor((timeDiff % (1000 * 60 * 60)) / (1000 * 60));
-    const seconds = Math.floor((timeDiff % (1000 * 60)) / 1000);
-
-    if (days > 0) {
-      this.countdownDisplay = `${days}d ${hours}h ${minutes}m ${seconds}s`;
-    } else if (hours > 0) {
-      this.countdownDisplay = `${hours}h ${minutes}m ${seconds}s`;
-    } else {
-      this.countdownDisplay = `${minutes}m ${seconds}s`;
-     }
-   }
+    this.countdownDisplay = formatCountdown(timeDiff);
+  }
 
   private loadWeatherData(): void {
     console.log('loadWeatherData called');

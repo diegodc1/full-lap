@@ -1,137 +1,84 @@
 @use 'theme' as fl;
 
+:host {
+  display: block;
+}
+
 .race-card {
   position: relative;
-  display: flex;
-  align-items: center;
-  gap: 1.25rem;
-  min-height: 11rem;
-  padding: 1.25rem 3rem 1.25rem 1.25rem;
-  overflow: hidden;
-  @include fl.card;
-  text-decoration: none;
   isolation: isolate;
-  @include fl.lift;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  height: 100%;
+  padding: 1.5rem 1.25rem 1.25rem;
+  overflow: hidden;
+  border-radius: fl.$radius-lg;
+  background: fl.$surface;
+  box-shadow: inset 0 0 0 1px fl.$border;
+  text-decoration: none;
+  transition: transform 0.15s ease;
 
   &::before {
     content: '';
     position: absolute;
     inset: 0;
     z-index: -1;
-    background: linear-gradient(90deg, fl.$card 45%, fl.fade(fl.$card, 75%) 70%, fl.fade(fl.$card, 35%));
+    background: linear-gradient(90deg, fl.fade(fl.$surface, 94%), fl.fade(fl.$surface, 72%));
+  }
+
+  &:hover {
+    transform: translateY(-2px);
   }
 }
 
 .photo {
   position: absolute;
-  top: 0;
-  right: 0;
+  inset: 0;
   z-index: -2;
-  width: 55%;
+  width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
-.date {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  width: 4.5rem;
-  height: 4.5rem;
-  border-radius: fl.$radius-md;
-  @include fl.on-ink;
-  line-height: 1;
-}
-
-.day {
-  font-size: 1.7rem;
-  font-weight: 800;
-}
-
-.month {
+.eyebrow,
+.label {
   @include fl.label;
-  margin-top: 0.25rem;
-}
-
-.info {
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-  min-width: 0;
+  font-size: 0.8125rem;
 }
 
 .eyebrow {
-  @include fl.label;
-  margin: 0;
-  color: fl.$accent;
+  padding-right: 2rem;
+  color: fl.$text-soft;
 }
 
 .name {
-  font-size: 1.35rem;
-  font-weight: 800;
-  line-height: 1.15;
-}
-
-.flag {
-  margin-left: 0.3rem;
-  border-radius: 3px;
-  vertical-align: baseline;
+  margin: 0;
+  color: fl.$text;
+  font-size: clamp(1.4rem, 1.2rem + 0.6vw, 1.75rem);
+  line-height: 1.1;
 }
 
 .tags {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.5rem 0.75rem;
 }
 
-.weekday {
-  @include fl.pill(fl.$gold, true);
-  color: fl.$on-gold;
+.flag {
+  border-radius: 3px;
 }
 
-.time {
-  @include fl.label;
-}
-
-.circuit {
+.meta {
+  margin-top: 0.4rem;
   color: fl.$text-soft;
-  font-size: 0.95rem;
+  line-height: 1.45;
 }
 
 .arrow {
   position: absolute;
-  top: 1.1rem;
-  right: 1.1rem;
-  font-size: 1.4rem;
+  top: 1.25rem;
+  right: 1.25rem;
   color: fl.$text;
-}
-
-@include fl.phone {
-  .race-card {
-    align-items: flex-start;
-    gap: 0.9rem;
-    min-height: 0;
-    padding: 1rem 2.5rem 1rem 1rem;
-  }
-
-  .date {
-    width: 3.5rem;
-    height: 3.75rem;
-  }
-
-  .day {
-    font-size: 1.35rem;
-  }
-
-  .name {
-    font-size: 1.1rem;
-  }
-
-  .photo {
-    width: 70%;
-    opacity: 0.6;
-  }
 }

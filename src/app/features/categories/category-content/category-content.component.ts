@@ -4,16 +4,12 @@ import { RaceEvent } from '../../../models/event.model';
 import { CommonModule } from '@angular/common';
 import { formatDateInfo, formatTime } from '../../../utils/date.utils';
 import { RouterModule } from '@angular/router';
-import { SelectModule } from 'primeng/select';
 import { ProgressSpinnerModule } from 'primeng/progressspinner';
-import { ButtonModule } from 'primeng/button';
-import { SelectButtonModule } from 'primeng/selectbutton';
-import { FormsModule } from '@angular/forms';
 
 
 @Component({
   selector: 'app-category-content',
-  imports: [CommonModule, RouterModule, SelectModule, ProgressSpinnerModule, ButtonModule, SelectButtonModule, FormsModule],
+  imports: [CommonModule, RouterModule, ProgressSpinnerModule],
   templateUrl: './category-content.component.html',
   styleUrl: './category-content.component.scss'
 })
@@ -96,6 +92,12 @@ export class CategoryContentComponent {
       });
       this.nextRaceId = futureRaces[0].id;
     }
+  }
+
+  selectSeason(year: number): void {
+    if (year === this.selectedSeasonYear) return;
+    this.selectedSeasonYear = year;
+    this.onSeasonYearChange();
   }
 
   togglePastRaces(): void {

@@ -118,47 +118,46 @@
             </div>
           </section>
         }
+        <section class="panel circuit">
+          <span class="fact-label">Circuito</span>
+          <h2 class="circuit-name">{{race.circuit?.description}}</h2>
+          <div class="track">
+            <img [src]="'assets' + race.circuit?.pathImage" alt="Traçado do circuito {{race.circuit?.description}}" />
+          </div>
+          <span class="fact-label">Informações do Circuito</span>
+          <div class="stats">
+            <div><strong>{{race.circuit?.qtdCurves}}</strong><span>Curvas</span></div>
+            <div><strong>{{race.circuit?.length}}km</strong><span>Comprimento</span></div>
+            <div><strong>{{race.circuit?.yearInauguration}}</strong><span>Ano Inauguração</span></div>
+          </div>
+        </section>
       </div>
 
-      <aside class="panel circuit">
-        <span class="fact-label">Circuito</span>
-        <h2 class="circuit-name">{{race.circuit?.description}}</h2>
-        <div class="track">
-          <img [src]="'assets' + race.circuit?.pathImage" alt="Traçado do circuito {{race.circuit?.description}}" />
-        </div>
-        <span class="fact-label">Informações do Circuito</span>
-        <div class="stats">
-          <div><strong>{{race.circuit?.qtdCurves}}</strong><span>Curvas</span></div>
-          <div><strong>{{race.circuit?.length}}km</strong><span>Comprimento</span></div>
-          <div><strong>{{race.circuit?.yearInauguration}}</strong><span>Ano Inauguração</span></div>
-        </div>
-      </aside>
+      <section class="schedule">
+        <app-section-header heading="Programação Completa" subtitle="Horário de Brasília" />
+
+        @if (!sessionsLoaded) {
+          <div class="fl-skeleton"></div>
+        } @else if (mapSessionArray.length === 0) {
+          <div class="fl-empty">
+            <span class="material-symbols-rounded" aria-hidden="true">event_busy</span>
+            <strong>Informações de Programação Indisponíveis</strong>
+            Não há informações de horários e programação disponíveis para esta corrida no momento.
+          </div>
+        } @else {
+          <div class="days">
+            @for (group of mapSessionArray; track group.date) {
+              <div class="day">
+                <app-group-header [heading]="formatDateInfo(group.sessions[0].datetime, 'weekday')" [caption]="group.date" />
+                @for (ses of group.sessions; track $index) {
+                  <app-session-row [name]="ses.name" [datetime]="ses.datetime" [transmissions]="ses.transmissions" />
+                }
+              </div>
+            }
+          </div>
+        }
+      </section>
     </div>
-
-    <section class="schedule">
-      <app-section-header heading="Programação Completa" subtitle="Horário de Brasília" />
-
-      @if (!sessionsLoaded) {
-        <div class="fl-skeleton"></div>
-      } @else if (mapSessionArray.length === 0) {
-        <div class="fl-empty">
-          <span class="material-symbols-rounded" aria-hidden="true">event_busy</span>
-          <strong>Informações de Programação Indisponíveis</strong>
-          Não há informações de horários e programação disponíveis para esta corrida no momento.
-        </div>
-      } @else {
-        <div class="days">
-          @for (group of mapSessionArray; track group.date) {
-            <div class="day">
-              <app-group-header [heading]="formatDateInfo(group.sessions[0].datetime, 'weekday')" [caption]="group.date" />
-              @for (ses of group.sessions; track $index) {
-                <app-session-row [name]="ses.name" [time]="formatTime(ses.datetime)" [transmissions]="ses.transmissions" />
-              }
-            </div>
-          }
-        </div>
-      }
-    </section>
   </div>
 } @else {
   <div class="fl-skeleton" aria-busy="true"></div>

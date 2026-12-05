@@ -1,15 +1,10 @@
 <div class="filters">
-  <p-button
-    [label]="showPastRaces ? 'Ocultar corridas passadas' : 'Mostrar todas as corridas'"
-    [icon]="showPastRaces ? 'pi pi-eye-slash' : 'pi pi-eye'"
-    severity="secondary" size="small" [rounded]="true"
-    (click)="togglePastRaces()">
-  </p-button>
-  <p-selectButton
-    [options]="stateOptions" [(ngModel)]="selectedSeasonYear"
-    optionLabel="label" optionValue="value" size="small"
-    (onChange)="onSeasonYearChange()">
-  </p-selectButton>
+  <div class="fl-segmented" role="group" aria-label="Temporada">
+    @for (opt of stateOptions; track opt.value) {
+      <button type="button" [attr.aria-pressed]="selectedSeasonYear === opt.value" (click)="selectSeason(opt.value)">Temporada {{ opt.label }}</button>
+    }
+  </div>
+  <button type="button" class="fl-switch" role="switch" [attr.aria-checked]="!showPastRaces" (click)="togglePastRaces()">Ocultar corridas passadas</button>
 </div>
 
 @if (isLoading) {
@@ -30,9 +25,9 @@
 
       <div class="text">
         @if (isNextRace(race.id)) {
-          <span class="tag next-tag">Próxima corrida</span>
+          <span class="fl-tag live">Próxima corrida</span>
         } @else if (isFutureRace(race.dateFinal)) {
-          <span class="tag done-tag">Concluída</span>
+          <span class="fl-tag success"><span class="material-symbols-rounded" aria-hidden="true">flag</span>Concluída</span>
         }
         <span class="name">{{race.description}} <img class="flag" [src]="'https://flagcdn.com/w20/' + race.countryFlagCode + '.png'" width="20" height="15" alt="" /></span>
         <span class="meta">{{race.circuit?.name}}</span>

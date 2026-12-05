@@ -12,18 +12,19 @@
 
 .title {
   margin: 0;
-  font-size: clamp(1.8rem, 1.3rem + 1.6vw, 2.6rem);
+  font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
 }
 
 .sub {
   margin: 0;
-  color: fl.$text-soft;
-  font-weight: 600;
+  @include fl.label;
+  font-size: 0.8125rem;
+  color: fl.$muted;
 }
 
 .note {
   @include fl.label;
-  color: fl.$muted;
+  color: fl.$orange;
 }
 
 .layout {

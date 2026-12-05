@@ -1,5 +1,6 @@
 import { Component, Input } from '@angular/core';
 import { Transmission } from '../../../../models/transmission.model';
+import { formatTime } from '../../../../utils/date.utils';
 
 @Component({
   selector: 'app-session-row',
@@ -9,6 +10,14 @@ import { Transmission } from '../../../../models/transmission.model';
 })
 export class SessionRowComponent {
   @Input({ required: true }) name = '';
-  @Input() time = '';
+  @Input() datetime = '';
   @Input() transmissions: Transmission[] = [];
+
+  get time(): string {
+    return this.datetime ? formatTime(this.datetime) : '';
+  }
+
+  get done(): boolean {
+    return !!this.datetime && new Date(this.datetime).getTime() < Date.now();
+  }
 }

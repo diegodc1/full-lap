@@ -1,11 +1,11 @@
 <div class="page">
   <app-section-header [level]="1" heading="Todas as Corridas da Semana"
-    [subtitle]="'De ' + weekDateInit + ' a ' + weekDateFinal + ' de ' + weekDateMonth + ' de ' + weekDateYear">
-    <label class="search">
-      <span class="material-symbols-rounded" aria-hidden="true">search</span>
-      <input placeholder="Buscar Categoria" type="search" aria-label="Buscar categoria" (input)="searchRaces($event)"/>
-    </label>
-  </app-section-header>
+    [subtitle]="weekDateInit + ' a ' + weekDateFinal + ' de ' + weekDateMonth + ' de ' + weekDateYear" />
+
+  <label class="search">
+    <span class="material-symbols-rounded" aria-hidden="true">search</span>
+    <input placeholder="Buscar categoria, corrida, circuito ou país" type="search" aria-label="Buscar categoria, corrida, circuito ou país" (input)="searchRaces($event)"/>
+  </label>
 
   @if (isLoading) {
     <div class="list" aria-busy="true">
@@ -32,14 +32,15 @@
         [cardRaceWeekDay]="formatDateInfo(getRaceSessionTime(event), 'weekday')"
         [cardImagePath]="event.category.categoryShort"
         [cardRaceName]="event.name"
-        [cardCircuit]="event.circuitName + ' - ' + event.country"
+        [cardCircuit]="event.circuitName"
+          [cardCountry]="event.country"
         [cardRaceId]="event.slug"
         [cardCountryFlagCode]="event.countryFlagCode"
       ></app-card-race-week>
     </div>
   }
 
-  <a [routerLink]="['/']" class="back">
+  <a [routerLink]="['/']" class="fl-btn back">
     <span class="material-symbols-rounded" aria-hidden="true">arrow_back</span>
     Voltar para a página inicial
   </a>

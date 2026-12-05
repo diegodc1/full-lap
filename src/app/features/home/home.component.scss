@@ -13,26 +13,9 @@
   }
 }
 
-.see-all {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.55rem 1rem;
-  border-radius: 999px;
-  background: fl.$card;
-  @include fl.edge;
-  color: fl.$text;
-  font-weight: 700;
-  text-decoration: none;
-
-  &:hover {
-    @include fl.edge(fl.$accent);
-  }
-}
-
 .race-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 30rem), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
   gap: 1rem;
 }
 

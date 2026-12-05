@@ -1,23 +1,18 @@
-<a class="race-card" [routerLink]="['/race', cardRaceId]">
-  <img class="photo" [src]="'assets/categories/' + imagePath" width="200" height="120" alt="{{cardRaceName}} - {{cardCircuit}}" loading="lazy">
-
-  <div class="date" aria-hidden="true">
-    <span class="day">{{cardRaceDay}}</span>
-    <span class="month">{{cardRaceMonth}}</span>
-  </div>
-
-  <div class="info">
-    <h3 class="eyebrow">{{cardTitle}}</h3>
-    <span class="name">
-      {{cardRaceName}}
-      <img class="flag" [src]="'https://flagcdn.com/w20/' + cardCountryFlagCode + '.png'" width="20" height="15" alt="Bandeira do país {{cardRaceName}}" loading="lazy" />
-    </span>
-    <span class="tags">
-      <span class="weekday">{{cardRaceWeekDay}}</span>
-      <span class="time">{{cardTime}} · Horário de Brasília</span>
-    </span>
-    <span class="circuit">{{cardCircuit}}</span>
-  </div>
-
+<a class="race-card fl-dark" [routerLink]="['/race', cardRaceId]">
+  <img class="photo" [src]="'assets/categories/' + (cardImageCategory | categoryImage)" width="400" height="220" alt="" loading="lazy">
+  <span class="eyebrow">{{ cardTitle }}</span>
+  <h3 class="name">{{ cardRaceName }}</h3>
+  <span class="tags">
+    <span class="fl-tag gold">{{ cardRaceWeekDay }}</span>
+    <span class="label">{{ cardRaceDay }} {{ cardRaceMonth }}</span>
+    <img class="flag" [src]="'https://flagcdn.com/w40/' + cardCountryFlagCode + '.png'" width="24" height="18" alt="" loading="lazy" />
+    @if (cardCountry) {
+      <span class="label">{{ cardCountry }}</span>
+    }
+  </span>
+  <span class="meta">
+    {{ cardCircuit }}<br>
+    {{ cardTime }} (horário de Brasília)
+  </span>
   <span class="arrow material-symbols-rounded" aria-hidden="true">arrow_forward</span>
 </a>

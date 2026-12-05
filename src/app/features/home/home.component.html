@@ -1,9 +1,13 @@
 <div class="home">
+  @if (featured; as f) {
+    <app-featured-race [session]="f.session.name" [race]="f.event.name" [category]="f.event.category.name"
+      [categoryShort]="f.event.category.categoryShort" [slug]="f.event.slug" [datetime]="f.session.datetime" />
+  }
+
   <section class="week">
     <app-section-header [level]="1" heading="Corridas desta Semana"
-      [subtitle]="'De ' + weekDateInit + ' a ' + weekDateFinal + ' de ' + weekDateMonth + ' de ' + weekDateYear">
-      <a class="see-all" [routerLink]="['/all-races']">
-        Ver todas as corridas
+      [subtitle]="weekDateInit + ' a ' + weekDateFinal + ' de ' + weekDateMonth + ' de ' + weekDateYear">
+      <a class="fl-icon-btn" [routerLink]="['/all-races']" aria-label="Ver todas as corridas da semana" title="Ver todas as corridas">
         <span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span>
       </a>
     </app-section-header>
@@ -28,7 +32,8 @@
           [cardRaceWeekDay]="formatDateInfo(getRaceSessionTime(event), 'weekday')"
           [cardImagePath]="event.category.categoryShort"
           [cardRaceName]="event.name"
-          [cardCircuit]="event.circuitName + ' - ' + event.country"
+          [cardCircuit]="event.circuitName"
+          [cardCountry]="event.country"
           [cardRaceId]="event.slug"
           [cardCountryFlagCode]="event.countryFlagCode"
         ></app-card-race-week>
