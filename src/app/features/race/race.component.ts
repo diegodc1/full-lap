@@ -3,6 +3,7 @@ import { Component, OnInit, OnDestroy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { CardWatchComponent } from "./components/card-watch/card-watch.component";
+import { SessionRowComponent } from './components/session-row/session-row.component';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { RaceEvent } from '../../models/event.model';
 import { EventService } from '../../services/event.service';
@@ -30,7 +31,7 @@ import { GroupHeaderComponent } from '../../shared/ui/group-header/group-header.
 @Component({
   selector: 'app-race',
   standalone: true,
-  imports: [CommonModule, CardWatchComponent, ProgressSpinnerModule, ReactiveFormsModule, ToastModule, ButtonModule, CategoryImagePipe, SectionHeaderComponent, GroupHeaderComponent],
+  imports: [CommonModule, CardWatchComponent, ProgressSpinnerModule, ReactiveFormsModule, ToastModule, ButtonModule, CategoryImagePipe, SectionHeaderComponent, GroupHeaderComponent, SessionRowComponent],
   templateUrl: './race.component.html',
   styleUrl: './race.component.scss',
   providers: [MessageService],

@@ -1,0 +1,61 @@
+@use 'theme' as fl;
+
+:host {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.6rem;
+  @include fl.card;
+}
+
+.time {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 5rem;
+  height: 3.5rem;
+  border-radius: fl.$radius-md;
+  @include fl.on-ink;
+  font-size: 1.2rem;
+  font-weight: 800;
+
+  &.empty {
+    background: fl.$quiet;
+    color: fl.$muted;
+  }
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.name {
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+.channels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+
+  a {
+    @include fl.label;
+    color: fl.$accent;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
+
+@include fl.phone {
+  .time {
+    width: 4.25rem;
+    height: 3.25rem;
+    font-size: 1.05rem;
+  }
+}

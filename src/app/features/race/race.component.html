@@ -2,7 +2,7 @@
 
 @if (race) {
   <div class="race">
-    <header class="hero">
+    <header class="hero fl-dark">
       <img class="hero-photo" [src]="'assets/categories/' + ((race.category?.categoryShort ?? '') | categoryImage)" alt="" aria-hidden="true">
       <div class="hero-text">
         <span class="eyebrow">{{race.category?.name}}</span>
@@ -152,17 +152,7 @@
             <div class="day">
               <app-group-header [heading]="formatDateInfo(group.sessions[0].datetime, 'weekday')" [caption]="group.date" />
               @for (ses of group.sessions; track $index) {
-                <div class="session">
-                  <span class="time" [class.empty]="!formatTime(ses.datetime)">{{ formatTime(ses.datetime) || '--:--' }}</span>
-                  <div class="session-text">
-                    <span class="session-name">{{ ses.name }}</span>
-                    <span class="channels">
-                      @for (trans of ses.transmissions; track $index) {
-                        <a [href]="trans.url" target="_blank" rel="noopener">{{trans.name}}</a>
-                      }
-                    </span>
-                  </div>
-                </div>
+                <app-session-row [name]="ses.name" [time]="formatTime(ses.datetime)" [transmissions]="ses.transmissions" />
               }
             </div>
           }

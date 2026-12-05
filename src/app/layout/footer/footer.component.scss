@@ -1,7 +1,6 @@
 @use 'theme' as fl;
 
 .footer {
-  @include fl.palette(dark);
   margin-top: auto;
   padding: 2.5rem 0 1.5rem;
   background: fl.$surface;

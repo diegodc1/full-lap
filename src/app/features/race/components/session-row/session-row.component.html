@@ -1,0 +1,9 @@
+<span class="time" [class.empty]="!time">{{ time || '--:--' }}</span>
+<div class="text">
+  <span class="name">{{ name }}</span>
+  <span class="channels">
+    @for (trans of transmissions; track $index) {
+      <a [href]="trans.url" target="_blank" rel="noopener">{{ trans.name }}</a>
+    }
+  </span>
+</div>

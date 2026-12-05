@@ -12,7 +12,6 @@
 }
 
 .hero {
-  @include fl.palette(dark);
   position: relative;
   display: flex;
   align-items: flex-end;
@@ -269,58 +268,6 @@ fieldset legend {
   gap: 0.6rem;
 }
 
-.session {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  padding: 0.6rem;
-  @include fl.card;
-}
-
-.time {
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-  width: 5rem;
-  height: 3.5rem;
-  border-radius: fl.$radius-md;
-  @include fl.on-ink;
-  font-size: 1.2rem;
-  font-weight: 800;
-
-  &.empty {
-    background: fl.$quiet;
-    color: fl.$muted;
-  }
-}
-
-.session-text {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-}
-
-.session-name {
-  font-size: 1.05rem;
-  font-weight: 800;
-}
-
-.channels {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.6rem;
-
-  a {
-    @include fl.label;
-    color: fl.$accent;
-    text-decoration: none;
-
-    &:hover {
-      text-decoration: underline;
-    }
-  }
-}
-
 @media (max-width: 991px) {
   .layout {
     grid-template-columns: 1fr;
@@ -331,11 +278,5 @@ fieldset legend {
   .hero {
     min-height: 13rem;
     padding: 1.1rem;
-  }
-
-  .time {
-    width: 4.25rem;
-    height: 3.25rem;
-    font-size: 1.05rem;
   }
 }

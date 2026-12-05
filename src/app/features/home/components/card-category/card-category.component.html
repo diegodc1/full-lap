@@ -1,4 +1,4 @@
-<a class="tile" [routerLink]="['/categories']" [queryParams]="{ categoria: cardCategoryShortName }">
+<a class="tile fl-dark" [routerLink]="['/categories']" [queryParams]="{ categoria: cardCategoryShortName }">
   <img class="image" [src]="'assets/categories/' + cardCategoryImagePath" width="300" height="200" alt="{{cardCategoryName}} - Categoria de automobilismo" loading="lazy">
   <span class="title">{{cardCategoryName}}</span>
   <span class="author" *ngIf="cardImageAuthor">{{cardImageAuthor}}</span>

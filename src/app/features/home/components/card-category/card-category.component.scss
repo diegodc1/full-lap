@@ -1,7 +1,6 @@
 @use 'theme' as fl;
 
 .tile {
-  @include fl.palette(dark);
   position: relative;
   display: block;
   height: 8.5rem;

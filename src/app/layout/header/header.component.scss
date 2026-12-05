@@ -1,7 +1,6 @@
 @use 'theme' as fl;
 
 .bar {
-  @include fl.palette(dark);
   position: sticky;
   top: 0;
   z-index: 50;
