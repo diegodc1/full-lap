@@ -1,10 +1,17 @@
-<div>
-    <a class="news-card d-flex flex-column p-2" [href]="newsUrl" target="_blank"> 
-        <img [src]="imageUrl" alt="News Image" class="news-image" />
-        <div class="news-content d-flex flex-column mt-3">
-            <span class="news-category">{{ category }}</span>
-            <h2 class="news-title">{{ title }}</h2>
-            <span class="news-source">Fonte: {{ source }}</span>
-        </div>
-    </a>
-</div>
+<a class="news-card" [class.compact]="compact" [href]="newsUrl" target="_blank" rel="noopener">
+  @if (!compact) {
+    <div class="head">
+      <span class="material-symbols-rounded" aria-hidden="true">newspaper</span>
+      <span class="stripes" aria-hidden="true"></span>
+      <span class="tag">{{ category }}</span>
+    </div>
+  }
+  <img [src]="imageUrl" [alt]="title" loading="lazy" class="image" />
+  <div class="body">
+    @if (compact) {
+      <span class="tag">{{ category }}</span>
+    }
+    <h2 class="title">{{ title }}</h2>
+    <span class="source">Fonte: {{ source }}</span>
+  </div>
+</a>

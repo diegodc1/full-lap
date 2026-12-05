@@ -60,10 +60,11 @@ export interface EventsCalendar {
 
 export interface EventCalendarResponse {
   id: string;
+  slug: string;
   name: string;
   description: string;
-  dateInitial: Date;
-  dateFinal: Date;
+  dateInitial: string;
+  dateFinal: string;
   city: string;
   country: string;
   seasonName: string;

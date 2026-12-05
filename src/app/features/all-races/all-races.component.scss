@@ -1,87 +1,59 @@
-@use 'colors' as *;
-@use 'variables' as *;
+@use 'theme' as fl;
 
-.box-input-search {
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  padding-top: 1rem;
+}
+
+.search {
   display: flex;
   align-items: center;
-  background-color: $secondary-color;
-  border-radius: $default_border_radius;  
-  padding: 0.5rem 1rem;
-  color: $text-primary-color;
-  font-weight: lighter !important;
   gap: 0.5rem;
-  width: 100%;
+  width: min(100%, 20rem);
+  padding: 0.6rem 1rem;
+  border-radius: 999px;
+  background: fl.$card;
+  @include fl.edge;
+  color: fl.$muted;
 
-  #input-search {
-    background-color: $secondary-color;
-    outline: none;
-    font-weight: 300;
-    font-size: 0.9rem;
+  &:focus-within {
+    @include fl.edge(fl.$accent);
   }
-}
 
-::ng-deep .p-progressspinner-circle {
-  stroke: $aux-color-primary !important;
-}
+  input {
+    flex: 1;
+    min-width: 0;
+    background: transparent;
+    outline: none;
 
-.all-races-list {
-  max-height: none;
-  padding: 1rem;
-}
-
-.back-button-container {
-  margin-top: 2rem;
-  
-  .back-button {
-    background-color: $secondary-color;
-    color: $text-primary-color;
-    padding: 0.8rem 1.5rem;
-    border-radius: $default_border_radius;
-    text-decoration: none;
-    transition: background-color 0.2s ease;
-    font-weight: 600;
-    
-    &:hover {
-      background-color: $aux-color-dark;
+    &::placeholder {
+      color: fl.$muted;
     }
   }
 }
 
-.divider-box {
-  padding: 0.7rem 0;
-  border-radius: $default_border_radius;
-  cursor: pointer;
-
-  &:hover {
-    background-color: $secondary-color;
-  }
-
-  .line {
-    width: 15%;
-    height: 1px;
-    background-color: $text-secondary-color;
-    border-radius: 20px;
-  }
-
-  a {
-    color: $text-secondary-color;
-    font-weight: 600;
-    font-size: 1rem;
-    text-decoration: none;
-    margin: 0;
-  }
+.list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 30rem), 1fr));
+  gap: 1rem;
 }
 
-// MEDIA QUERIES 
-@media (max-width: 767px) {
-  .header-week-races {
-    gap: 1rem;
-    padding: 1rem;
-    flex-direction: column !important;
-  }
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  align-self: center;
+  padding: 0.6rem 1.1rem;
+  border-radius: 999px;
+  background: fl.$card;
+  @include fl.edge;
+  color: fl.$text;
+  font-weight: 700;
+  text-decoration: none;
 
-  .container-categories {
-    padding: 1rem;
-    margin-top: 1rem !important;
+  &:hover {
+    @include fl.edge(fl.$accent);
   }
 }

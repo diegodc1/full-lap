@@ -20,6 +20,9 @@ import { RaceAlertService } from '../../services/race-alert.service';
 import { ToastModule } from 'primeng/toast';
 import { ButtonModule } from 'primeng/button';
 import { MessageService } from 'primeng/api';
+import { CategoryImagePipe } from '../../shared/pipes/category-image.pipe';
+import { SectionHeaderComponent } from '../../shared/ui/section-header/section-header.component';
+import { GroupHeaderComponent } from '../../shared/ui/group-header/group-header.component';
 
 
 
@@ -27,7 +30,7 @@ import { MessageService } from 'primeng/api';
 @Component({
   selector: 'app-race',
   standalone: true,
-  imports: [CommonModule, CardWatchComponent, ProgressSpinnerModule, ReactiveFormsModule, ToastModule, ButtonModule],
+  imports: [CommonModule, CardWatchComponent, ProgressSpinnerModule, ReactiveFormsModule, ToastModule, ButtonModule, CategoryImagePipe, SectionHeaderComponent, GroupHeaderComponent],
   templateUrl: './race.component.html',
   styleUrl: './race.component.scss',
   providers: [MessageService],
@@ -46,6 +49,18 @@ import { MessageService } from 'primeng/api';
 export class RaceComponent implements OnInit, OnDestroy {
   id = '';
   slug = '';
+  readonly alertTimes = [
+    { value: '180', label: '3 horas antes' },
+    { value: '120', label: '2 horas antes' },
+    { value: '60', label: '1 hora antes' },
+    { value: '30', label: '30 minutos antes' },
+    { value: '15', label: '15 minutos antes' },
+    { value: '5', label: '5 minutos antes' }
+  ];
+  readonly alertTypes = [
+    { value: 'false', label: 'Individual (Somente para esta corrida)' },
+    { value: 'true', label: 'Categoria (Para todas as corridas desta categoria)' }
+  ];
   race: RaceEvent | undefined;
   listSessions: SessionRes[] | undefined;
   mapSession: Map<string, SessionRes[]> = new Map();

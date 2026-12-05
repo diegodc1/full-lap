@@ -11,11 +11,12 @@ import {RouterLink} from '@angular/router';
 import { NewsCardComponent } from '../components/news-card/news-card.component';
 import { NewsService } from '../../services/news.service';
 import { News } from '../../models/news.model';
+import { SectionHeaderComponent } from '../../shared/ui/section-header/section-header.component';
 
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [CardCategoryComponent, CardRaceWeekComponent, NewsCardComponent, CommonModule, ProgressSpinnerModule, RouterLink],
+  imports: [CardCategoryComponent, CardRaceWeekComponent, NewsCardComponent, CommonModule, ProgressSpinnerModule, RouterLink, SectionHeaderComponent],
   templateUrl: './home.component.html',
   styleUrl: './home.component.scss'
 })
@@ -71,6 +72,7 @@ export class HomeComponent implements OnInit {
 
     this.weekDateInit = formatDateInfo(dateInitial.toString(), 'day');
     this.weekDateFinal = formatDateInfo(dateFinal.toString(), 'day');
+    this.weekDateYear = String(dateFinal.getFullYear());
 
     const monthInitial = formatDateInfo(dateInitial.toString(), 'monthLong');
     const monthFinal = formatDateInfo(dateFinal.toString(), 'monthLong');

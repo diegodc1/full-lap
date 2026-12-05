@@ -1,7 +1,7 @@
 <div class="standings-container">
   <div class="standings-header">
     <h3 class="standings-title">Classificação de Pilotos</h3>
-    <span class="standings-subtitle">Temporada 2026</span>
+    <span class="standings-subtitle">Temporada {{ seasonYear }}</span>
   </div>
 
   <!-- Loading State -->
@@ -12,13 +12,13 @@
 
   <!-- Error State -->
   <div *ngIf="errorMessage && !isLoading" class="error-container">
-    <div class="error-icon">⚠️</div>
+    <span class="material-symbols-rounded state-icon" aria-hidden="true">error</span>
     <span class="error-text">{{ errorMessage }}</span>
   </div>
 
   <!-- No Data State -->
   <div *ngIf="!isLoading && driverStandings.length === 0 && !errorMessage" class="no-data-container">
-    <div class="no-data-icon">📊</div>
+    <span class="material-symbols-rounded state-icon" aria-hidden="true">leaderboard</span>
     <span class="no-data-text">Nenhum dado de classificação disponível</span>
   </div>
 

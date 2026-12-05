@@ -7,11 +7,12 @@ import { ProgressSpinnerModule } from 'primeng/progressspinner';
 import { CardRaceWeekComponent } from '../home/components/card-race-week/card-race-week.component';
 import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
+import { SectionHeaderComponent } from '../../shared/ui/section-header/section-header.component';
 
 @Component({
   selector: 'app-all-races',
   standalone: true,
-  imports: [CommonModule, ProgressSpinnerModule, CardRaceWeekComponent, RouterLink, FormsModule],
+  imports: [CommonModule, ProgressSpinnerModule, CardRaceWeekComponent, RouterLink, FormsModule, SectionHeaderComponent],
   templateUrl: './all-races.component.html',
   styleUrl: './all-races.component.scss'
 })
@@ -66,6 +67,7 @@ export class AllRacesComponent implements OnInit {
 
     this.weekDateInit = formatDateInfo(dateInitial.toString(), 'day');
     this.weekDateFinal = formatDateInfo(dateFinal.toString(), 'day');
+    this.weekDateYear = String(dateFinal.getFullYear());
 
     const monthInitial = formatDateInfo(dateInitial.toString(), 'monthLong');
     const monthFinal = formatDateInfo(dateFinal.toString(), 'monthLong');

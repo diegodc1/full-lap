@@ -1,238 +1,123 @@
-@use 'colors' as *;
-@use 'variables' as *;
+@use 'theme' as fl;
 
-.container-card {
-    display: grid;
-    grid-template-columns: 1fr 0.15fr;
-    max-height: 12rem;
-    width: 100%;
-    text-decoration: none;
-
-    background-color: $secondary-color;
-    border-radius: $default_border_radius;
-    
-    transition: linear all 0.2s;
-    &:hover {
-        cursor: pointer;
-        transform: scale(1.02);
-    }
-
-
-    .card-box-left  {
-        padding: 1.2rem 1rem;
-
-        .card-header {
-            #card-title {
-                font-size: 1.4rem ;
-            }
-        }
-
-        .card-box-date {
-            max-height: 5rem;
-
-            .mini-card__box {
-                background: #00D1FC;
-                background: linear-gradient(90deg,rgba(0, 209, 252, 1) 19%, rgba(0, 183, 220, 1) 56%, rgba(0, 150, 181, 1) 94%);
-                border-radius: $default_border_radius;
-                padding: 0.2rem 1.4rem 0.1em 1.4rem;
-                gap: 0 !important;
-                max-width: 5.5rem;
-                text-align: center;
-
-                .mini-card__day {
-                    font-size: 1.6rem;
-                    font-weight: 900;
-                    line-height: 1.5rem;
-                }
-
-                .mini-card__month {
-                    font-size: 1rem;
-                    font-weight: 900;
-                    line-height: 1.2rem;
-                }
-
-                .mini-card__week-day {
-                    font-size: 0.8rem;
-                    font-weight: 300;
-                    line-height: 1rem;
-                }
-            }
-            
-        }
-
-        .card-box-main {
-            gap: 0.3rem;
-            .card-main__race {
-                font-size: 1.1rem;
-                font-weight: 700;
-            }
-
-            .card-main__circuit {
-                font-size: 1rem;
-                font-weight: 300;
-            }
-
-            .card-main__time {
-                font-size: 1rem;
-                font-weight: 300; 
-            }
-
-            .card-main__img {
-                margin-left: 0.2rem;
-                height: 60%;
-                width: 1.5rem;
-                border-radius: 4px;
-            }
-        }
-    }
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
 }
 
-
-.card-icon  {
-    color: $text-semi-dark-gray;
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
 }
 
+.race {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.9rem;
+  @include fl.card;
+  text-decoration: none;
+  @include fl.lift;
 
-.container-card.next-race {
-    border: 2px solid #00D1FC;
-    box-shadow: 0 0px 3px rgba(0, 209, 252, 0.7);
-    
-    &:hover {
-        box-shadow: 0 0px 7px rgba(0, 209, 252, 0.7);
-    }
+  &.next {
+    @include fl.edge(fl.$accent);
+    background: linear-gradient(90deg, rgba(fl.$ink, 0.35), fl.$card 60%);
+  }
 }
 
-.next-race-tag {
-    position: absolute;
-    top: -8px;
-    right: 15px;
-    z-index: 10;
-    
-    .next-race-label {
-        background: linear-gradient(90deg, #00D1FC 0%, #00B7DC 100%);
-        color: white;
-        font-size: 0.7rem;
-        font-weight: 700;
-        padding: 4px 12px;
-        border-radius: 12px;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-        box-shadow: 0 2px 8px rgba(0, 209, 252, 0.4);
-    }
+.date {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 4.5rem;
+  height: 4.75rem;
+  border-radius: fl.$radius-md;
+  background: fl.$navy;
+  @include fl.edge;
+  line-height: 1.1;
+
+  .next & {
+    background: fl.$ink;
+    box-shadow: none;
+  }
+
+  &.done {
+    opacity: 0.7;
+  }
 }
 
-// Tag de corrida concluída
-.completed-race-tag {
-    position: absolute;
-    top: -8px;
-    right: 15px;
-    z-index: 10;
-    
-    .completed-race-label {
-        background: linear-gradient(90deg, #4CAF50 0%, #388E3C 100%);
-        color: white;
-        font-size: 0.7rem;
-        font-weight: 700;
-        padding: 4px 12px;
-        border-radius: 12px;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-    }
+.day {
+  font-size: 1.5rem;
+  font-weight: 800;
 }
 
-// Estilo para o botão de filtro
-::ng-deep .filter-button {
-    .p-button {
-        background-color: transparent;
-        border: 1px solid #00B7DC;
-        color: #00B7DC;
-        font-size: 0.85rem;
-        padding: 0.9rem 1rem;
-        border-radius: 6px;
-        transition: all 0.3s ease;
-        
-        &:hover {
-            background-color: #00B7DC;
-            color: white;
-            transform: translateY(-1px);
-        }
-        
-        &:focus {
-            box-shadow: 0 0 0 2px rgba(0, 183, 220, 0.2);
-        }
-        
-        .p-button-icon {
-            margin-right: 0.5rem;
-        }
-    }
+.month,
+.weekday {
+  @include fl.label;
 }
 
-.message-empty {
-    font-weight: 700;
-    color: $text-semi-dark-gray;
-    margin-top: 1rem;
+.weekday {
+  color: fl.$text-soft;
+  font-weight: 600;
+  text-transform: capitalize;
 }
 
+.text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.2rem;
+  min-width: 0;
+}
 
+.tag {
+  margin-bottom: 0.2rem;
+}
 
-// MEDIA QUERIES 
-@media (max-width: 767px) {
-    .container-card {
+.next-tag {
+  @include fl.pill(fl.$ink, true);
+}
 
-        .card-box-left {
-            padding-right: 0 !important;
-        }
-    }
+.done-tag {
+  @include fl.pill(fl.$success);
+}
 
-    .card-body {
-        gap: 1rem;
-        align-items: center !important;
-    }
+.name {
+  font-size: 1.1rem;
+  font-weight: 800;
+}
 
+.flag {
+  margin-left: 0.3rem;
+  border-radius: 3px;
+}
 
-    .mini-card__box {
-        padding: 0.5rem 1rem 0.5rem 0.8rem !important;
-        gap: 0 !important;
-        max-width: 5.5rem;
-        text-align: center;
+.meta {
+  color: fl.$text-soft;
+  font-size: 0.9rem;
+}
 
-        .mini-card__day {
-            font-size: 1.3rem !important;
-            font-weight: 900;
-            line-height: 1.5rem;
-        }
+.arrow {
+  color: fl.$muted;
+}
 
-        .mini-card__month {
-            font-size: 0.8rem !important;
-            font-weight: 900;
-            line-height: 1.2rem;
-        }
+@include fl.phone {
+  .filters {
+    justify-content: flex-start;
+  }
 
-        .mini-card__week-day {
-            font-size: 0.7rem !important;
-            font-weight: 500;
-            line-height: 1rem;
-            white-space: nowrap;           
-            overflow: hidden;              
-            text-overflow: ellipsis;       
-            display: block;                
-            max-width: 3rem;   
-        }
-    }
+  .date {
+    width: 3.75rem;
+  }
 
-    .card-main__circuit {
-        white-space: nowrap;           
-        overflow: hidden;              
-        text-overflow: ellipsis;       
-        display: block;                
-        max-width: 10rem; 
-    }
-
-    .card-main__time {
-        white-space: nowrap;           
-        overflow: hidden;              
-        text-overflow: ellipsis;       
-        display: block;                
-        max-width: 11rem; 
-    }
+  .name {
+    font-size: 1rem;
+  }
 }

@@ -1,69 +1,45 @@
-
-<div class="d-flex justify-content-end mb-3 gap-2">
-    <p-button 
-        [label]="showPastRaces ? 'Ocultar corridas passadas' : 'Mostrar todas as corridas'"
-        [icon]="showPastRaces ? 'pi pi-eye-slash' : 'pi pi-eye'"
-        severity="secondary"
-        size="small"
-        styleClass="filter-button"
-        (click)="togglePastRaces()">
-    </p-button>
-    <p-selectButton
-        [options]="stateOptions"
-        [(ngModel)]="selectedSeasonYear"
-        optionLabel="label"
-        optionValue="value"
-        size="small"
-        styleClass="filter-button"
-        (onChange)="onSeasonYearChange()">
-    </p-selectButton>
+<div class="filters">
+  <p-button
+    [label]="showPastRaces ? 'Ocultar corridas passadas' : 'Mostrar todas as corridas'"
+    [icon]="showPastRaces ? 'pi pi-eye-slash' : 'pi pi-eye'"
+    severity="secondary" size="small" [rounded]="true"
+    (click)="togglePastRaces()">
+  </p-button>
+  <p-selectButton
+    [options]="stateOptions" [(ngModel)]="selectedSeasonYear"
+    optionLabel="label" optionValue="value" size="small"
+    (onChange)="onSeasonYearChange()">
+  </p-selectButton>
 </div>
 
+@if (isLoading) {
+  <div class="fl-skeleton" aria-busy="true"></div>
+} @else if (raceEvents.length === 0) {
+  <div class="fl-empty">
+    <span class="material-symbols-rounded" aria-hidden="true">event_busy</span>
+    Não há informações de corridas para esta categoria
+  </div>
+} @else {
+  <div class="list">
+    <a *ngFor="let race of filteredRaceEvents" class="race" [class.next]="isNextRace(race.id)" [routerLink]="['/race', race.slug]">
+      <div class="date" [class.done]="isFutureRace(race.dateFinal)">
+        <span class="day">{{formatDateInfo(race.dateFinal, 'day')}}</span>
+        <span class="month">{{formatDateInfo(race.dateFinal, 'month')}}</span>
+        <span class="weekday">{{formatDateInfo(race.dateFinal, 'weekday')}}</span>
+      </div>
 
-<div *ngIf="isLoading" class="w-100 d-flex align-items-center justify-content-center">
-    <p-progress-spinner strokeWidth="8" styleClass="custom-spinner" color="#00B7DC" fill="transparent"
-        animationDuration=".5s" [style]="{ width: '90px', height: '50px', color: '#00B7DC'}" />
-</div>
+      <div class="text">
+        @if (isNextRace(race.id)) {
+          <span class="tag next-tag">Próxima corrida</span>
+        } @else if (isFutureRace(race.dateFinal)) {
+          <span class="tag done-tag">Concluída</span>
+        }
+        <span class="name">{{race.description}} <img class="flag" [src]="'https://flagcdn.com/w20/' + race.countryFlagCode + '.png'" width="20" height="15" alt="" /></span>
+        <span class="meta">{{race.circuit?.name}}</span>
+        <span class="meta">{{formatDateInfo(race.dateInitial, 'dayMonthLong')}} a {{formatDateInfo(race.dateFinal, 'dayMonthLong')}}</span>
+      </div>
 
-<div *ngIf="!isLoading && raceEvents.length > 0">
-
-    <a  *ngFor="let race of filteredRaceEvents" class="container-card w-100 justify-content-between position-relative mb-3" [ngClass]="{ 'next-race': isNextRace(race.id) }" [routerLink]="['/race', race.slug]">
-        <div *ngIf="isNextRace(race.id)" class="next-race-tag">
-            <span class="next-race-label">PRÓXIMA CORRIDA</span>
-        </div>
-        
-        <div *ngIf="isFutureRace(race.dateFinal)" class="completed-race-tag">
-            <span class="completed-race-label">CONCLUÍDA</span>
-        </div>
-        
-        <div class="card-box-left d-flex flex-column w-100 h-100 gap-1">
-            <div class="card-body d-flex gap-md-5">
-                <div class="card-box-date d-flex align-items-top justify-content-center">
-                    <div class="mini-card__box d-flex flex-column align-items-center justify-content-center">
-                        <span class="mini-card__day">{{formatDateInfo(race.dateFinal, 'day')}}</span>
-                        <span class="mini-card__month">{{formatDateInfo(race.dateFinal, 'month')}}</span>
-                        <span class="mini-card__week-day">{{formatDateInfo(race.dateFinal, 'weekday')}}</span>
-                    </div>
-                </div>
-
-                <div class="card-box-main d-flex flex-column g-5">
-                    <span class="card-main__race">{{race.description}} <img class="mx-1" [src]="'https://flagcdn.com/w20/' + race.countryFlagCode + '.png'" /></span>
-                    <span class="card-main__circuit">{{race.circuit?.name}}</span>
-                    <span class="card-main__time">{{formatDateInfo(race.dateInitial, 'dayMonthLong')}} à {{formatDateInfo(race.dateFinal, 'dayMonthLong')}}</span>
-                </div>
-            </div>
-        </div>
-        <div class="d-flex w-100 h-100 align-items-center justify-content-center">
-            <span class="card-icon material-symbols-rounded">arrow_forward_ios</span>
-        </div>
+      <span class="material-symbols-rounded arrow" aria-hidden="true">chevron_right</span>
     </a>
-</div>
-
-<div *ngIf="!isLoading && raceEvents.length === 0" class="w-100 d-flex align-items-center justify-content-center">
-    <span class="message-empty">Não há informações de corridas para esta categoria :/</span>
-</div>
-
-
-
-
-
+  </div>
+}
