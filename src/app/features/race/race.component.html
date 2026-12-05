@@ -34,13 +34,6 @@
           }
         </div>
 
-        @if (showCountdown) {
-          <div class="panel countdown">
-            <span class="fact-label">Contagem regressiva até a corrida</span>
-            <span class="timer">{{countdownDisplay}}</span>
-          </div>
-        }
-
         @if (showWeather) {
           <div class="panel fact">
             @if (weatherLoading) {
@@ -85,7 +78,7 @@
 
               <fieldset>
                 <legend class="fact-label">Qual tipo de alerta você deseja?</legend>
-                <div class="options">
+                <div class="options split">
                   @for (opt of alertTypes; track opt.value) {
                     <button type="button" class="fl-btn" [class.selected]="alertForm.value.allRaces === opt.value"
                       [attr.aria-pressed]="alertForm.value.allRaces === opt.value" (click)="selectAllRaces(opt.value)">{{opt.label}}</button>
@@ -100,6 +93,13 @@
             </form>
           }
         </div>
+
+        @if (showCountdown) {
+          <div class="panel countdown">
+            <span class="fact-label">Contagem regressiva até a corrida</span>
+            <span class="timer">{{countdownDisplay}}</span>
+          </div>
+        }
 
         @if (mapTransmissionArray.length > 0 && !isRacePast) {
           <section class="block">

@@ -181,6 +181,12 @@ fieldset legend {
   gap: 0.5rem;
 }
 
+.split {
+  grid-template-columns: none;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+}
+
 .actions {
   display: flex;
   justify-content: flex-end;
