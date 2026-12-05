@@ -14,6 +14,8 @@ import { News } from '../../models/news.model';
 import { SectionHeaderComponent } from '../../shared/ui/section-header/section-header.component';
 import { FeaturedRaceComponent } from './components/featured-race/featured-race.component';
 
+const NEWS_COUNT = 8;
+
 type Featured = { event: RaceWeekEventRes; session: SessionRes };
 
 @Component({
@@ -29,8 +31,7 @@ export class HomeComponent implements OnInit {
   weekRange: string = '';
   formatDateInfo = formatDateInfo;
   formatTime = formatTime;
-  principalNews: News[] = [];
-  secondaryNews: News[] = [];
+  news: News[] = [];
 
   isLoading: boolean = true;
 
@@ -76,18 +77,10 @@ export class HomeComponent implements OnInit {
   }
 
   loadNews(): void {
-    this.newsService.getAllNews(15)
+    this.newsService.getAllNews(NEWS_COUNT)
       .subscribe({
-        next: (news) => {
-          
-          if (news.length > 9) {
-            this.principalNews = news.slice(0, 9);
-            this.secondaryNews = news.slice(9, 15);
-          } else {
-            this.principalNews = news;
-          }
-        },
-        error: () => this.principalNews = []
+        next: (news) => this.news = news.slice(0, NEWS_COUNT),
+        error: () => this.news = []
     });
   }
 
