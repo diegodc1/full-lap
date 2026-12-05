@@ -112,6 +112,13 @@ export interface RunImportRequest {
   categories: string[];
   year?: number | null;
   sources?: string[];
+  force?: boolean;
+}
+
+export interface LockedCategoryInfo {
+  category: string;
+  lastSearchAt: string | null;
+  availableAt: string | null;
 }
 
 /** `name` renames a new event. Applied in one transaction. */

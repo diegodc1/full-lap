@@ -8,6 +8,26 @@
         {{ chosen().size === 1 ? 'categoria' : 'categorias' }}. Pode levar alguns minutos; você pode fechar esta janela.
       </p>
     </div>
+  } @else if (confirmingExtra().length > 0) {
+    <div class="confirm-extra" role="alertdialog" aria-label="Confirmar busca extra no Gemini">
+      <div class="confirm-head">
+        <i class="pi pi-exclamation-triangle" aria-hidden="true"></i>
+        <strong>{{ extraSearchMessage() }}</strong>
+      </div>
+      <p class="confirm-desc">
+        A busca no Gemini costuma rodar uma vez por mês para evitar gasto repetido. Se confirmar, a busca extra será executada agora.
+      </p>
+      <ul class="confirm-list">
+        @for (item of confirmingExtra(); track item.category) {
+          <li>
+            <span class="confirm-cat">{{ label(item.category) }}</span>
+            @if (lockItemNotice(item); as notice) {
+              <span class="confirm-when">{{ notice }}</span>
+            }
+          </li>
+        }
+      </ul>
+    </div>
   } @else if (result()) {
     <div class="state" role="status">
       <p-tag [value]="statusLabel()" [severity]="failed() ? 'danger' : 'success'" />
@@ -76,11 +96,14 @@
                   } @empty {
                     <span class="source-pill empty">Sem fonte</span>
                   }
-                  @if (geminiLocked(c)) {
+                  @if (lockNotice(c); as notice) {
                     <span class="lock-note">
                       <i class="pi pi-lock" aria-hidden="true"></i>
-                      Gemini libera em {{ unlockDate(c) }}
+                      {{ notice }}
                     </span>
+                  }
+                  @if (unavailableText(c); as reason) {
+                    <span class="unavailable-note">{{ reason }}</span>
                   }
                 </div>
               </div>
@@ -96,7 +119,10 @@
   }
 
   <ng-template #footer>
-    @if (result()) {
+    @if (confirmingExtra().length > 0) {
+      <p-button label="Voltar" severity="secondary" [text]="true" (onClick)="cancelExtraSearch()" />
+      <p-button label="Fazer busca extra" icon="pi pi-refresh" (onClick)="confirmExtraSearch()" />
+    } @else if (result()) {
       <p-button label="Buscar de novo" severity="secondary" [text]="true" (onClick)="retryOptions()" />
       <p-button label="Fechar" (onClick)="visible.set(false)" />
     } @else {
