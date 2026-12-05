@@ -4,7 +4,7 @@
 
 .sources { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 0.75rem; }
 .source { display: flex; flex-direction: column; gap: 0.6rem; padding: 0.8rem; border-radius: fl.$radius-md; background: fl.$quiet; }
-.source.active { background: fl.fade(fl.$ink, 30%); @include fl.edge(fl.$accent, 2px); }
+.source.active { background: fl.fade(fl.$accent, 16%); @include fl.edge(fl.$accent, 2px); }
 .source-name { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; color: fl.$text; font-weight: 700; }
 .suggested { display: inline-flex; align-items: center; gap: 0.3rem; @include fl.label; color: fl.$accent; }
 .suggested i { font-size: 0.65rem; }
@@ -21,7 +21,7 @@ legend { float: left; width: 100%; margin-bottom: 0.5rem; font-size: 0.95rem; fo
 .flag { margin-left: 0.4rem; @include fl.label; font-size: 0.65rem; color: fl.$amber; }
 .options { clear: both; display: flex; flex-direction: column; gap: 0.4rem; }
 .option { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 0.6rem; padding: 0.5rem 0.7rem; border-radius: fl.$radius-sm; background: fl.$card; cursor: pointer; }
-.option.picked { background: fl.fade(fl.$ink, 35%); @include fl.edge(fl.$accent, 1.5px); }
+.option.picked { background: fl.fade(fl.$accent, 16%); @include fl.edge(fl.$accent, 1.5px); }
 .option.empty { cursor: not-allowed; opacity: 0.6; }
 .option input { width: 1.1rem; height: 1.1rem; accent-color: fl.$accent; }
 .value { color: fl.$text; font-weight: 700; overflow-wrap: anywhere; }

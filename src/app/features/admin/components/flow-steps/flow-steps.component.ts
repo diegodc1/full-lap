@@ -24,7 +24,7 @@ const STEPS = ['Buscar', 'Revisar', 'Confirmar'];
     .name { font-weight: 700; }
     .done { color: fl.$text-soft; }
     .done .dot { background: fl.fade(fl.$success, 20%); color: fl.$success; }
-    .current { color: fl.$text; background: fl.fade(fl.$ink, 35%); @include fl.edge(fl.$accent, 1.5px); }
+    .current { color: fl.$text; background: fl.fade(fl.$accent, 16%); @include fl.edge(fl.$accent, 1.5px); }
     .current .dot { background: fl.$ink; color: #fff; }
     @media (max-width: 576px) { .steps { width: 100%; } li { flex: 1; justify-content: center; padding-right: 0.5rem; } .name { font-size: 0.85rem; } }
   `,
