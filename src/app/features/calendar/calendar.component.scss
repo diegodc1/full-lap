@@ -19,7 +19,7 @@
 
 .month-label {
   font-size: clamp(1.2rem, 1rem + 1vw, 1.7rem);
-  font-weight: 800;
+  font-weight: 500;
 
   &::first-letter {
     text-transform: uppercase;
@@ -86,7 +86,7 @@
 
 .name {
   font-size: 1.15rem;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .meta {
