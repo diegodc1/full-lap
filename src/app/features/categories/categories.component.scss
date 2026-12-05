@@ -1,7 +1,7 @@
 @use 'theme' as fl;
 
 .page {
-  padding-top: 1rem;
+  padding-top: 0.5rem;
 }
 
 .head {
@@ -30,9 +30,9 @@
 .layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 22rem;
-  gap: 1.5rem;
+  gap: 1.25rem;
   align-items: start;
-  margin-top: 1.5rem;
+  margin-top: 1.25rem;
 }
 
 .side {
