@@ -1,10 +1,11 @@
 <div class="sub-header-container">
-  <div class="sub-header-content">
-    <div class="categories-nav" #categoriesContainer>
+  <div class="fl-container">
+    <nav class="categories-nav" #categoriesContainer aria-label="Categorias">
       
       <button 
         *ngFor="let category of visibleCategories" 
         class="category-item"
+        [attr.aria-current]="isCategoryActive(category.value) ? 'page' : null"
         [class.active]="isCategoryActive(category.value)"
         [class.disabled]="category.disabled"
         (click)="onCategoryClick(category.value)">
@@ -17,6 +18,7 @@
         <button 
           class="category-item dropdown-toggle"
           (click)="toggleDropdown()"
+          [attr.aria-expanded]="showDropdown"
           [class.active]="showDropdown">
           Mais categorias
           <i class="pi pi-chevron-down" [class.rotated]="showDropdown"></i>
@@ -34,7 +36,7 @@
           </button>
         </div>
       </div>
-    </div>
+    </nav>
   </div>
 </div>
 

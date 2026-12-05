@@ -1,6 +1,5 @@
-
-@media (max-width: 767px) {
-    .body-container {
-        width: 95% !important;
-    }
+.app-main {
+  flex: 1;
+  min-height: 80vh;
+  padding-bottom: 5rem;
 }

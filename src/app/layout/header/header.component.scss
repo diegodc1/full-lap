@@ -1,58 +1,77 @@
-@use 'colors.scss' as *;
-@use 'variables' as *;
+@use 'theme' as fl;
 
-#container-header {
-    background-color: $secondary-dark;
-    padding: 0.7rem 2rem;
-
-    span {
-        font-size: 1.5rem;
-        font-weight: 900;
-    }
-
-    img {
-        width: 10rem;
-        height: 2rem;
-    }   
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: rgba(fl.$bg, 0.86);
+  backdrop-filter: blur(12px);
+  box-shadow: inset 0 -1px 0 fl.$border;
 }
 
-.box-menu-items {
-    a {
-        color: $text-primary-color;
-        padding: 1rem 1.5rem;
-        border-radius: $default_border_radius;
-        text-decoration: none;
-    }
-
-    a:hover {
-        background-color: $base-color;
-    }
+.inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  height: 4.25rem;
 }
 
+.logo img {
+  display: block;
+  width: 9rem;
+  height: auto;
+}
 
+.menu {
+  display: flex;
+  gap: 0.25rem;
+  padding: 0.3rem;
+  border-radius: 999px;
+  background: fl.$card;
+  @include fl.edge;
 
+  a {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.5rem 1rem;
+    border-radius: 999px;
+    color: fl.$text-soft;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background 0.15s ease;
 
-// MEDIA QUERIES 
-@media (max-width: 767px) {
-  .container-header {
-    flex-direction: column !important;
-    gap: 1rem;
-    margin-bottom: 0.2rem !important;
-  }
-
-  .box-logo {
-    padding-top: 1rem;
-  }
-
-  .box-menu-items {
-    gap: 0.2rem !important;
-    width: 100%;
-    justify-content: space-between;
-    flex-wrap: wrap;
-
-    a {
-        padding: 0.5rem 0.2rem;
-        font-size: 0.9rem;
+    &:hover {
+      background: fl.$raised;
     }
+
+    &.active {
+      background: fl.$ink;
+      color: #fff;
+    }
+  }
+
+  .material-symbols-rounded {
+    font-size: 1.25rem;
+  }
+}
+
+@include fl.phone {
+  .inner {
+    height: 3.75rem;
+  }
+
+  .logo img {
+    width: 7rem;
+  }
+
+  .menu a {
+    padding: 0.5rem 0.75rem;
+    font-size: 0.85rem;
+  }
+
+  .menu .material-symbols-rounded {
+    display: none;
   }
 }
