@@ -10,12 +10,12 @@
   transition: background 0.2s, box-shadow 0.2s;
   outline: none;
 
-  &:focus-visible { box-shadow: inset 4px 0 0 var(--tone), inset 0 0 0 2px fl.$accent, 0 0 0 3px rgba(fl.$accent, 0.35); }
+  &:focus-visible { box-shadow: inset 4px 0 0 var(--tone), inset 0 0 0 2px fl.$accent, 0 0 0 3px fl.fade(fl.$accent, 35%); }
   &.new { --tone: #{fl.$success}; }
   &.changed { --tone: #{fl.$amber}; }
   &.removed { --tone: #{fl.$danger}; }
-  &.approve { background: rgba(fl.$success, 0.1); box-shadow: inset 0 0 0 2px fl.$success; }
-  &.reject { background: rgba(fl.$danger, 0.08); box-shadow: inset 0 0 0 2px rgba(fl.$danger, 0.7); }
+  &.approve { background: fl.fade(fl.$success, 10%); box-shadow: inset 0 0 0 2px fl.$success; }
+  &.reject { background: fl.fade(fl.$danger, 8%); box-shadow: inset 0 0 0 2px fl.fade(fl.$danger, 70%); }
   &.reject .title { color: fl.$muted; text-decoration: line-through; }
 }
 
@@ -27,8 +27,8 @@
 .meta i { color: fl.$muted; font-size: 0.85rem; }
 
 .stamp { display: inline-flex; align-items: center; gap: 0.4rem; flex: none; padding: 0.4rem 0.8rem; border-radius: 999px; font-weight: 800; }
-.approve .stamp { color: fl.$success; background: rgba(fl.$success, 0.16); }
-.reject .stamp { color: fl.$danger; background: rgba(fl.$danger, 0.14); }
+.approve .stamp { color: fl.$success; background: fl.fade(fl.$success, 16%); }
+.reject .stamp { color: fl.$danger; background: fl.fade(fl.$danger, 14%); }
 
 .body { display: flex; flex-direction: column; gap: 1rem; }
 
@@ -40,7 +40,7 @@
 .approve-btn { @include fl.pill(fl.$success, true); min-width: 9rem; }
 .reject-btn { @include fl.pill(fl.$danger); min-width: 9rem; }
 .undo { @include fl.pill(fl.$text-soft); }
-.reject-btn:hover:not(:disabled) { background: rgba(fl.$danger, 0.12); }
+.reject-btn:hover:not(:disabled) { background: fl.fade(fl.$danger, 12%); }
 .approve-btn:hover:not(:disabled) { filter: brightness(1.1); }
 
 kbd { padding: 0.05rem 0.4rem; border-radius: 4px; background: rgba(#000, 0.2); color: inherit; font: inherit; font-size: 0.7rem; opacity: 0.8; }

@@ -23,8 +23,8 @@ const STEPS = ['Buscar', 'Revisar', 'Confirmar'];
     .dot { display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 50%; background: fl.$quiet; font-weight: 800; font-size: 0.85rem; }
     .name { font-weight: 700; }
     .done { color: fl.$text-soft; }
-    .done .dot { background: rgba(fl.$success, 0.2); color: fl.$success; }
-    .current { color: fl.$text; background: rgba(fl.$ink, 0.35); @include fl.edge(fl.$accent, 1.5px); }
+    .done .dot { background: fl.fade(fl.$success, 20%); color: fl.$success; }
+    .current { color: fl.$text; background: fl.fade(fl.$ink, 35%); @include fl.edge(fl.$accent, 1.5px); }
     .current .dot { background: fl.$ink; color: #fff; }
     @media (max-width: 576px) { .steps { width: 100%; } li { flex: 1; justify-content: center; padding-right: 0.5rem; } .name { font-size: 0.85rem; } }
   `,

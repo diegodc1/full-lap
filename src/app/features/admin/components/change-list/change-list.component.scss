@@ -20,12 +20,12 @@ dd { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin: 0
 .now { color: fl.$text; }
 .arrow { font-size: 0.7rem; color: fl.$muted; }
 .mini { @include fl.label; font-size: 0.65rem; padding: 0.1rem 0.4rem; border-radius: 4px; }
-.added .mini, .mini.added { color: fl.$success; background: rgba(fl.$success, 0.14); }
+.added .mini, .mini.added { color: fl.$success; background: fl.fade(fl.$success, 14%); }
 
-.changed { --dot: #{fl.$amber}; background: rgba(fl.$amber, 0.1); }
+.changed { --dot: #{fl.$amber}; background: fl.fade(fl.$amber, 10%); }
 .changed .now { color: fl.$amber; }
-.added { --dot: #{fl.$success}; background: rgba(fl.$success, 0.08); }
-.removed { --dot: #{fl.$danger}; background: rgba(fl.$danger, 0.08); }
+.added { --dot: #{fl.$success}; background: fl.fade(fl.$success, 8%); }
+.removed { --dot: #{fl.$danger}; background: fl.fade(fl.$danger, 8%); }
 .removed .old { color: fl.$danger; }
 
 .quiet { margin: 0; color: fl.$muted; font-size: 0.85rem; }

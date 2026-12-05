@@ -1,4 +1,5 @@
 @use 'colors' as *;
+@use 'admin' as fl;
 
 .choices {
   display: grid;
@@ -47,7 +48,7 @@
 
 .error {
   margin: 1rem 0 0;
-  color: #f87171;
+  color: fl.$danger;
 }
 
 :host ::ng-deep .p-checkbox-box {

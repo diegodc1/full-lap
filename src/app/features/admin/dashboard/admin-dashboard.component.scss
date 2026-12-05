@@ -8,7 +8,7 @@
   gap: 1.25rem 2rem;
   padding: 1.75rem;
   border-radius: fl.$radius-lg;
-  background: radial-gradient(120% 140% at 100% 0%, rgba(fl.$ink, 0.55), transparent 60%), fl.$card;
+  background: radial-gradient(120% 140% at 100% 0%, fl.fade(fl.$ink, 55%), transparent 60%), fl.$card;
   @include fl.edge;
 }
 .eyebrow { @include fl.label; color: fl.$accent; }
@@ -25,7 +25,7 @@
 .chip { @include fl.pill(fl.$text-soft); min-height: 2.5rem; padding: 0 0.9rem 0 0.5rem; font-weight: 600; @include fl.edge; }
 .chip:first-child { padding-left: 0.9rem; }
 .chip[aria-pressed='true'] { background: fl.$ink; color: #fff; box-shadow: none; }
-.count { padding: 0 0.45rem; border-radius: 999px; background: rgba(#fff, 0.1); font-size: 0.8rem; }
+.count { padding: 0 0.45rem; border-radius: 999px; background: fl.fade(fl.$text, 10%); font-size: 0.8rem; }
 .mini-mark { transform: scale(0.65); margin: 0 -0.5rem; }
 
 .shortcuts { margin: -0.5rem 0 0; color: fl.$muted; font-size: 0.85rem; }

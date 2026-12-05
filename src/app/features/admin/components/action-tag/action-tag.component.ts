@@ -11,9 +11,9 @@ import { ACTION_ICONS, ACTION_LABELS } from '../../models/import-labels';
     @use 'admin' as fl;
     .tag { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.3rem 0.6rem; border-radius: fl.$radius-sm; @include fl.label; white-space: nowrap; }
     .tag i { font-size: 0.75rem; }
-    .new { color: fl.$success; background: rgba(fl.$success, 0.14); }
-    .changed { color: fl.$amber; background: rgba(fl.$amber, 0.14); }
-    .removed { color: fl.$danger; background: rgba(fl.$danger, 0.14); }
+    .new { color: fl.$success; background: fl.fade(fl.$success, 14%); }
+    .changed { color: fl.$amber; background: fl.fade(fl.$amber, 14%); }
+    .removed { color: fl.$danger; background: fl.fade(fl.$danger, 14%); }
   `,
 })
 export class ActionTagComponent {

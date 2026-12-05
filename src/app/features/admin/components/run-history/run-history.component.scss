@@ -44,7 +44,7 @@
 
 .error {
   grid-column: 1 / -1;
-  color: #f87171;
+  color: fl.$danger;
   font-size: 0.8rem;
   overflow-wrap: anywhere;
 }

@@ -1,17 +1,23 @@
 // Full Lap look for the admin area, from the app's v2 design (lib/theme.dart).
-$bg: #061029;
-$card: #0F2149;
-$raised: #15295A;
-$quiet: #1A2C57;
-$border: #233A70;
-$text: #F3F6FC;
-$text-soft: #C5CEE0;
-$muted: #9AA6C2;
-$accent: #5B8CFF;
-$ink: #2459D6;
-$success: #5CC657;
-$amber: #FFB547;
-$danger: #FF6B81;
+// Each colour follows the site theme (--fl-* on <html>); the value after the comma is the dark default.
+$bg: var(--fl-bg, #061029);
+$card: var(--fl-card, #0F2149);
+$raised: var(--fl-raised, #15295A);
+$quiet: var(--fl-quiet, #1A2C57);
+$border: var(--fl-border, #233A70);
+$text: var(--fl-text, #F3F6FC);
+$text-soft: var(--fl-text-soft, #C5CEE0);
+$muted: var(--fl-muted, #9AA6C2);
+$accent: var(--fl-accent, #5B8CFF);
+$ink: var(--fl-ink, #2459D6);
+$success: var(--fl-success, #5CC657);
+$amber: var(--fl-amber, #FFB547);
+$danger: var(--fl-danger, #FF6B81);
+$on-fill: var(--fl-on-fill, #061029);
+
+@function fade($color, $amount) {
+  @return color-mix(in srgb, #{$color} $amount, transparent);
+}
 
 $radius-sm: 8px;
 $radius-md: 14px;
@@ -58,7 +64,7 @@ $radius-lg: 20px;
   @include focus-ring;
   @if $filled {
     background: $color;
-    color: #061029;
+    color: $on-fill;
   } @else {
     background: transparent;
     color: $color;

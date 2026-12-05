@@ -48,7 +48,7 @@
 @each $tone, $color in (new: fl.$success, changed: fl.$amber, removed: fl.$danger) {
   .#{$tone} .value { color: $color; }
   .#{$tone}[aria-pressed='true'] {
-    background: rgba($color, 0.14);
+    background: fl.fade($color, 14%);
     @include fl.edge($color, 2px);
   }
 }
