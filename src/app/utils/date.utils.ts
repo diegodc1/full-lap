@@ -60,3 +60,14 @@ export function formatCountdown(ms: number): string {
   const first = parts.findIndex(([value]) => value > 0);
   return parts.slice(first < 0 ? 3 : Math.min(first, 2)).map(([value, unit]) => `${value}${unit}`).join(' ');
 }
+
+export function formatWeekRange(start: Date, end: Date): string {
+  const day = (d: Date) => d.getDate().toString().padStart(2, '0');
+  const month = (d: Date) => d.toLocaleString('pt-BR', { month: 'long' });
+  const sameYear = start.getFullYear() === end.getFullYear();
+  const sameMonth = sameYear && start.getMonth() === end.getMonth();
+  const from = sameMonth ? day(start)
+    : sameYear ? `${day(start)} de ${month(start)}`
+    : `${day(start)} de ${month(start)} de ${start.getFullYear()}`;
+  return `${from} a ${day(end)} de ${month(end)} de ${end.getFullYear()}`;
+}

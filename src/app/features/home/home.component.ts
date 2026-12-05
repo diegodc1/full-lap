@@ -5,7 +5,7 @@ import { RaceWeekEventRes } from '../../models/event.model';
 import { EventService } from '../../services/event.service';
 import { CommonModule } from '@angular/common';
 import { Session, SessionRes } from '../../models/session.model';
-import { formatDateInfo, formatTime } from '../../utils/date.utils';
+import { formatDateInfo, formatTime, formatWeekRange } from '../../utils/date.utils';
 import { ProgressSpinnerModule } from 'primeng/progressspinner';
 import {RouterLink} from '@angular/router';
 import { NewsCardComponent } from '../components/news-card/news-card.component';
@@ -26,10 +26,7 @@ type Featured = { event: RaceWeekEventRes; session: SessionRes };
 export class HomeComponent implements OnInit {
   listEventsOfWeek: RaceWeekEventRes[] = [];
   featured: Featured | null = null;
-  weekDateInit: string = '';
-  weekDateFinal: string = '';
-  weekDateMonth: string = '';
-  weekDateYear: string = '';
+  weekRange: string = '';
   formatDateInfo = formatDateInfo;
   formatTime = formatTime;
   principalNews: News[] = [];
@@ -75,18 +72,7 @@ export class HomeComponent implements OnInit {
       }
     });
 
-    this.weekDateInit = formatDateInfo(dateInitial.toString(), 'day');
-    this.weekDateFinal = formatDateInfo(dateFinal.toString(), 'day');
-    this.weekDateYear = String(dateFinal.getFullYear());
-
-    const monthInitial = formatDateInfo(dateInitial.toString(), 'monthLong');
-    const monthFinal = formatDateInfo(dateFinal.toString(), 'monthLong');
-
-    if (monthInitial === monthFinal) {
-      this.weekDateMonth = monthInitial;
-    } else {
-      this.weekDateMonth = `${monthInitial} / ${monthFinal}`;
-    }
+    this.weekRange = formatWeekRange(dateInitial, dateFinal);
   }
 
   loadNews(): void {
