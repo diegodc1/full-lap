@@ -8,17 +8,21 @@ import { DialogModule } from 'primeng/dialog';
 import { ProgressSpinnerModule } from 'primeng/progressspinner';
 import { TagModule } from 'primeng/tag';
 import { Selection, toggled, withAll } from '../../dashboard/selection';
-import { ImportCategory, ImportRun } from '../../models/import.model';
+import { ImportCategory, ImportRun, LockedCategoryInfo } from '../../models/import.model';
 import { categoryLabel, RUN_STATUS_LABELS } from '../../models/import-labels';
 import {
   categorySources,
-  formatUnlockDate,
+  extractLockedCategories,
+  extraSearchPrompt,
+  geminiLockNotice,
   IMPORT_SOURCES,
   isCategorySelectable,
   isGeminiLocked,
+  lockedSelections,
   parseRunNotes,
   seasonYears,
   sourceLabel,
+  unavailabilityReason,
 } from '../../models/search-options';
 import { AdminImportService } from '../../services/admin-import.service';
 import { RunNotesComponent } from '../run-notes/run-notes.component';
@@ -50,6 +54,7 @@ export class SearchDialogComponent {
   readonly loadingCategories = signal(false);
   readonly chosen = signal<Selection>(new Set());
   readonly running = signal(false);
+  readonly confirmingExtra = signal<LockedCategoryInfo[]>([]);
   readonly result = signal<ImportRun | null>(null);
   readonly error = signal<string | null>(null);
 
@@ -57,10 +62,14 @@ export class SearchDialogComponent {
   readonly sourceName = sourceLabel;
   readonly sourcesOf = categorySources;
   readonly geminiLocked = (category: ImportCategory) => isGeminiLocked(category);
-  readonly unlockDate = (category: ImportCategory) =>
-    category.ai?.availableAt ? formatUnlockDate(category.ai.availableAt) : '';
+  readonly lockNotice = (category: ImportCategory) =>
+    isGeminiLocked(category) ? geminiLockNotice(category.ai?.lastSearchAt, category.ai?.availableAt) : '';
+  readonly lockItemNotice = (item: LockedCategoryInfo) =>
+    geminiLockNotice(item.lastSearchAt, item.availableAt);
   readonly selectable = (category: ImportCategory) =>
     isCategorySelectable(category, this.selectedSources());
+  readonly unavailableText = (category: ImportCategory) =>
+    unavailabilityReason(category, this.selectedSources());
 
   readonly selectableCategories = computed(() =>
     this.categories().filter(c => isCategorySelectable(c, this.selectedSources())),
@@ -69,6 +78,7 @@ export class SearchDialogComponent {
     const eligible = this.selectableCategories();
     return eligible.length > 0 && eligible.every(c => this.chosen().has(c.category));
   });
+  readonly extraSearchMessage = computed(() => extraSearchPrompt(this.confirmingExtra().length));
   readonly statusLabel = computed(() => RUN_STATUS_LABELS[this.result()?.status ?? 'RUNNING']);
   readonly failed = computed(() => this.result()?.status === 'FAILED');
   readonly hasWarnings = computed(() => (this.result()?.warnings ?? []).some(w => Boolean(w?.message?.trim())));
@@ -79,12 +89,16 @@ export class SearchDialogComponent {
   });
 
   open(): void {
-    if (!this.running()) this.result.set(null);
+    if (!this.running()) {
+      this.result.set(null);
+      this.confirmingExtra.set([]);
+    }
     this.visible.set(true);
     this.loadCategories();
   }
 
   retryOptions(): void {
+    this.confirmingExtra.set([]);
     this.result.set(null);
     this.loadCategories();
   }
@@ -111,15 +125,45 @@ export class SearchDialogComponent {
   }
 
   search(): void {
+    const locked = lockedSelections(this.categories(), this.chosen(), this.selectedSources());
+    if (locked.length > 0) {
+      this.error.set(null);
+      this.confirmingExtra.set(locked);
+      return;
+    }
+    this.executeRun(false);
+  }
+
+  confirmExtraSearch(): void {
+    this.confirmingExtra.set([]);
+    this.executeRun(true);
+  }
+
+  cancelExtraSearch(): void {
+    this.confirmingExtra.set([]);
+  }
+
+  private executeRun(force: boolean): void {
     this.error.set(null);
     this.result.set(null);
     this.running.set(true);
-    this.api.run([...this.chosen()], this.selectedYear(), [...this.selectedSources()])
+    this.api.run([...this.chosen()], this.selectedYear(), [...this.selectedSources()], force)
       .pipe(finalize(() => this.running.set(false)))
       .subscribe({
         next: run => this.done(run),
-        error: (err: HttpErrorResponse) => this.error.set(runError(err.status)),
+        error: (err: HttpErrorResponse) => this.handleRunError(err, force),
       });
+  }
+
+  private handleRunError(err: HttpErrorResponse, force: boolean): void {
+    if (err.status === 409 && !force) {
+      const locked = extractLockedCategories(err.error);
+      if (locked.length > 0) {
+        this.confirmingExtra.set(locked);
+        return;
+      }
+    }
+    this.error.set(runError(err.status));
   }
 
   private loadCategories(): void {
@@ -142,6 +186,7 @@ export class SearchDialogComponent {
   }
 
   private done(run: ImportRun): void {
+    this.confirmingExtra.set([]);
     this.result.set(run);
     this.finished.emit(run);
   }

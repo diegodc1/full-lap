@@ -1,4 +1,4 @@
-import { ImportCategory, ImportSourceKey } from './import.model';
+import { ImportCategory, ImportSourceKey, LockedCategoryInfo } from './import.model';
 
 export interface SourceOption {
   key: ImportSourceKey;
@@ -22,8 +22,14 @@ const SOURCE_LABELS: Record<string, string> = {
   gemini: 'Gemini (IA)',
 };
 
-const DATE_FMT = new Intl.DateTimeFormat('pt-BR', {
-  dateStyle: 'short',
+const SOURCE_SHORT_LABELS: Record<string, string> = {
+  sportstimes: 'Sportstimes',
+  gemini: 'Gemini',
+};
+
+const DAY_MONTH_FMT = new Intl.DateTimeFormat('pt-BR', {
+  day: '2-digit',
+  month: '2-digit',
   timeZone: 'America/Sao_Paulo',
 });
 
@@ -53,25 +59,82 @@ export function geminiAvailableAt(category: ImportCategory, now = new Date()): D
 }
 
 export const isGeminiLocked = (category: ImportCategory, now = new Date()): boolean =>
-  geminiAvailableAt(category, now) !== null;
+  categorySources(category).includes('gemini') && geminiAvailableAt(category, now) !== null;
 
-export function formatUnlockDate(iso: string): string {
+export function formatDayMonth(iso: string): string {
   const date = new Date(iso);
-  return Number.isNaN(date.getTime()) ? iso : DATE_FMT.format(date);
+  return Number.isNaN(date.getTime()) ? iso : DAY_MONTH_FMT.format(date);
+}
+
+export function geminiLockNotice(lastSearchAt: string | null | undefined, availableAt: string | null | undefined): string {
+  if (!availableAt) return '';
+  if (lastSearchAt) {
+    return `Já buscada no Gemini em ${formatDayMonth(lastSearchAt)} (libera ${formatDayMonth(availableAt)})`;
+  }
+  return `Gemini libera em ${formatDayMonth(availableAt)}`;
 }
 
 /**
- * True when the category has at least one source selected by the user that is not
- * blocked by the 30-day Gemini cooldown.
+ * True whenever at least one selected source is available for the category.
+ * Categories in Gemini's 30-day cooldown remain selectable so the user can confirm an extra search.
  */
-export function isCategorySelectable(
-  category: ImportCategory,
+export function isCategorySelectable(category: ImportCategory, selectedSources: ReadonlySet<string>): boolean {
+  const sources = categorySources(category);
+  return sources.some(source => selectedSources.has(source));
+}
+
+export function unavailabilityReason(category: ImportCategory, selectedSources: ReadonlySet<string>): string | null {
+  if (isCategorySelectable(category, selectedSources)) return null;
+  const sources = categorySources(category);
+  if (sources.length === 0) return 'Nenhuma fonte disponível para esta categoria';
+  if (selectedSources.size === 0) return 'Selecione ao menos uma fonte acima';
+  if (selectedSources.size === 1) {
+    const only = [...selectedSources][0].toLowerCase();
+    const label = SOURCE_SHORT_LABELS[only] ?? only;
+    return `${label} indisponível para esta categoria`;
+  }
+  return 'Fontes marcadas indisponíveis para esta categoria';
+}
+
+export function lockedSelections(
+  categories: readonly ImportCategory[],
+  chosen: ReadonlySet<string>,
   selectedSources: ReadonlySet<string>,
   now = new Date(),
-): boolean {
-  const sources = categorySources(category);
-  const locked = isGeminiLocked(category, now);
-  return sources.some(source => selectedSources.has(source) && (source !== 'gemini' || !locked));
+): LockedCategoryInfo[] {
+  if (!selectedSources.has('gemini')) return [];
+  return categories
+    .filter(c => chosen.has(c.category) && isGeminiLocked(c, now))
+    .map(c => ({
+      category: c.category,
+      lastSearchAt: c.ai?.lastSearchAt ?? null,
+      availableAt: c.ai?.availableAt ?? null,
+    }));
+}
+
+export function extractLockedCategories(body: unknown): LockedCategoryInfo[] {
+  if (!body) return [];
+  if (Array.isArray(body)) return body.filter(isLockedItem);
+  if (typeof body !== 'object') return [];
+  const obj = body as Record<string, unknown>;
+  for (const key of ['locked', 'categories', 'items']) {
+    if (Array.isArray(obj[key])) {
+      return (obj[key] as unknown[]).filter(isLockedItem);
+    }
+  }
+  return isLockedItem(obj) ? [obj] : [];
+}
+
+function isLockedItem(value: unknown): value is LockedCategoryInfo {
+  if (!value || typeof value !== 'object') return false;
+  const item = value as Record<string, unknown>;
+  return typeof item['category'] === 'string' && ('availableAt' in item || 'lastSearchAt' in item);
+}
+
+export function extraSearchPrompt(count: number): string {
+  return count === 1
+    ? '1 categoria já foi buscada este mês. Fazer busca extra?'
+    : `${count} categorias já foram buscadas este mês. Fazer busca extra?`;
 }
 
 export function parseRunNotes(notes: string | null | undefined): RunNote[] {

@@ -173,6 +173,75 @@
   }
 }
 
+.unavailable-note {
+  color: fl.$muted;
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+.confirm-extra {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem;
+  border-radius: fl.$radius-md;
+  background: fl.fade(fl.$amber, 12%);
+  @include fl.edge(fl.fade(fl.$amber, 65%), 1.5px);
+}
+
+.confirm-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: fl.$text;
+  font-size: 1rem;
+
+  i {
+    color: fl.$amber;
+    font-size: 1.1rem;
+  }
+}
+
+.confirm-desc {
+  margin: 0;
+  color: fl.$text-soft;
+  font-size: 0.88rem;
+  line-height: 1.4;
+}
+
+.confirm-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.35rem 0.75rem;
+    padding: 0.5rem 0.7rem;
+    border-radius: fl.$radius-sm;
+    background: fl.$card;
+    @include fl.edge(fl.fade(fl.$amber, 35%));
+  }
+}
+
+.confirm-cat {
+  font-weight: 700;
+  color: fl.$text;
+  font-size: 0.9rem;
+}
+
+.confirm-when {
+  color: fl.$amber;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
 .state {
   display: flex;
   flex-direction: column;

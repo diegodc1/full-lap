@@ -17,10 +17,11 @@ export class AdminImportService {
     return this.http.get<ImportRun[]>(`${this.url}/runs`);
   }
 
-  run(categories: string[], year?: number | null, sources?: string[]): Observable<ImportRun> {
+  run(categories: string[], year?: number | null, sources?: string[], force = false): Observable<ImportRun> {
     const body: RunImportRequest = { categories };
     if (year != null) body.year = year;
     if (sources && sources.length > 0) body.sources = sources;
+    if (force) body.force = true;
     return this.http.post<ImportRun>(`${this.url}/run`, body);
   }
 
