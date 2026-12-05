@@ -1,32 +1,90 @@
 <p-dialog header="Buscar calendários" [modal]="true" [(visible)]="visible" [draggable]="false"
-  [breakpoints]="{ '576px': '94vw' }" [style]="{ width: '30rem' }">
+  [breakpoints]="{ '640px': '94vw' }" [style]="{ width: '36rem' }">
   @if (running()) {
     <div class="state" role="status">
       <p-progress-spinner ariaLabel="Buscando" styleClass="spinner" />
-      <p>Buscando em {{ chosen().size }} {{ chosen().size === 1 ? 'categoria' : 'categorias' }}. Pode levar alguns minutos; você pode fechar esta janela.</p>
+      <p>
+        Buscando temporada {{ selectedYear() }} em {{ chosen().size }}
+        {{ chosen().size === 1 ? 'categoria' : 'categorias' }}. Pode levar alguns minutos; você pode fechar esta janela.
+      </p>
     </div>
   } @else if (result()) {
     <div class="state" role="status">
       <p-tag [value]="statusLabel()" [severity]="failed() ? 'danger' : 'success'" />
-      <p>{{ resultText() }}</p>
+      <p class="result-text">{{ resultText() }}</p>
+      @if (hasNotes()) {
+        <div class="notes-box">
+          <span class="group-label">Observações da rodada</span>
+          <app-run-notes [notes]="result()?.notes" />
+        </div>
+      }
     </div>
   } @else if (loadingCategories()) {
     <div class="state"><p-progress-spinner ariaLabel="Carregando categorias" styleClass="spinner" /></div>
   } @else {
-    <fieldset class="choices">
-      <legend>Quais categorias buscar?</legend>
-      <label class="choice all" for="cat-all">
-        <p-checkbox inputId="cat-all" [binary]="true" [ngModel]="allChosen()" (onChange)="toggleAll()" />
-        <span>Todas</span>
-      </label>
-      @for (c of categories(); track c.category) {
-        <label class="choice" [for]="'cat-' + c.category">
-          <p-checkbox [inputId]="'cat-' + c.category" [binary]="true" [ngModel]="chosen().has(c.category)"
-            (onChange)="toggle(c.category)" />
-          <span>{{ label(c.category, c.name) }}</span>
-        </label>
-      }
-    </fieldset>
+    <div class="form-sections">
+      <fieldset class="section">
+        <legend>Ano da temporada</legend>
+        <div class="year-pills" role="radiogroup" aria-label="Ano da temporada">
+          @for (year of years; track year) {
+            <button type="button" class="year-pill" role="radio"
+              [attr.aria-checked]="selectedYear() === year" (click)="pickYear(year)">
+              {{ year }}
+            </button>
+          }
+        </div>
+      </fieldset>
+
+      <fieldset class="section">
+        <legend>Fontes da busca</legend>
+        <div class="sources-row">
+          @for (src of sourceOptions; track src.key) {
+            <label class="source-choice" [for]="'src-' + src.key">
+              <p-checkbox [inputId]="'src-' + src.key" [binary]="true"
+                [ngModel]="selectedSources().has(src.key)" (onChange)="toggleSource(src.key)" />
+              <span>{{ src.label }}</span>
+            </label>
+          }
+        </div>
+      </fieldset>
+
+      <fieldset class="section">
+        <legend>Quais categorias buscar?</legend>
+        <div class="choices">
+          <label class="choice all" for="cat-all">
+            <p-checkbox inputId="cat-all" [binary]="true" [ngModel]="allChosen()"
+              [disabled]="selectableCategories().length === 0" (onChange)="toggleAll()" />
+            <span>Todas disponíveis</span>
+          </label>
+          @for (c of categories(); track c.category) {
+            <label class="choice category-row" [class.locked]="!selectable(c)" [for]="'cat-' + c.category">
+              <p-checkbox [inputId]="'cat-' + c.category" [binary]="true"
+                [ngModel]="chosen().has(c.category)" [disabled]="!selectable(c)"
+                (onChange)="toggle(c.category)" />
+              <div class="category-info">
+                <span class="category-name">{{ label(c.category, c.name) }}</span>
+                <div class="category-meta">
+                  @for (s of sourcesOf(c); track s) {
+                    <span class="source-pill" [class.gemini]="s === 'gemini'"
+                      [class.muted]="s === 'gemini' && geminiLocked(c)">
+                      {{ sourceName(s) }}
+                    </span>
+                  } @empty {
+                    <span class="source-pill empty">Sem fonte</span>
+                  }
+                  @if (geminiLocked(c)) {
+                    <span class="lock-note">
+                      <i class="pi pi-lock" aria-hidden="true"></i>
+                      Gemini libera em {{ unlockDate(c) }}
+                    </span>
+                  }
+                </div>
+              </div>
+            </label>
+          }
+        </div>
+      </fieldset>
+    </div>
   }
 
   @if (error(); as message) {
@@ -35,12 +93,13 @@
 
   <ng-template #footer>
     @if (result()) {
-      <p-button label="Buscar de novo" severity="secondary" [text]="true" (onClick)="result.set(null)" />
+      <p-button label="Buscar de novo" severity="secondary" [text]="true" (onClick)="retryOptions()" />
       <p-button label="Fechar" (onClick)="visible.set(false)" />
     } @else {
       <p-button label="Cancelar" severity="secondary" [text]="true" (onClick)="visible.set(false)" />
       <p-button label="Buscar" icon="pi pi-search" [loading]="running()"
-        [disabled]="chosen().size === 0 || loadingCategories()" (onClick)="search()" />
+        [disabled]="chosen().size === 0 || selectedSources().size === 0 || loadingCategories()"
+        (onClick)="search()" />
     }
   </ng-template>
 </p-dialog>
