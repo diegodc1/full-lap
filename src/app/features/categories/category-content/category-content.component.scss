@@ -25,7 +25,7 @@
 
   &.next {
     @include fl.edge(fl.$accent);
-    background: linear-gradient(90deg, rgba(fl.$ink, 0.35), fl.$card 60%);
+    background: linear-gradient(90deg, fl.fade(fl.$accent, 14%), fl.$card 60%);
   }
 }
 
@@ -38,12 +38,12 @@
   width: 4.5rem;
   height: 4.75rem;
   border-radius: fl.$radius-md;
-  background: fl.$navy;
+  background: fl.$surface;
   @include fl.edge;
   line-height: 1.1;
 
   .next & {
-    background: fl.$ink;
+    @include fl.on-ink;
     box-shadow: none;
   }
 

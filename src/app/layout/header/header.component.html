@@ -7,9 +7,15 @@
       @for (link of links; track link.path) {
         <a [routerLink]="link.path" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: link.path === '/' }">
           <span class="material-symbols-rounded" aria-hidden="true">{{ link.icon }}</span>
-          <span>{{ link.label }}</span>
+          <span class="long">{{ link.label }}</span>
+          <span class="short">{{ link.short }}</span>
         </a>
       }
     </nav>
+    <button type="button" class="theme-toggle" (click)="theme.toggle()"
+      [attr.aria-label]="theme.isDark() ? 'Ativar modo claro' : 'Ativar modo escuro'"
+      [attr.title]="theme.isDark() ? 'Modo claro' : 'Modo escuro'">
+      <span class="material-symbols-rounded" aria-hidden="true">{{ theme.isDark() ? 'light_mode' : 'dark_mode' }}</span>
+    </button>
   </div>
 </header>

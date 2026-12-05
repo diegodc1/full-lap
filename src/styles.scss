@@ -14,8 +14,13 @@
   color: fl.$text;
 }
 
-html {
-  color-scheme: dark;
+:root,
+.fl-light {
+  @include fl.palette(light);
+}
+
+.fl-dark {
+  @include fl.palette(dark);
 }
 
 body {
@@ -43,7 +48,7 @@ a, button, input, [tabindex] {
 }
 
 ::selection {
-  background: rgba(fl.$accent, 0.35);
+  background: fl.fade(fl.$accent, 35%);
 }
 
 .material-symbols-rounded {
@@ -130,7 +135,7 @@ a, button, input, [tabindex] {
   width: 2.75rem;
   height: 2.75rem;
   border-radius: fl.$radius-md;
-  background: rgba(fl.$accent, 0.16);
+  background: fl.fade(fl.$accent, 16%);
   color: fl.$accent;
 }
 

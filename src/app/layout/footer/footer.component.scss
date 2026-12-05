@@ -1,9 +1,10 @@
 @use 'theme' as fl;
 
 .footer {
+  @include fl.palette(dark);
   margin-top: auto;
   padding: 2.5rem 0 1.5rem;
-  background: fl.$navy;
+  background: fl.$surface;
   box-shadow: inset 0 1px 0 fl.$border;
 }
 

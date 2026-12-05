@@ -1,5 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
+import { ThemeService } from '../../core/services/theme.service';
 
 @Component({
   selector: 'app-header',
@@ -9,8 +10,9 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
   styleUrl: './header.component.scss'
 })
 export class HeaderComponent {
+  readonly theme = inject(ThemeService);
   readonly links = [
-    { path: '/', label: 'Página Inicial', icon: 'home' },
-    { path: '/calendar', label: 'Calendário', icon: 'calendar_month' }
+    { path: '/', label: 'Página Inicial', short: 'Início', icon: 'home' },
+    { path: '/calendar', label: 'Calendário', short: 'Calendário', icon: 'calendar_month' }
   ];
 }

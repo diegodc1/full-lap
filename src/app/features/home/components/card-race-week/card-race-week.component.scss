@@ -18,7 +18,7 @@
     position: absolute;
     inset: 0;
     z-index: -1;
-    background: linear-gradient(90deg, fl.$card 45%, rgba(fl.$card, 0.75) 70%, rgba(fl.$card, 0.35));
+    background: linear-gradient(90deg, fl.$card 45%, fl.fade(fl.$card, 75%) 70%, fl.fade(fl.$card, 35%));
   }
 }
 
@@ -41,7 +41,7 @@
   width: 4.5rem;
   height: 4.5rem;
   border-radius: fl.$radius-md;
-  background: fl.$ink;
+  @include fl.on-ink;
   line-height: 1;
 }
 
@@ -89,7 +89,7 @@
 
 .weekday {
   @include fl.pill(fl.$gold, true);
-  color: fl.$bg;
+  color: fl.$on-gold;
 }
 
 .time {

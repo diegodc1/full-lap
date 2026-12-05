@@ -14,7 +14,7 @@
   gap: 1rem;
   padding: 0.5rem;
   border-radius: 999px;
-  background: fl.$ink;
+  @include fl.on-ink;
 }
 
 .month-label {

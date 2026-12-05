@@ -1,18 +1,77 @@
-$bg: #061029;
-$navy: #0B1B3F;
-$card: #0F2149;
-$raised: #15295A;
-$quiet: #1A2C57;
-$border: #233A70;
-$text: #F3F6FC;
-$text-soft: #C5CEE0;
-$muted: #9AA6C2;
-$accent: #5B8CFF;
-$ink: #2459D6;
-$orange: #FF8A3D;
+@use 'sass:map';
+
+$palettes: (
+  light: (
+    bg: #EEF1F6,
+    surface: #FFFFFF,
+    card: #FFFFFF,
+    raised: #F4F6FA,
+    quiet: #E6EAF2,
+    border: #DDE2EC,
+    text: #0B1B3F,
+    text-soft: #3A4661,
+    muted: #5A6580,
+    accent: #2459D6,
+    ink: #0B1B3F,
+    orange: #C2410C,
+    success: #2E8B2A,
+    danger: #C0233F,
+    amber: #B45309,
+    on-fill: #FFFFFF,
+    medal-gold: #8C6A2F,
+    medal-silver: #5F6B7A,
+    medal-bronze: #9A5B1E,
+    shadow: 0 2px 12px rgba(11, 27, 63, 0.07),
+  ),
+  dark: (
+    bg: #061029,
+    surface: #0B1B3F,
+    card: #0F2149,
+    raised: #15295A,
+    quiet: #1A2C57,
+    border: #233A70,
+    text: #F3F6FC,
+    text-soft: #C5CEE0,
+    muted: #9AA6C2,
+    accent: #5B8CFF,
+    ink: #2459D6,
+    orange: #FF8A3D,
+    success: #5CC657,
+    danger: #FF6B81,
+    amber: #FFB547,
+    on-fill: #061029,
+    medal-gold: #C9A16E,
+    medal-silver: #C0C0C0,
+    medal-bronze: #CD7F32,
+    shadow: none,
+  ),
+);
+
+@mixin palette($name) {
+  @each $token, $value in map.get($palettes, $name) {
+    --fl-#{$token}: #{$value};
+  }
+  color-scheme: $name;
+}
+
+$bg: var(--fl-bg);
+$surface: var(--fl-surface);
+$card: var(--fl-card);
+$raised: var(--fl-raised);
+$quiet: var(--fl-quiet);
+$border: var(--fl-border);
+$text: var(--fl-text);
+$text-soft: var(--fl-text-soft);
+$muted: var(--fl-muted);
+$accent: var(--fl-accent);
+$ink: var(--fl-ink);
+$orange: var(--fl-orange);
+$success: var(--fl-success);
+$danger: var(--fl-danger);
+
 $gold: #C9A16E;
-$success: #5CC657;
-$danger: #FF6B81;
+$on-gold: #061029;
+$night: #0B1B3F;
 
 $radius-sm: 8px;
 $radius-md: 14px;
@@ -21,6 +80,18 @@ $radius-lg: 20px;
 $container: 1200px;
 $phone: 767px;
 
+@mixin on-ink {
+  background: $ink;
+  --fl-text: #FFFFFF;
+  --fl-text-soft: rgba(255, 255, 255, 0.88);
+  --fl-muted: rgba(255, 255, 255, 0.8);
+  color: #FFFFFF;
+}
+
+@function fade($color, $amount) {
+  @return color-mix(in srgb, #{$color} $amount, transparent);
+}
+
 @mixin edge($color: $border) {
   box-shadow: inset 0 0 0 1px $color;
 }
@@ -28,7 +99,7 @@ $phone: 767px;
 @mixin card {
   background: $card;
   border-radius: $radius-lg;
-  @include edge;
+  box-shadow: inset 0 0 0 1px $border, var(--fl-shadow);
 }
 
 @mixin label {
@@ -52,7 +123,7 @@ $phone: 767px;
   padding: 0.25rem 0.55rem;
   border-radius: $radius-sm;
   color: if($filled, #fff, $color);
-  background: if($filled, $color, rgba($color, 0.16));
+  background: if($filled, $color, fade($color, 14%));
 }
 
 @mixin stripes($color: $border) {
