@@ -29,7 +29,11 @@
 
         <div class="events">
           <a *ngFor="let evento of week.events" class="event" [routerLink]="['/race', evento.slug]">
-            <img class="thumb" [src]="'assets/categories/' + (evento.categoryShort | categoryImage)" alt="Imagem do circuito" width="96" height="96" loading="lazy" />
+            @if (evento.categoryShort | categoryImage; as photo) {
+              <img class="thumb" [src]="photo" alt="" width="96" height="96" loading="lazy" />
+            } @else {
+              <span class="thumb blank material-symbols-rounded" aria-hidden="true">sports_motorsports</span>
+            }
             <div class="text">
               <span class="eyebrow">{{ evento.categoryName }}</span>
               <span class="name">{{ evento.name }}</span>

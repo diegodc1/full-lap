@@ -71,6 +71,13 @@
   background: fl.$quiet;
 }
 
+.blank {
+  display: grid;
+  place-items: center;
+  font-size: 2rem;
+  color: fl.$muted;
+}
+
 .text {
   display: flex;
   flex: 1;
