@@ -1,18 +1,36 @@
 <div class="filters">
   <div class="fl-segmented" role="group" aria-label="Temporada">
     @for (opt of stateOptions; track opt.value) {
-      <button type="button" [attr.aria-pressed]="selectedSeasonYear === opt.value" (click)="selectSeason(opt.value)">Temporada {{ opt.label }}</button>
+      <button type="button" [attr.aria-pressed]="selectedSeasonYear === opt.value" (click)="selectSeason(opt.value)">
+        Temporada {{ opt.label }}
+      </button>
     }
   </div>
-  <button type="button" class="fl-switch" role="switch" [attr.aria-checked]="!showPastRaces" (click)="togglePastRaces()">Ocultar corridas passadas</button>
+  <button type="button" class="fl-switch" role="switch" [attr.aria-checked]="!showPastRaces" (click)="togglePastRaces()">
+    Ocultar corridas passadas
+  </button>
 </div>
 
 @if (isLoading) {
-  <div class="fl-skeleton" aria-busy="true"></div>
+  <div class="skeleton-list" aria-busy="true" aria-label="Carregando corridas">
+    @for (item of [1, 2, 3]; track item) {
+      <div class="fl-skeleton skeleton-race" aria-hidden="true"></div>
+    }
+  </div>
+} @else if (loadError) {
+  <div class="fl-empty" role="alert">
+    <span class="material-symbols-rounded" aria-hidden="true">error</span>
+    Não foi possível carregar o calendário de {{ selectedSeasonYear }}.
+  </div>
 } @else if (raceEvents.length === 0) {
   <div class="fl-empty">
     <span class="material-symbols-rounded" aria-hidden="true">event_busy</span>
-    Não há informações de corridas para esta categoria
+    Calendário {{ selectedSeasonYear }} ainda não publicado
+  </div>
+} @else if (filteredRaceEvents.length === 0) {
+  <div class="fl-empty">
+    <span class="material-symbols-rounded" aria-hidden="true">event_available</span>
+    Nenhuma corrida futura restante em {{ selectedSeasonYear }}
   </div>
 } @else {
   <div class="list">

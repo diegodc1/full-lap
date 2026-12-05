@@ -12,6 +12,16 @@
   }
 }
 
+.skeleton-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.skeleton-race {
+  min-height: 6.5rem;
+}
+
 .list {
   display: flex;
   flex-direction: column;
@@ -111,6 +121,11 @@
 }
 
 @include fl.phone {
+  .fl-segmented button {
+    padding: 0.5rem 0.4rem;
+    font-size: 0.68rem;
+  }
+
   .date {
     width: 3.75rem;
   }
