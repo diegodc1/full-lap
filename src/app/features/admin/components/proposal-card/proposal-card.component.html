@@ -8,6 +8,9 @@
         @if (dates()) {
           <span><i class="pi pi-calendar" aria-hidden="true"></i>{{ dates() }}</span>
         }
+        @if (event()?.circuit; as circuit) {
+          <span><i class="pi pi-flag" aria-hidden="true"></i>{{ circuit }}</span>
+        }
         @if (event()?.location; as place) {
           <span><i class="pi pi-map-marker" aria-hidden="true"></i>{{ place }}</span>
         }
@@ -15,6 +18,12 @@
           <span class="source"><i class="pi pi-globe" aria-hidden="true"></i><app-source-badge [source]="sources()[0]" /></span>
         } @else if (sources().length > 1) {
           <span class="source"><i class="pi pi-clone" aria-hidden="true"></i>{{ sources().length }} fontes</span>
+        }
+        @if (divergences().length > 0) {
+          <span class="divergences-tag">
+            <i class="pi pi-exclamation-triangle" aria-hidden="true"></i>
+            {{ divergences().length === 1 ? '1 divergência' : divergences().length + ' divergências' }}
+          </span>
         }
       </p>
     </div>
@@ -32,6 +41,16 @@
         <app-source-compare [proposal]="proposal()" [choice]="choice()!" [disabled]="disabled()"
           (choiceChange)="choiceChange.emit($event)" />
       } @else {
+        @if (divergences().length > 0) {
+          <div class="divergences-box" role="note" aria-label="Divergências entre oficial e Gemini">
+            <strong><i class="pi pi-exclamation-triangle" aria-hidden="true"></i>Divergências encontradas</strong>
+            <ul>
+              @for (item of divergences(); track $index) {
+                <li>{{ item }}</li>
+              }
+            </ul>
+          </div>
+        }
         <app-change-list [rows]="rows()" [action]="proposal().action" />
       }
 

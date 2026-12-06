@@ -115,4 +115,63 @@ describe('sources', () => {
       expect(preview(p, choice).location).toBe('Interlagos');
     });
   });
+
+  it('exposes official vs gemini divergences, fieldOrigins, circuit and name choices', () => {
+    const off: ProposalSource = {
+      sourceKey: 'official:stock-car',
+      label: 'Stock Car (Oficial)',
+      url: 'https://velocigroup.com.br/calendario',
+      confidence: 'HIGH',
+      fetchedAt: '',
+      snapshot: {
+        name: 'Etapa 12 - São Paulo',
+        circuit: 'Autódromo José Carlos Pace - Interlagos',
+        location: 'São Paulo',
+        dateInitial: '2026-12-13',
+        dateFinal: '2026-12-13',
+        sessions: [{ name: 'Corrida Principal', type: 'RACE', datetime: '2026-12-13T12:00:00' }],
+      },
+    };
+    const gem: ProposalSource = {
+      sourceKey: 'ai:velocigroup.com.br',
+      label: 'IA (Gemini)',
+      url: 'https://velocigroup.com.br/calendario',
+      confidence: 'MEDIUM',
+      fetchedAt: '',
+      snapshot: {
+        name: 'Etapa 12 - Interlagos',
+        circuit: 'Interlagos',
+        location: 'Guarulhos',
+        dateInitial: '2026-12-13',
+        dateFinal: '2026-12-13',
+        sessions: [{ name: 'Corrida Principal', type: 'RACE', datetime: '2026-12-13T14:00:00' }],
+      },
+    };
+    const officialVsGemini: Proposal = {
+      ...proposal,
+      sources: [off, gem],
+      suggestedSourceKey: 'official:stock-car',
+      comparison: {
+        fields: [
+          { field: 'location', status: 'DIFFER', values: { 'official:stock-car': 'São Paulo', 'ai:velocigroup.com.br': 'Guarulhos' } },
+          { field: 'circuit', status: 'DIFFER', values: { 'official:stock-car': 'Autódromo José Carlos Pace - Interlagos', 'ai:velocigroup.com.br': 'Interlagos' } },
+          { field: 'dateInitial', status: 'AGREE', values: { 'official:stock-car': '2026-12-13', 'ai:velocigroup.com.br': '2026-12-13' } },
+        ],
+        sessions: [
+          { field: 'session:RACE#1', status: 'DIFFER', values: { 'official:stock-car': '2026-12-13T12:00:00', 'ai:velocigroup.com.br': '2026-12-13T14:00:00' } },
+        ],
+        divergences: ['location: oficial: São Paulo | gemini: Guarulhos'],
+        fieldOrigins: { dateInitial: 'both', location: 'official:stock-car' },
+      },
+    };
+
+    const rows = compareRows(officialVsGemini);
+    expect(rows.find(r => r.key === 'location')?.divergence).toBe('oficial: São Paulo | gemini: Guarulhos');
+    expect(rows.find(r => r.key === 'location')?.origin).toBe('Oficial');
+    expect(rows.find(r => r.key === 'dateInitial')?.origin).toBe('Oficial + Gemini (Alta confiança)');
+    expect(rows.find(r => r.key === 'session:RACE#1')?.divergence).toBe('oficial: 13/12 12:00 | gemini: 13/12 14:00');
+
+    const picked = withField(defaultChoice(officialVsGemini), 'circuit', 'ai:velocigroup.com.br');
+    expect(preview(officialVsGemini, picked).circuit).toBe('Interlagos');
+  });
 });

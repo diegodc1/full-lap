@@ -12,20 +12,30 @@ export interface CompareRow {
   label: string;
   status: CompareStatus;
   values: Record<string, string | null>;
+  divergence?: string | null;
+  origin?: string | null;
 }
 
 export const CONFIDENCE_LABELS: Record<Confidence, string> = { HIGH: 'Alta', MEDIUM: 'Média', LOW: 'Baixa' };
 
-const FIELD_LABELS: Record<string, string> = { dateInitial: 'Início', dateFinal: 'Fim', location: 'Local' };
+const FIELD_LABELS: Record<string, string> = {
+  name: 'Nome',
+  circuit: 'Circuito',
+  dateInitial: 'Início',
+  dateFinal: 'Fim',
+  location: 'Local',
+};
 const SESSION = 'session:';
 const EMPTY: EventSnapshot = { name: '', location: null, dateInitial: '', dateFinal: '', sessions: [] };
 
 export const sourcesOf = (p: Proposal): ProposalSource[] => p.sources ?? [];
 export const hasManySources = (p: Proposal) => sourcesOf(p).length > 1;
 export const isWebUrl = (url: string | null) => !!url && /^https?:\/\//i.test(url);
+export const proposalDivergences = (p: Proposal): string[] =>
+  p.comparison?.divergences ?? p.divergences ?? p.after?.divergences ?? [];
 
 export function defaultChoice(p: Proposal): SourceChoice {
-  return { base: p.suggestedSourceKey ?? sourcesOf(p)[0].sourceKey, fields: {} };
+  return { base: p.suggestedSourceKey ?? sourcesOf(p)[0]?.sourceKey ?? '', fields: {} };
 }
 
 export const wholeSource = (key: string): SourceChoice => ({ base: key, fields: {} });
@@ -41,12 +51,27 @@ export function withField(choice: SourceChoice, field: string, key: string): Sou
 export function compareRows(p: Proposal): CompareRow[] {
   const c = p.comparison;
   if (!c) return [];
-  return [...c.fields, ...c.sessions].map(f => ({
-    key: f.field,
-    label: FIELD_LABELS[f.field] ?? f.name ?? sessionName(p, f.field),
-    status: f.status,
-    values: shown(f.values),
-  }));
+  const divergences = proposalDivergences(p);
+  const origins = c.fieldOrigins ?? {};
+  return [...c.fields, ...c.sessions].map(f => {
+    const values = shown(f.values);
+    return {
+      key: f.field,
+      label: FIELD_LABELS[f.field] ?? f.name ?? sessionName(p, f.field),
+      status: f.status,
+      values,
+      divergence: divergenceForField(f.field, f.status, values, divergences),
+      origin: originLabel(origins[f.field]),
+    };
+  });
+}
+
+export function originLabel(origin: string | undefined | null): string | null {
+  if (!origin) return null;
+  if (origin === 'both') return 'Oficial + Gemini (Alta confiança)';
+  if (origin.startsWith('official')) return 'Oficial';
+  if (origin.startsWith('ai') || origin === 'gemini') return 'Gemini';
+  return origin;
 }
 
 /**
@@ -57,8 +82,12 @@ export function preview(p: Proposal, choice: SourceChoice): EventSnapshot {
   const snapshot = (key: string) => sourcesOf(p).find(s => s.sourceKey === key)?.snapshot ?? EMPTY;
   const from = (field: string) => snapshot(chosenFor(choice, field));
   const sessions = sessionKeys(p).flatMap(key => sessionAt(from(key), key) ?? []);
+  const circuit = choice.fields['circuit']
+    ? from('circuit').circuit
+    : (snapshot(choice.base).circuit ?? p.after?.circuit);
   return {
-    name: (p.after ?? snapshot(choice.base)).name,
+    name: choice.fields['name'] ? from('name').name : (p.after ?? snapshot(choice.base)).name,
+    ...(circuit !== undefined && { circuit }),
     location: from('location').location,
     dateInitial: from('dateInitial').dateInitial,
     dateFinal: from('dateFinal').dateFinal,
@@ -94,6 +123,24 @@ function sessionAt(snapshot: EventSnapshot, field: string): SessionSnapshot | un
 
 function shown(values: Record<string, string | null>): Record<string, string | null> {
   return Object.fromEntries(Object.entries(values).map(([k, v]) => [k, v && format(v)]));
+}
+
+function divergenceForField(
+  field: string,
+  status: CompareStatus,
+  values: Record<string, string | null>,
+  divergences: string[],
+): string | null {
+  const prefix = `${field}:`;
+  const listed = divergences.find(entry => entry.startsWith(prefix));
+  if (listed) return listed.slice(prefix.length).trim();
+  if (status === 'AGREE') return null;
+  const officialEntry = Object.entries(values).find(([k]) => k.startsWith('official'));
+  const geminiEntry = Object.entries(values).find(([k]) => k.startsWith('ai') || k === 'gemini');
+  if (officialEntry && geminiEntry && officialEntry[1] !== geminiEntry[1]) {
+    return `oficial: ${officialEntry[1] ?? '—'} | gemini: ${geminiEntry[1] ?? '—'}`;
+  }
+  return null;
 }
 
 function format(value: string): string {
