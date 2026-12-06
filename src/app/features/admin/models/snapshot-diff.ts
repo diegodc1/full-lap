@@ -10,8 +10,10 @@ export interface DiffRow {
 
 /** Before and after of an event, field by field and session by session, in Brasília time. */
 export function diffRows(before: EventSnapshot | null, after: EventSnapshot | null): DiffRow[] {
+  const hasCircuit = !!(before?.circuit || after?.circuit);
   return [
     row('Nome', before?.name, after?.name),
+    ...(hasCircuit ? [row('Circuito', before?.circuit, after?.circuit)] : []),
     row('Local', before?.location, after?.location),
     row('Datas', dateRange(before), dateRange(after)),
     ...sessionRows(before?.sessions ?? [], after?.sessions ?? []),

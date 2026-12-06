@@ -25,6 +25,11 @@
 .meta { display: flex; flex-wrap: wrap; gap: 0.35rem 1rem; margin: 0; color: fl.$text-soft; font-size: 0.9rem; }
 .meta span { display: inline-flex; align-items: center; gap: 0.4rem; }
 .meta i { color: fl.$muted; font-size: 0.85rem; }
+.divergences-tag { color: fl.$amber; font-weight: 700; }
+.divergences-tag i { color: fl.$amber; }
+.divergences-box { display: flex; flex-direction: column; gap: 0.45rem; padding: 0.75rem 0.9rem; border-radius: fl.$radius-md; background: fl.fade(fl.$amber, 10%); @include fl.edge(fl.fade(fl.$amber, 45%)); }
+.divergences-box strong { display: inline-flex; align-items: center; gap: 0.4rem; color: fl.$amber; font-size: 0.88rem; }
+.divergences-box ul { margin: 0; padding-left: 1.15rem; display: flex; flex-direction: column; gap: 0.25rem; color: fl.$text; font-size: 0.86rem; overflow-wrap: anywhere; }
 
 .stamp { display: inline-flex; align-items: center; gap: 0.4rem; flex: none; padding: 0.4rem 0.8rem; border-radius: 999px; font-weight: 800; }
 .approve .stamp { color: fl.$success; background: fl.fade(fl.$success, 16%); }

@@ -19,6 +19,8 @@
 .field { margin: 0; padding: 0.75rem; border-radius: fl.$radius-md; background: fl.fade(fl.$amber, 8%); @include fl.edge(fl.fade(fl.$amber, 50%)); }
 legend { float: left; width: 100%; margin-bottom: 0.5rem; font-size: 0.95rem; font-weight: 700; color: fl.$text; }
 .flag { margin-left: 0.4rem; @include fl.label; font-size: 0.65rem; color: fl.$amber; }
+.divergence { clear: both; display: flex; align-items: center; gap: 0.4rem; margin: 0 0 0.5rem; padding: 0.35rem 0.55rem; border-radius: fl.$radius-sm; background: fl.fade(fl.$amber, 14%); color: fl.$text; font-size: 0.85rem; font-weight: 600; overflow-wrap: anywhere; }
+.divergence i { color: fl.$amber; font-size: 0.8rem; flex: none; }
 .options { clear: both; display: flex; flex-direction: column; gap: 0.4rem; }
 .option { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 0.6rem; padding: 0.5rem 0.7rem; border-radius: fl.$radius-sm; background: fl.$card; cursor: pointer; }
 .option.picked { background: fl.fade(fl.$accent, 16%); @include fl.edge(fl.$accent, 1.5px); }

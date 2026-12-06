@@ -30,6 +30,9 @@
           {{ r.label }}
           <span class="flag">{{ r.status === 'MISSING' ? 'falta em uma fonte' : 'diverge' }}</span>
         </legend>
+        @if (r.divergence; as div) {
+          <p class="divergence"><i class="pi pi-arrows-h" aria-hidden="true"></i>{{ div }}</p>
+        }
         <div class="options">
           @for (s of sources(); track s.sourceKey) {
             <label class="option" [class.picked]="chosen(r.key) === s.sourceKey" [class.empty]="!r.values[s.sourceKey]">

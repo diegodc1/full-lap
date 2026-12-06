@@ -37,4 +37,17 @@ describe('diffRows', () => {
   it('formats session time without changing the time zone', () => {
     expect(sessionTime('2026-12-06T23:30:00')).toBe('06/12 23:30');
   });
+
+  it('includes circuit when present on either snapshot', () => {
+    const before = { ...event([]), circuit: 'Interlagos' };
+    const after = { ...event([]), circuit: 'Autódromo José Carlos Pace' };
+    const row = diffRows(before, after).find(r => r.label === 'Circuito');
+    expect(row).toEqual({
+      label: 'Circuito',
+      before: 'Interlagos',
+      after: 'Autódromo José Carlos Pace',
+      changed: true,
+      session: false,
+    });
+  });
 });
