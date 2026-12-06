@@ -14,10 +14,12 @@ export interface SessionSnapshot {
 
 export interface EventSnapshot {
   name: string;
+  circuit?: string | null;
   location: string | null;
   dateInitial: string;
   dateFinal: string;
   sessions: SessionSnapshot[];
+  divergences?: string[];
 }
 
 export interface Proposal {
@@ -33,6 +35,7 @@ export interface Proposal {
   decidedAt: string | null;
   sources?: ProposalSource[];
   comparison?: Comparison | null;
+  divergences?: string[];
   suggestedSourceKey?: string | null;
 }
 
@@ -60,6 +63,8 @@ export interface FieldComparison {
 export interface Comparison {
   fields: FieldComparison[];
   sessions: FieldComparison[];
+  divergences?: string[];
+  fieldOrigins?: Record<string, string>;
 }
 
 /** A whole source, or a base source with some fields taken from others. */
@@ -89,7 +94,7 @@ export interface ImportRun {
   categories: string[];
 }
 
-export type ImportSourceKey = 'sportstimes' | 'gemini';
+export type ImportSourceKey = 'official' | 'sportstimes' | 'gemini';
 
 export interface ImportCategoryAiSettings {
   enabled: boolean;

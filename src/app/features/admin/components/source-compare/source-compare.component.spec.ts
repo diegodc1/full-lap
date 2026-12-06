@@ -55,4 +55,12 @@ describe('SourceCompareComponent', () => {
     expect(legends.length).toBe(5);
     expect(el().querySelector('.agree')?.textContent).toContain('Fim');
   });
+
+  it('displays official vs gemini divergence text alongside radio choices', () => {
+    const compFixture = TestBed.createComponent(HostComponent);
+    compFixture.componentInstance.proposal.comparison!.divergences = ['location: oficial: Interlagos | gemini: Guarulhos'];
+    compFixture.detectChanges();
+    const divText = compFixture.nativeElement.querySelector('.divergence')?.textContent;
+    expect(divText).toContain('oficial: Interlagos | gemini: Guarulhos');
+  });
 });

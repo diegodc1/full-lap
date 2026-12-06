@@ -4,7 +4,7 @@ import { InputTextModule } from 'primeng/inputtext';
 import { eventName } from '../../models/decisions';
 import { Decision, Proposal } from '../../models/import.model';
 import { dateRange, diffRows } from '../../models/snapshot-diff';
-import { hasManySources, SourceChoice, sourcesOf } from '../../models/sources';
+import { hasManySources, proposalDivergences, SourceChoice, sourcesOf } from '../../models/sources';
 import { ActionTagComponent } from '../action-tag/action-tag.component';
 import { ChangeListComponent } from '../change-list/change-list.component';
 import { SourceBadgeComponent } from '../source-badge/source-badge.component';
@@ -40,6 +40,7 @@ export class ProposalCardComponent implements OnInit {
   readonly dates = computed(() => dateRange(this.event()));
   readonly rows = computed(() => diffRows(this.proposal().before, this.proposal().after));
   readonly sources = computed(() => sourcesOf(this.proposal()));
+  readonly divergences = computed(() => proposalDivergences(this.proposal()));
   readonly compare = computed(() => hasManySources(this.proposal()) && !!this.choice());
   readonly isNew = computed(() => this.proposal().action === 'NEW');
   readonly name = signal('');
