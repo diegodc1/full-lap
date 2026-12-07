@@ -1,5 +1,8 @@
 <div class="page">
-  <header class="head">
+  <header class="head hero fl-dark">
+    @if ((selectedCategory | categoryImage: selectedCategoryImageUrl) || genericImage; as photo) {
+      <img class="hero-photo" [src]="photo" (error)="onPhotoError($event)" alt="" aria-hidden="true">
+    }
     <h1 class="title">{{nameCategorySelected}}</h1>
     <p class="sub">Acompanhe todo o calendário da {{nameCategorySelected}} - {{selectedSeasonYear}}</p>
     <span class="note">*Datas, horários e locais sujeitos a alterações</span>

@@ -1,6 +1,10 @@
 import { Component, computed, input } from '@angular/core';
 import { RouterModule } from '@angular/router';
-import { categoryImage, GENERIC_CATEGORY_IMAGE } from '../../../../shared/pipes/category-image.pipe';
+import {
+  categoryImage,
+  fallbackCategoryImage,
+  GENERIC_CATEGORY_IMAGE,
+} from '../../../../shared/pipes/category-image.pipe';
 
 @Component({
   selector: 'app-card-category',
@@ -16,4 +20,5 @@ export class CardCategoryComponent {
   readonly color = input<string | null | undefined>(null);
 
   readonly photo = computed(() => categoryImage(this.categoryKey(), this.imageUrl()) || GENERIC_CATEGORY_IMAGE);
+  readonly onPhotoError = (event: Event) => fallbackCategoryImage(event, this.categoryKey());
 }

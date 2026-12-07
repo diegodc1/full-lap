@@ -1,6 +1,10 @@
 import { Component, DestroyRef, Input, OnInit, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { CategoryImagePipe } from '../../../../shared/pipes/category-image.pipe';
+import {
+  CategoryImagePipe,
+  fallbackCategoryImage,
+  GENERIC_CATEGORY_IMAGE,
+} from '../../../../shared/pipes/category-image.pipe';
 import { formatCountdown, formatDateInfo, formatTime } from '../../../../utils/date.utils';
 
 @Component({
@@ -15,9 +19,12 @@ export class FeaturedRaceComponent implements OnInit {
   @Input({ required: true }) race = '';
   @Input({ required: true }) category = '';
   @Input({ required: true }) categoryShort = '';
+  @Input() imageUrl: string | null | undefined = null;
   @Input({ required: true }) slug = '';
   @Input({ required: true }) datetime = '';
 
+  readonly genericImage = GENERIC_CATEGORY_IMAGE;
+  readonly onPhotoError = (event: Event) => fallbackCategoryImage(event, this.categoryShort);
   readonly countdown = signal('');
   private readonly destroyRef = inject(DestroyRef);
 

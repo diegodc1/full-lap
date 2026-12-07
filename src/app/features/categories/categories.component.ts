@@ -8,6 +8,11 @@ import { NewsCardComponent } from '../components/news-card/news-card.component';
 import { NewsService } from '../../services/news.service';
 import { News } from '../../models/news.model';
 import { CommonModule } from '@angular/common';
+import {
+  CategoryImagePipe,
+  fallbackCategoryImage,
+  GENERIC_CATEGORY_IMAGE,
+} from '../../shared/pipes/category-image.pipe';
 import { currentSeasonYear } from './season-years';
 
 
@@ -15,10 +20,11 @@ import { currentSeasonYear } from './season-years';
   selector: 'app-categories',
   standalone: true,
   imports: [
-    CategoryContentComponent, 
+    CategoryContentComponent,
     DriverStandingsComponent,
     NewsCardComponent,
-    CommonModule
+    CommonModule,
+    CategoryImagePipe
   ],
   templateUrl: './categories.component.html',
   styleUrl: './categories.component.scss'
@@ -29,11 +35,12 @@ export class CategoriesComponent implements OnInit, OnDestroy {
   selectedSeasonYear: number = currentSeasonYear();
   private subscription: Subscription = new Subscription();
   newsList: News[] = [];
+  readonly genericImage = GENERIC_CATEGORY_IMAGE;
 
 
   constructor(
     private route: ActivatedRoute,
-    private categoryService: CategoryService,
+    readonly categoryService: CategoryService,
     private newsService: NewsService
   ) {
     this.route.queryParamMap.subscribe(params => {
@@ -60,6 +67,14 @@ export class CategoriesComponent implements OnInit, OnDestroy {
 
   onSeasonYearChange(year: number): void {
     this.selectedSeasonYear = year;
+  }
+
+  get selectedCategoryImageUrl(): string | null | undefined {
+    return this.categoryService.categories().find(c => c.categoryShort === this.selectedCategory)?.imageUrl;
+  }
+
+  onPhotoError(event: Event): void {
+    fallbackCategoryImage(event, this.selectedCategory);
   }
 
 

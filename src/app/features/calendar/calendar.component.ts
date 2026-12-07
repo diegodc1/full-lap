@@ -1,10 +1,4 @@
 import { Component, OnInit } from '@angular/core';
-import { FullCalendarModule } from '@fullcalendar/angular';
-import { CalendarOptions, DatesSetArg } from '@fullcalendar/core'; // useful for typechecking
-import dayGridPlugin from '@fullcalendar/daygrid';
-import ptBrLocale from '@fullcalendar/core/locales/pt-br';
-import tippy from 'tippy.js';
-import 'tippy.js/dist/tippy.css';
 import { CardModule } from 'primeng/card';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
@@ -13,7 +7,12 @@ import { SessionCalendar } from '../../models/session.model';
 import { SessionService } from '../../services/session.service';
 import { EventService } from '../../services/event.service';
 import { EventsCalendar } from '../../models/event.model';
-import { CategoryImagePipe } from '../../shared/pipes/category-image.pipe';
+import {
+  CategoryImagePipe,
+  fallbackCategoryImage,
+  GENERIC_CATEGORY_IMAGE,
+} from '../../shared/pipes/category-image.pipe';
+import { CategoryService } from '../../services/category.service';
 import { ProgressSpinnerModule } from 'primeng/progressspinner';
 import { SectionHeaderComponent } from '../../shared/ui/section-header/section-header.component';
 import { GroupHeaderComponent } from '../../shared/ui/group-header/group-header.component';
@@ -39,7 +38,7 @@ interface Circuit {
 
 @Component({
   selector: 'app-calendar',
-  imports: [FullCalendarModule, CardModule, CommonModule, RouterModule, ProgressSpinnerModule, CategoryImagePipe, SectionHeaderComponent, GroupHeaderComponent],
+  imports: [CardModule, CommonModule, RouterModule, ProgressSpinnerModule, CategoryImagePipe, SectionHeaderComponent, GroupHeaderComponent],
   standalone: true,
   templateUrl: './calendar.component.html',
   styleUrl: './calendar.component.scss'
@@ -49,7 +48,6 @@ export class CalendarComponent implements OnInit{
   listSessionsCalendar: SessionCalendar[] | undefined;
   listEventsPerWeek: EventsCalendar[] | undefined;
   calendarReady = false;
-  calendarOptions!: CalendarOptions; 
   categoriasLegenda: { nome: string; cor: string }[] = [];
   currentMonthSelected: string = '';
   isLoading: boolean = true;
@@ -58,18 +56,28 @@ export class CalendarComponent implements OnInit{
 
   currentMonthDate!: Date;
   currentMonthLabel: string = '';
-
+  readonly genericImage = GENERIC_CATEGORY_IMAGE;
 
   constructor(
     private sessionsService: SessionService,
-    private eventsService: EventService
+    private eventsService: EventService,
+    private categoryService: CategoryService
   ){}
 
   ngOnInit(): void {
     window.scrollTo(0, 0);
-    this.currentMonthDate = new Date(); 
+    this.categoryService.load();
+    this.currentMonthDate = new Date();
     this.updateMonthLabel();
     this.loadEventsByMonth(this.currentMonthDate);
+  }
+
+  categoryImageUrl(categoryShort: string): string | null | undefined {
+    return this.categoryService.categories().find(c => c.categoryShort === categoryShort)?.imageUrl;
+  }
+
+  onPhotoError(event: Event, categoryShort: string): void {
+    fallbackCategoryImage(event, categoryShort);
   }
 
   changeMonth(step: number) {
