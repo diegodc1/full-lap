@@ -1,12 +1,14 @@
-import { Component, inject, input, OnInit, output } from '@angular/core';
+import { Component, inject, input, OnInit, output, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { InputTextModule } from 'primeng/inputtext';
 import { SelectModule } from 'primeng/select';
 import { TextareaModule } from 'primeng/textarea';
 import { ToggleSwitchModule } from 'primeng/toggleswitch';
 import { ImageUploadComponent } from '../../components/image-upload/image-upload.component';
-import { AdminCategory, CategoryRequest } from '../../models/admin.model';
-import { CATEGORY_KEYS, CATEGORY_TYPES } from '../../models/admin-options';
+import { AdminCategory, CategoryKey, CategoryRequest } from '../../models/admin.model';
+import { CATEGORY_TYPES } from '../../models/admin-options';
+import { keyChoices } from '../../models/category-keys';
+import { AdminApiService } from '../../services/admin-api.service';
 import { emptyToNull, fromLines, toLines, urlLines } from '../../models/admin-format';
 
 const HEX = /^#[0-9a-fA-F]{6}$/;
@@ -16,7 +18,7 @@ const HEX = /^#[0-9a-fA-F]{6}$/;
   standalone: true,
   imports: [ReactiveFormsModule, InputTextModule, SelectModule, TextareaModule, ToggleSwitchModule, ImageUploadComponent],
   templateUrl: './category-form.component.html',
-  styleUrl: '../../components/admin-form.scss',
+  styleUrls: ['../../components/admin-form.scss', './category-form.component.scss'],
 })
 export class CategoryFormComponent implements OnInit {
   readonly value = input<AdminCategory | null>(null);
@@ -25,7 +27,10 @@ export class CategoryFormComponent implements OnInit {
   readonly save = output<CategoryRequest>();
   readonly cancel = output<void>();
 
-  readonly keys = CATEGORY_KEYS;
+  private readonly api = inject(AdminApiService);
+
+  readonly keys = signal<CategoryKey[]>([]);
+  readonly keysState = signal<'loading' | 'ready' | 'error'>('loading');
   readonly types = CATEGORY_TYPES;
 
   readonly form = inject(FormBuilder).nonNullable.group({
@@ -43,6 +48,7 @@ export class CategoryFormComponent implements OnInit {
   });
 
   ngOnInit(): void {
+    this.loadKeys();
     const c = this.value();
     if (!c) {
       this.form.patchValue({ displayOrder: this.nextOrder() });
@@ -54,6 +60,18 @@ export class CategoryFormComponent implements OnInit {
       color: c.color ?? '#5B8CFF',
       secondaryColor: c.secondaryColor ?? '#0B1B3F',
       officialUrls: toLines(c.officialUrls),
+    });
+    this.form.controls.categoryShort.disable();
+  }
+
+  loadKeys(): void {
+    this.keysState.set('loading');
+    this.api.categoryKeys().subscribe({
+      next: keys => {
+        this.keys.set(keyChoices(keys, this.value()?.categoryShort ?? null));
+        this.keysState.set('ready');
+      },
+      error: () => this.keysState.set('error'),
     });
   }
 

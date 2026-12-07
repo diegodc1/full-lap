@@ -19,6 +19,10 @@
   gap: 1rem;
 }
 
+.tile-skeleton {
+  min-height: 8.5rem;
+}
+
 .category-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr));

@@ -12,4 +12,14 @@ describe('CategoryImagePipe', () => {
     expect(pipe.transform('FIA_FORMULA3')).toBe('');
     expect(pipe.transform(undefined)).toBe('');
   });
+
+  it('prefers the https photo the admin uploaded', () => {
+    expect(pipe.transform('FORMULA1', 'https://cdn.example.com/f1.jpg')).toBe('https://cdn.example.com/f1.jpg');
+    expect(pipe.transform('TURISMO_NACIONAL', 'https://cdn.example.com/tn.jpg')).toBe('https://cdn.example.com/tn.jpg');
+  });
+
+  it('ignores an admin photo that is not https', () => {
+    expect(pipe.transform('FORMULA1', 'http://cdn.example.com/f1.jpg')).toBe('assets/categories/formula1/ferrari.jpg');
+    expect(pipe.transform('TURISMO_NACIONAL', 'javascript:alert(1)')).toBe('');
+  });
 });

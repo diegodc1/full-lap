@@ -7,8 +7,22 @@
 
   <label class="field">
     <span>Chave na API</span>
-    <p-select [options]="keys" optionLabel="label" optionValue="value" formControlName="categoryShort"
-      placeholder="Escolha" [filter]="true" appendTo="body" styleClass="w-100" />
+    <p-select [options]="keys()" optionLabel="label" optionValue="key" formControlName="categoryShort"
+      placeholder="Escolha" [filter]="true" [loading]="keysState() === 'loading'" appendTo="body" styleClass="w-100"
+      emptyMessage="Todas as chaves já têm categoria">
+      <ng-template #selectedItem let-k>
+        <span class="key">{{ k.label }} @if (k.hasOfficialReader) { <span class="reader">leitor oficial</span> }</span>
+      </ng-template>
+      <ng-template #item let-k>
+        <span class="key">{{ k.label }} @if (k.hasOfficialReader) { <span class="reader">leitor oficial</span> }</span>
+      </ng-template>
+    </p-select>
+    @if (keysState() === 'error') {
+      <small class="err">Não foi possível carregar as chaves.
+        <button type="button" class="retry" (click)="loadKeys()">Tentar de novo</button></small>
+    } @else if (value()) {
+      <small class="hint">A chave não muda depois de criada.</small>
+    }
     @if (invalid('categoryShort')) { <small class="err">Escolha a chave.</small> }
   </label>
 

@@ -38,6 +38,14 @@ export interface AdminCategory extends AdminRecord {
 
 export type CategoryRequest = Omit<AdminCategory, keyof AdminRecord>;
 
+/** One API category key, from GET /api/admin/categories/keys. */
+export interface CategoryKey {
+  key: string;
+  label: string;
+  registered: boolean;
+  hasOfficialReader: boolean;
+}
+
 export interface AdminCircuit extends AdminRecord {
   name: string;
   description: string | null;

@@ -1,16 +1,23 @@
 <div class="sub-header-container fl-dark">
   <div class="fl-container">
-    <nav class="categories-nav" #categoriesContainer aria-label="Categorias">
-      
+    <nav class="categories-nav" #categoriesContainer aria-label="Categorias"
+      [attr.aria-busy]="categoryService.status() === 'loading'">
+      @if (categoryService.status() === 'loading') {
+        @for (i of [1, 2, 3, 4]; track i) { <span class="chip-skeleton" aria-hidden="true"></span> }
+      } @else if (categoryService.status() === 'error') {
+        <span class="load-error" role="alert">
+          Não foi possível carregar as categorias
+          <button type="button" class="retry" (click)="categoryService.load()">Tentar de novo</button>
+        </span>
+      }
+
       <button #chip type="button"
         *ngFor="let category of visibleCategories"
         class="item"
         [attr.aria-current]="isCategoryActive(category.value) ? 'page' : null"
         [class.active]="isCategoryActive(category.value)"
-        [class.disabled]="category.disabled"
         (click)="onCategoryClick(category.value); reveal(chip)">
         {{ category.label }}
-        <span *ngIf="category.badge" class="badge">{{ category.badge }}</span>
       </button>
 
       <div *ngIf="overflowCategories.length > 0" class="dropdown-container">
@@ -28,10 +35,8 @@
             *ngFor="let category of overflowCategories"
             class="dropdown-item"
             [class.active]="isCategoryActive(category.value)"
-            [class.disabled]="category.disabled"
             (click)="onCategoryClick(category.value); closeDropdown()">
             {{ category.label }}
-            <span *ngIf="category.badge" class="badge">{{ category.badge }}</span>
           </button>
         </div>
       </div>

@@ -3,7 +3,7 @@
 @if (race) {
   <div class="race">
     <header class="hero fl-dark">
-      @if (race.category?.categoryShort | categoryImage; as photo) {
+      @if (race.category?.categoryShort | categoryImage: race.category?.imageUrl; as photo) {
         <img class="hero-photo" [src]="photo" alt="" aria-hidden="true">
       }
       <div class="hero-text">

@@ -1,12 +1,15 @@
 import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { catchError, map, Observable, tap, throwError } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import {
-  AdminCategory, AdminCircuit, AdminEvent, AdminNews, AdminSeason, AdminSession, AdminTransmission, CategoryRequest,
+  AdminCategory, AdminCircuit, CategoryKey, AdminEvent, AdminNews, AdminSeason, AdminSession, AdminTransmission, CategoryRequest,
   CircuitRequest, EventRequest, SeasonRequest, SessionRequest, TransmissionRequest, UploadedImage,
 } from '../models/admin.model';
 import { AdminResource } from './admin-resource';
+import { CATEGORY_KEYS } from '../models/admin-options';
+import { toCategoryKeys } from '../models/category-keys';
+import { rememberCategoryLabels } from '../models/import-labels';
 
 /** The admin CRUD of docs/admin-api.md (fullap-api), one resource per section. */
 @Injectable({ providedIn: 'root' })
@@ -23,6 +26,20 @@ export class AdminApiService {
 
   setCategoryVisibility(id: string, visible: boolean): Observable<AdminCategory> {
     return this.http.patch<AdminCategory>(`${this.categories.url}/${id}/visibility`, { visible });
+  }
+
+  categoryKeys(): Observable<CategoryKey[]> {
+    return this.http.get<CategoryKey[]>(`${this.categories.url}/keys`).pipe(
+      catchError(err => err?.status === 404 ? this.keysFromFixedList() : throwError(() => err)),
+      tap(keys => rememberCategoryLabels(keys)),
+    );
+  }
+
+  /** Stand-in while the API has no /keys yet (fullap-api PR by Bond); drop it once that is live. */
+  private keysFromFixedList(): Observable<CategoryKey[]> {
+    return this.categories.list({ includeDeleted: true }).pipe(
+      map(list => toCategoryKeys(CATEGORY_KEYS, list.map(c => c.categoryShort))),
+    );
   }
 
   uploadImage(file: File): Observable<UploadedImage> {

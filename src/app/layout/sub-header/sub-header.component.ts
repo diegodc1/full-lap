@@ -1,9 +1,14 @@
-import { Component, OnInit, OnDestroy, ElementRef, ViewChild, AfterViewInit, HostListener } from '@angular/core';
+import { Component, OnInit, OnDestroy, ElementRef, ViewChild, HostListener, effect, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, NavigationEnd } from '@angular/router';
 import { CategoryService, CategoryData } from '../../services/category.service';
 import { Subscription } from 'rxjs';
 import { filter } from 'rxjs/operators';
+
+interface CategoryOption {
+  label: string;
+  value: string;
+}
 
 @Component({
   selector: 'app-sub-header',
@@ -12,30 +17,31 @@ import { filter } from 'rxjs/operators';
   templateUrl: './sub-header.component.html',
   styleUrl: './sub-header.component.scss'
 })
-export class SubHeaderComponent implements OnInit, OnDestroy, AfterViewInit {
+export class SubHeaderComponent implements OnInit, OnDestroy {
   @ViewChild('categoriesContainer', { static: false }) categoriesContainer!: ElementRef;
   
+  readonly categoryService = inject(CategoryService);
+  private readonly router = inject(Router);
+
   selectedCategory: string = 'FORMULA1';
-  categoryOptions: any[] = [];
-  visibleCategories: any[] = [];
-  overflowCategories: any[] = [];
+  categoryOptions: CategoryOption[] = [];
+  visibleCategories: CategoryOption[] = [];
+  overflowCategories: CategoryOption[] = [];
   currentCategoryLabel: string = 'Fórmula 1';
   showDropdown: boolean = false;
   isOnCategoriesPage: boolean = false;
   private subscription: Subscription = new Subscription();
 
-  constructor(
-    private categoryService: CategoryService,
-    private router: Router
-  ) {}
+  constructor() {
+    effect(() => {
+      this.categoryOptions = this.categoryService.categories()
+        .map(c => ({ label: c.name, value: c.categoryShort }));
+      setTimeout(() => this.calculateVisibleCategories());
+    });
+  }
 
   ngOnInit() {
-    this.categoryOptions = this.categoryService.menuItems.map(item => ({
-      label: item.label,
-      value: item['value'],
-      disabled: item.disabled,
-      badge: item.badge
-    }));
+    this.categoryService.load();
 
     this.subscription.add(
       this.categoryService.selectedCategory$.subscribe((category: CategoryData) => {
@@ -55,14 +61,8 @@ export class SubHeaderComponent implements OnInit, OnDestroy, AfterViewInit {
     );
   }
 
-  ngAfterViewInit() {
-    setTimeout(() => {
-      this.calculateVisibleCategories();
-    }, 0);
-  }
-
-  @HostListener('window:resize', ['$event'])
-  onResize(event: any) {
+  @HostListener('window:resize')
+  onResize() {
     this.calculateVisibleCategories();
   }
 
@@ -104,7 +104,7 @@ export class SubHeaderComponent implements OnInit, OnDestroy, AfterViewInit {
     
     // Em mobile, mostrar todas as categorias com scroll horizontal
     if (isMobile) {
-      this.visibleCategories = this.categoryOptions.filter(cat => !cat.disabled);
+      this.visibleCategories = this.categoryOptions;
       this.overflowCategories = [];
       return;
     }
@@ -125,12 +125,10 @@ export class SubHeaderComponent implements OnInit, OnDestroy, AfterViewInit {
     }
     
     for (const category of this.categoryOptions) {
-      if (category.disabled) continue;
-      
       // Estimar largura do botão baseado no texto
       const estimatedWidth = (category.label.length * 8) + buttonPadding + buttonMargin;
       
-      if (currentWidth + estimatedWidth <= maxWidth) {
+      if (!this.overflowCategories.length && currentWidth + estimatedWidth <= maxWidth) {
         this.visibleCategories.push(category);
         currentWidth += estimatedWidth;
       } else {
