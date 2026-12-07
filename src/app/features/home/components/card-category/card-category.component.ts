@@ -1,18 +1,19 @@
-import { CommonModule } from '@angular/common';
-import { Component, Input } from '@angular/core';
+import { Component, computed, input } from '@angular/core';
 import { RouterModule } from '@angular/router';
+import { categoryImage, GENERIC_CATEGORY_IMAGE } from '../../../../shared/pipes/category-image.pipe';
 
 @Component({
   selector: 'app-card-category',
   standalone: true,
-  imports: [RouterModule, CommonModule],
+  imports: [RouterModule],
   templateUrl: './card-category.component.html',
   styleUrl: './card-category.component.scss'
 })
 export class CardCategoryComponent {
-  @Input({alias: 'cardCategoryName', required: true}) cardCategoryName = '';
-  @Input({alias: 'cardCategoryImagePath', required: true}) cardCategoryImagePath = '';
-  @Input({alias: 'cardCategoryShortName', required: true}) cardCategoryShortName = '';
-  @Input({alias: 'cardImageAuthor', required: false}) cardImageAuthor = '';
-  @Input('cardHref') cardHref = '';
-} 
+  readonly name = input.required<string>();
+  readonly categoryKey = input.required<string>();
+  readonly imageUrl = input<string | null | undefined>(null);
+  readonly color = input<string | null | undefined>(null);
+
+  readonly photo = computed(() => categoryImage(this.categoryKey(), this.imageUrl()) || GENERIC_CATEGORY_IMAGE);
+}

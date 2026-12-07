@@ -4,4 +4,9 @@ export interface Category {
   country: string;
   categoryShort: string;
   type: string;
+  imageUrl?: string | null;
+  color?: string | null;
+  secondaryColor?: string | null;
 }
+
+export type CategoryListStatus = 'loading' | 'ready' | 'error';

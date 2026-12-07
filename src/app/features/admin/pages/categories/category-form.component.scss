@@ -1,0 +1,11 @@
+@use 'admin' as fl;
+
+.key { display: inline-flex; align-items: center; gap: 0.5rem; }
+.reader {
+  padding: 0.1rem 0.5rem; border-radius: 999px; font-size: 0.7rem; font-weight: 700; white-space: nowrap;
+  color: fl.$success; box-shadow: inset 0 0 0 1px currentColor;
+}
+.retry {
+  margin-left: 0.35rem; padding: 0; background: none; color: inherit; font: inherit; font-weight: 700;
+  text-decoration: underline; cursor: pointer;
+}

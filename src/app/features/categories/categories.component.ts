@@ -39,16 +39,14 @@ export class CategoriesComponent implements OnInit, OnDestroy {
     this.route.queryParamMap.subscribe(params => {
       const categoria = params.get('categoria');
       if (categoria) {
-        const categoryItem = this.categoryService.menuItems.find(item => item['value'] === categoria);
-        if (categoryItem) {
-          this.categoryService.selectCategory(categoria, categoryItem.label || '');
-        }
+        this.categoryService.selectCategory(categoria);
       }
     });
   }
 
   ngOnInit(): void {
     window.scrollTo(0, 0);
+    this.categoryService.load();
     
     // Inscrever-se nas mudanças de categoria do serviço
     this.subscription.add(

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { CardCategoryComponent } from "./components/card-category/card-category.component";
 import { CardRaceWeekComponent } from "./components/card-race-week/card-race-week.component";
 import { RaceWeekEventRes } from '../../models/event.model';
@@ -13,6 +13,7 @@ import { NewsService } from '../../services/news.service';
 import { News } from '../../models/news.model';
 import { SectionHeaderComponent } from '../../shared/ui/section-header/section-header.component';
 import { FeaturedRaceComponent } from './components/featured-race/featured-race.component';
+import { CategoryService } from '../../services/category.service';
 
 const NEWS_COUNT = 8;
 
@@ -26,6 +27,7 @@ type Featured = { event: RaceWeekEventRes; session: SessionRes };
   styleUrl: './home.component.scss'
 })
 export class HomeComponent implements OnInit {
+  readonly categoryService = inject(CategoryService);
   listEventsOfWeek: RaceWeekEventRes[] = [];
   featured: Featured | null = null;
   weekRange: string = '';
@@ -42,6 +44,7 @@ export class HomeComponent implements OnInit {
 
   ngOnInit(): void {
     window.scrollTo(0, 0);
+    this.categoryService.load();
     this.loadListEventsOfWeek();
     this.loadNews();
   }

@@ -51,7 +51,7 @@
     transition: transform 0.2s ease;
   }
 
-  &:hover:not(.disabled) {
+  &:hover {
     color: fl.$text;
   }
 
@@ -67,15 +67,42 @@
     outline: 2px solid fl.$accent;
     outline-offset: -4px;
   }
-
-  &.disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-  }
 }
 
-.badge {
-  @include fl.pill(fl.$orange);
+.chip-skeleton {
+  flex-shrink: 0;
+  align-self: center;
+  width: 6rem;
+  height: 0.9rem;
+  margin: 0 0.875rem;
+  border-radius: 999px;
+  background: linear-gradient(90deg, fl.$card 0%, fl.$raised 50%, fl.$card 100%) 0 0 / 200% 100%;
+  animation: fl-shimmer 1.2s linear infinite;
+}
+
+.load-error {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0 0.875rem;
+  color: fl.$muted;
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.retry {
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  background: transparent;
+  box-shadow: inset 0 0 0 1px fl.$border;
+  color: fl.$text;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+
+  &:focus-visible {
+    @include fl.focus-ring;
+  }
 }
 
 .dropdown-container {
@@ -131,7 +158,7 @@
   text-transform: uppercase;
   cursor: pointer;
 
-  &:hover:not(.disabled):not(.active) {
+  &:hover:not(.active) {
     background: fl.$raised;
     color: fl.$text;
   }
@@ -139,11 +166,6 @@
   &.active {
     color: fl.$text;
     box-shadow: inset 2px 0 0 fl.$accent;
-  }
-
-  &.disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
   }
 }
 

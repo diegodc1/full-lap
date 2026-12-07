@@ -79,4 +79,30 @@ describe('AdminApiService', () => {
     api.refreshNews().subscribe();
     expect(backend.expectOne(url('/news/refresh')).request.method).toBe('POST');
   });
+
+  it('reads the category keys from the API', () => {
+    const keys = [{ key: 'TURISMO_NACIONAL', label: 'Turismo Nacional', registered: false, hasOfficialReader: false }];
+    let got: unknown;
+    api.categoryKeys().subscribe(k => got = k);
+    backend.expectOne(url('/categories/keys')).flush(keys);
+    expect(got).toEqual(keys);
+  });
+
+  it('builds the keys from the fixed list while the API has no /keys', () => {
+    let got: { key: string; registered: boolean }[] = [];
+    api.categoryKeys().subscribe(k => got = k);
+    backend.expectOne(url('/categories/keys')).flush(null, { status: 404, statusText: 'Not Found' });
+    const list = backend.expectOne(r => r.url === url('/categories'));
+    expect(list.request.params.get('includeDeleted')).toBe('true');
+    list.flush([{ categoryShort: 'FORMULA1' }]);
+    expect(got.find(k => k.key === 'FORMULA1')?.registered).toBeTrue();
+    expect(got.find(k => k.key === 'TURISMO_NACIONAL')?.registered).toBeFalse();
+  });
+
+  it('passes other errors on', () => {
+    let status = 0;
+    api.categoryKeys().subscribe({ error: e => status = e.status });
+    backend.expectOne(url('/categories/keys')).flush(null, { status: 500, statusText: 'Error' });
+    expect(status).toBe(500);
+  });
 });

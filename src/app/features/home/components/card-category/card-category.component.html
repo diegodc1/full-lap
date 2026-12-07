@@ -1,5 +1,5 @@
-<a class="tile fl-dark" [routerLink]="['/categories']" [queryParams]="{ categoria: cardCategoryShortName }">
-  <img class="image" [src]="'assets/categories/' + cardCategoryImagePath" width="300" height="200" alt="{{cardCategoryName}} - Categoria de automobilismo" loading="lazy">
-  <span class="title">{{cardCategoryName}}</span>
-  <span class="author" *ngIf="cardImageAuthor">{{cardImageAuthor}}</span>
+<a class="tile fl-dark" [routerLink]="['/categories']" [queryParams]="{ categoria: categoryKey() }"
+  [style.--category-color]="color()">
+  <img class="image" [src]="photo()" width="300" height="200" [alt]="name() + ' - Categoria de automobilismo'" loading="lazy">
+  <span class="title">{{ name() }}</span>
 </a>

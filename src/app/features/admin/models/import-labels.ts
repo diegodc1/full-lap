@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { ProposalAction, RunStatus } from './import.model';
 
 export const ACTION_LABELS: Record<ProposalAction, string> = {
@@ -25,7 +26,13 @@ const CATEGORY_LABELS: Record<string, string> = {
   COPA_TRUCK: 'Copa Truck',
 };
 
-export const categoryLabel = (key: string, fallback = key) => CATEGORY_LABELS[key] ?? fallback;
+const apiLabels = signal<Record<string, string>>({});
+
+/** Keeps the API's names, so a key added after this file still shows a readable label. */
+export const rememberCategoryLabels = (keys: { key: string; label: string }[]) =>
+  apiLabels.update(known => ({ ...known, ...Object.fromEntries(keys.map(k => [k.key, k.label])) }));
+
+export const categoryLabel = (key: string, fallback = key) => CATEGORY_LABELS[key] ?? apiLabels()[key] ?? fallback;
 
 const CATEGORY_MARKS: Record<string, { short: string; color: string }> = {
   FORMULA1: { short: 'F1', color: '#E10600' },

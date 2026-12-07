@@ -11,14 +11,24 @@ const IMAGES: Record<string, string> = {
   DRIFT: 'drift/drift.jpg',
 };
 
+export const GENERIC_CATEGORY_IMAGE = 'assets/categories/generic.svg';
+
+const isHttps = (url: string | null | undefined): url is string => /^https:\/\//i.test(url ?? '');
+
+/** The admin's photo when it is an https address, else the bundled photo of the key, else ''. */
+export function categoryImage(key: string | null | undefined, imageUrl?: string | null): string {
+  if (isHttps(imageUrl)) return imageUrl;
+  const image = IMAGES[key ?? ''];
+  return image ? `assets/categories/${image}` : '';
+}
+
 @Pipe({
   name: 'categoryImage'
 })
 export class CategoryImagePipe implements PipeTransform {
 
-  transform(category: string | null | undefined): string {
-    const image = IMAGES[category ?? ''];
-    return image ? `assets/categories/${image}` : '';
+  transform(category: string | null | undefined, imageUrl?: string | null): string {
+    return categoryImage(category, imageUrl);
   }
 
 }

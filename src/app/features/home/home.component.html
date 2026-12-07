@@ -43,17 +43,32 @@
 
   <section>
     <app-section-header [level]="1" heading="Categorias" subtitle="Acompanhe as principais categorias do mundo" />
-    <div class="category-grid">
-      <app-card-category cardCategoryName="Fórmula 1" cardCategoryImagePath="formula1/ferrari-2.jpg" cardCategoryShortName="FORMULA1"></app-card-category>
-      <app-card-category cardCategoryName="Fórmula Indy" cardCategoryImagePath="formula-indy/formula-indy-1.jpg" cardCategoryShortName="FORMULA_INDY"></app-card-category>
-      <app-card-category cardCategoryName="Stock Car" cardCategoryImagePath="stock-car/stock-car-1.jpg" cardCategoryShortName="STOCK_CAR"></app-card-category>
-      <app-card-category cardCategoryName="Nascar Brasil" cardCategoryImagePath="nascar/nascar.jpg" cardCategoryShortName="NASCAR_BRASIL"></app-card-category>
-      <app-card-category cardCategoryName="Porsche Cup" cardCategoryImagePath="porsche-cup/porsche-cup.jpg" cardCategoryShortName="PORSCHE_CUP"></app-card-category>
-      <a class="more" [routerLink]="['/categories']">
-        <span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span>
-        Ver todas as categorias
-      </a>
-    </div>
+    @switch (categoryService.status()) {
+      @case ('loading') {
+        <div class="category-grid" aria-busy="true">
+          @for (i of [1, 2, 3, 4]; track i) { <div class="fl-skeleton tile-skeleton"></div> }
+        </div>
+      }
+      @case ('error') {
+        <div class="fl-empty" role="alert">
+          <span class="material-symbols-rounded" aria-hidden="true">cloud_off</span>
+          Não foi possível carregar as categorias
+          <button type="button" class="fl-btn" (click)="categoryService.load()">Tentar de novo</button>
+        </div>
+      }
+      @default {
+        <div class="category-grid">
+          @for (category of categoryService.categories(); track category.categoryShort) {
+            <app-card-category [name]="category.name" [categoryKey]="category.categoryShort"
+              [imageUrl]="category.imageUrl" [color]="category.color" />
+          }
+          <a class="more" [routerLink]="['/categories']">
+            <span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span>
+            Ver todas as categorias
+          </a>
+        </div>
+      }
+    }
   </section>
 
   <section>
