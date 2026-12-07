@@ -1,11 +1,9 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Router } from '@angular/router';
 import { finalize, forkJoin } from 'rxjs';
 import { MessageService } from 'primeng/api';
 import { SkeletonModule } from 'primeng/skeleton';
 import { ToastModule } from 'primeng/toast';
-import { AuthService } from '../../../core/auth/auth.service';
 import { ConfirmBarComponent } from '../components/confirm-bar/confirm-bar.component';
 import { CategoryMarkComponent } from '../components/category-mark/category-mark.component';
 import { ConfirmDecisionsComponent } from '../components/confirm-decisions/confirm-decisions.component';
@@ -36,8 +34,6 @@ import { AdminImportService } from '../services/admin-import.service';
 })
 export class AdminDashboardComponent implements OnInit {
   private readonly api = inject(AdminImportService);
-  private readonly auth = inject(AuthService);
-  private readonly router = inject(Router);
   private readonly messages = inject(MessageService);
 
   readonly proposals = signal<Proposal[]>([]);
@@ -121,11 +117,6 @@ export class AdminDashboardComponent implements OnInit {
         next: () => this.saved(),
         error: err => this.saveFailed(err),
       });
-  }
-
-  logout(): void {
-    this.auth.logout();
-    this.router.navigate(['/admin/login']);
   }
 
   private show(proposals: Proposal[], runs: ImportRun[]): void {

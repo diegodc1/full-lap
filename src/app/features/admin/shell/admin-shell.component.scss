@@ -1,0 +1,44 @@
+@use 'admin' as fl;
+
+.shell { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 1.5rem; padding: 1.5rem 0 2rem; color: fl.$text; }
+
+.side { position: sticky; top: 1rem; align-self: start; display: flex; flex-direction: column; gap: 0.75rem; padding: 1rem; border-radius: fl.$radius-lg; background: fl.$card; @include fl.edge; }
+.top { display: flex; align-items: center; justify-content: space-between; }
+.brand { display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 900; font-size: 1.1rem; color: fl.$text; }
+.brand i { color: fl.$accent; }
+.toggle { display: none; @include fl.pill(fl.$text-soft); min-height: 2.5rem; padding: 0 0.9rem; @include fl.edge; }
+
+.nav { display: flex; flex-direction: column; gap: 0.2rem; }
+.group { @include fl.label; color: fl.$muted; padding: 0.9rem 0.75rem 0.35rem; }
+.group:first-child { padding-top: 0.25rem; }
+
+.link {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-height: 2.6rem;
+  padding: 0 0.75rem;
+  border-radius: fl.$radius-sm;
+  background: none;
+  color: fl.$text-soft;
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  @include fl.focus-ring;
+}
+.link i { width: 1.1rem; color: inherit; }
+.link:hover { background: fl.$raised; color: fl.$text; }
+.link.active { background: fl.$ink; color: #fff; }
+.logout { margin-top: 0.75rem; color: fl.$danger; }
+
+.content { min-width: 0; display: flex; flex-direction: column; gap: 1rem; }
+
+@media (max-width: 900px) {
+  .shell { grid-template-columns: minmax(0, 1fr); gap: 1rem; padding-top: 1rem; }
+  .side { position: static; padding: 0.75rem 1rem; }
+  .toggle { display: inline-flex; }
+  .nav { display: none; }
+  .nav.open { display: flex; }
+}

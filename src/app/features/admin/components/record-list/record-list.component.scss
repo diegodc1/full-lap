@@ -1,0 +1,39 @@
+@use 'admin' as fl;
+
+.list { display: flex; flex-direction: column; gap: 0.6rem; list-style: none; }
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: fl.$radius-md;
+  background: fl.$card;
+  @include fl.edge;
+}
+.row.deleted { opacity: 0.65; }
+
+.thumb { width: 4.5rem; height: 2.75rem; border-radius: fl.$radius-sm; object-fit: cover; background: fl.$quiet; flex-shrink: 0; }
+.swatch { width: 0.5rem; align-self: stretch; border-radius: 999px; flex-shrink: 0; }
+
+.text { display: flex; flex-direction: column; gap: 0.15rem; min-width: 0; flex: 1; }
+.title { font-weight: 800; color: fl.$text; overflow-wrap: anywhere; }
+.subtitle { color: fl.$muted; font-size: 0.85rem; }
+
+.tags { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.2rem; }
+.tag { @include fl.label; padding: 0.15rem 0.45rem; border-radius: 5px; font-size: 0.65rem; color: fl.$accent; background: fl.fade(fl.$accent, 14%); }
+.tag.ok { color: fl.$success; background: fl.fade(fl.$success, 14%); }
+.tag.warn { color: fl.$amber; background: fl.fade(fl.$amber, 16%); }
+.tag.muted { color: fl.$muted; background: fl.fade(fl.$muted, 14%); }
+
+.actions { display: flex; gap: 0.35rem; flex-shrink: 0; }
+.act { @include fl.pill(fl.$text-soft); min-height: 2.4rem; padding: 0 0.8rem; font-size: 0.85rem; gap: 0.4rem; @include fl.edge; }
+.act:hover { background: fl.$raised; }
+.act.danger { color: fl.$danger; }
+
+@media (max-width: 640px) {
+  .row { flex-wrap: wrap; }
+  .actions { width: 100%; justify-content: flex-end; }
+  .act span { display: none; }
+  .act { width: 2.6rem; padding: 0; }
+}

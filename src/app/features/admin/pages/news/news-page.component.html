@@ -1,0 +1,35 @@
+<div class="page">
+  <app-page-header title="Notícias"
+    text="As notícias vêm dos feeds RSS e ficam guardadas por um tempo. Atualize para buscar de novo agora.">
+    <button type="button" class="refresh" [disabled]="refreshing()" (click)="refresh()">
+      <i [class]="refreshing() ? 'pi pi-spin pi-spinner' : 'pi pi-refresh'" aria-hidden="true"></i>
+      {{ refreshing() ? 'Atualizando…' : 'Atualizar notícias' }}
+    </button>
+  </app-page-header>
+
+  <div class="bar">
+    <p-select [options]="categories" optionLabel="label" optionValue="value" [ngModel]="category()"
+      (ngModelChange)="pickCategory($event)" placeholder="Todas as categorias" [showClear]="true" [filter]="true"
+      ariaLabel="Filtrar por categoria" [style]="{ minWidth: '14rem' }" />
+    @if (!loading()) {
+      <span class="count">{{ news().length }} {{ news().length === 1 ? 'notícia' : 'notícias' }}</span>
+    }
+  </div>
+
+  @if (loading()) {
+    <div class="grid" aria-busy="true" aria-label="Carregando notícias">
+      @for (i of [1, 2, 3, 4, 5, 6]; track i) {
+        <p-skeleton height="16rem" borderRadius="20px" />
+      }
+    </div>
+  } @else if (news().length === 0) {
+    <app-empty-state icon="pi pi-megaphone" title="Nenhuma notícia" text="Os feeds não trouxeram nada para este filtro." />
+  } @else {
+    <div class="grid">
+      @for (n of news(); track n.link) {
+        <app-news-card [title]="n.title" [category]="categoryLabel(n.category)" [imageUrl]="n.imageUrl ?? ''"
+          [newsUrl]="n.link" [source]="n.source ?? ''" />
+      }
+    </div>
+  }
+</div>

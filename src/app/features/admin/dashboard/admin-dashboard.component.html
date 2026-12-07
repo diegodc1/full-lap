@@ -14,7 +14,6 @@
         <i [class]="search.running() ? 'pi pi-spin pi-spinner' : 'pi pi-search'" aria-hidden="true"></i>
         {{ search.running() ? 'Buscando…' : 'Buscar calendários' }}
       </button>
-      <button type="button" class="logout" (click)="logout()"><i class="pi pi-sign-out" aria-hidden="true"></i>Sair</button>
     </div>
     <app-flow-steps class="steps" [current]="step()" />
   </header>
