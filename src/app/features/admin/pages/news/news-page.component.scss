@@ -9,3 +9,6 @@
 @media (max-width: 640px) {
   .refresh { width: 100%; }
 }
+
+// The site paints every element with the text colour; icons follow their button instead.
+i { color: inherit; }

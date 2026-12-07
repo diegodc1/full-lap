@@ -8,7 +8,7 @@ summary { color: fl.$accent; font-weight: 700; cursor: pointer; }
 details p { margin: 0.4rem 0 0.25rem; }
 .key { display: block; padding: 0.5rem; border-radius: fl.$radius-sm; background: fl.$quiet; color: fl.$text; word-break: break-all; }
 
-.codes { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.5rem; list-style: none; }
+.codes { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
 .codes code { display: block; padding: 0.5rem; border-radius: fl.$radius-sm; background: fl.$quiet; color: fl.$text; text-align: center; font-size: 0.95rem; letter-spacing: 0.05em; }
 .copy { @include fl.pill(fl.$accent); align-self: center; }
 .saved { display: flex; align-items: center; gap: 0.6rem; color: fl.$text-soft; font-weight: 700; cursor: pointer; }
@@ -18,3 +18,6 @@ details p { margin: 0.4rem 0 0.25rem; }
 @media (max-width: 360px) {
   .codes { grid-template-columns: 1fr; }
 }
+
+// The site paints every element with the text colour; icons follow their button instead.
+i { color: inherit; }

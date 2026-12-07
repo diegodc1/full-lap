@@ -7,7 +7,6 @@ import { AuthTokens, LoginChallenge, SecondFactor, TwoFactorSetup } from './auth
 
 interface Challenge {
   mfaToken: string;
-  totpConfigured: boolean;
   expiresAt: number;
 }
 
@@ -35,15 +34,10 @@ export class AuthService {
   private refreshing$?: Observable<string>;
 
   readonly isLoggedIn = computed(() => this.session() !== null);
-  readonly needsSetup = computed(() => this.challenge()?.totpConfigured === false);
 
   login(username: string, password: string): Observable<LoginChallenge> {
     return this.http.post<LoginChallenge>(`${this.url}/login`, { username, password }).pipe(
-      tap(res => this.challenge.set({
-        mfaToken: res.mfaToken,
-        totpConfigured: res.totpConfigured,
-        expiresAt: Date.now() + res.expiresInSeconds * 1000,
-      }))
+      tap(res => this.challenge.set({ mfaToken: res.mfaToken, expiresAt: Date.now() + res.expiresInSeconds * 1000 }))
     );
   }
 

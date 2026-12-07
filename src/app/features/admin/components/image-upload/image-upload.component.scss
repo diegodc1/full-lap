@@ -12,3 +12,6 @@
 .clear { background: none; color: fl.$danger; font-weight: 700; font-size: 0.85rem; cursor: pointer; padding: 0; }
 small { color: fl.$muted; }
 .error { color: fl.$danger; }
+
+// The site paints every element with the text colour; icons follow their button instead.
+i { color: inherit; }

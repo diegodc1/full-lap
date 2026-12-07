@@ -9,7 +9,7 @@
 } @else {
   <ul class="list">
     @for (row of rows(); track row.id) {
-      <li class="row" [class.deleted]="row.deleted">
+      <li class="record" [class.deleted]="row.deleted">
         @if (row.image) {
           <img class="thumb" [src]="row.image" alt="" loading="lazy" />
         } @else if (row.color) {

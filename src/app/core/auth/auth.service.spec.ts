@@ -81,7 +81,6 @@ describe('AuthService', () => {
 
   it('first access: setup, then confirm returns the recovery codes once', () => {
     passPassword(false);
-    expect(auth.needsSetup()).toBeTrue();
     auth.setupTwoFactor().subscribe();
     expect(backend.expectOne(api('/auth/2fa/setup')).request.body).toEqual({ mfaToken: 'mfa-1' });
 

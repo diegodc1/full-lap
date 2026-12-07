@@ -19,6 +19,7 @@ h1 { margin: 0.35rem 0 0; font-size: 1.5rem; font-weight: 900; color: fl.$text; 
 p { margin: 0.35rem 0 0; color: fl.$text-soft; }
 
 :host ::ng-deep {
+  i { color: inherit; }
   form { display: flex; flex-direction: column; gap: 1rem; }
   .field { display: flex; flex-direction: column; gap: 0.35rem; font-size: 0.9rem; font-weight: 700; color: fl.$text-soft; }
   .field input { width: 100%; }

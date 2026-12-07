@@ -29,6 +29,7 @@ import { PageHeaderComponent } from '../page-header/page-header.component';
     @use 'admin' as fl;
     .page { display: flex; flex-direction: column; gap: 1rem; }
     .new { @include fl.pill(fl.$ink, true); color: #fff; }
+    i { color: inherit; }
     .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
     .trash { display: inline-flex; align-items: center; gap: 0.5rem; margin-left: auto; color: fl.$text-soft; font-size: 0.9rem; cursor: pointer; }
     .trash input { width: 1.1rem; height: 1.1rem; accent-color: fl.$ink; }

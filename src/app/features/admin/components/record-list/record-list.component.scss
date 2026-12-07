@@ -1,8 +1,8 @@
 @use 'admin' as fl;
 
-.list { display: flex; flex-direction: column; gap: 0.6rem; list-style: none; }
+.list { display: flex; flex-direction: column; gap: 0.6rem; margin: 0; padding: 0; list-style: none; }
 
-.row {
+.record {
   display: flex;
   align-items: center;
   gap: 0.9rem;
@@ -11,7 +11,7 @@
   background: fl.$card;
   @include fl.edge;
 }
-.row.deleted { opacity: 0.65; }
+.record.deleted { opacity: 0.65; }
 
 .thumb { width: 4.5rem; height: 2.75rem; border-radius: fl.$radius-sm; object-fit: cover; background: fl.$quiet; flex-shrink: 0; }
 .swatch { width: 0.5rem; align-self: stretch; border-radius: 999px; flex-shrink: 0; }
@@ -32,8 +32,11 @@
 .act.danger { color: fl.$danger; }
 
 @media (max-width: 640px) {
-  .row { flex-wrap: wrap; }
+  .record { flex-wrap: wrap; }
   .actions { width: 100%; justify-content: flex-end; }
   .act span { display: none; }
   .act { width: 2.6rem; padding: 0; }
 }
+
+// The site paints every element with the text colour; icons follow their button instead.
+i { color: inherit; }

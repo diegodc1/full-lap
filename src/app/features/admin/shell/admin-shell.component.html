@@ -11,7 +11,7 @@
       </button>
     </div>
 
-    <nav id="admin-nav" class="nav" [class.open]="menuOpen()" aria-label="Menu do admin">
+    <nav id="admin-nav" class="menu" [class.open]="menuOpen()" aria-label="Menu do admin">
       @for (group of menu; track group.label) {
         <span class="group">{{ group.label }}</span>
         @for (item of group.items; track item.path) {
