@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { RaceComponent } from './features/race/race.component';
+import { analyticsFreeGuard } from './core/services/analytics.service';
 
 export const routes: Routes = [
     {
@@ -40,6 +41,7 @@ export const routes: Routes = [
 
   {
     path: 'admin',
+    canActivate: [analyticsFreeGuard],
     loadChildren: () =>
       import('./features/admin/admin.routes').then(m => m.ADMIN_ROUTES)
   }
