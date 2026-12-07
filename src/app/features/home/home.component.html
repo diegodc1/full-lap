@@ -1,7 +1,8 @@
 <div class="home">
   @if (featured; as f) {
     <app-featured-race [session]="f.session.name" [race]="f.event.name" [category]="f.event.category.name"
-      [categoryShort]="f.event.category.categoryShort" [slug]="f.event.slug" [datetime]="f.session.datetime" />
+      [categoryShort]="f.event.category.categoryShort" [imageUrl]="f.event.category.imageUrl"
+      [slug]="f.event.slug" [datetime]="f.session.datetime" />
   }
 
   <section class="week">
@@ -31,6 +32,7 @@
           [cardRaceMonth]="formatDateInfo(getRaceSessionTime(event), 'month')"
           [cardRaceWeekDay]="formatDateInfo(getRaceSessionTime(event), 'weekday')"
           [cardImagePath]="event.category.categoryShort"
+          [cardCategoryImageUrl]="event.category.imageUrl"
           [cardRaceName]="event.name"
           [cardCircuit]="event.circuitName"
           [cardCountry]="event.country"

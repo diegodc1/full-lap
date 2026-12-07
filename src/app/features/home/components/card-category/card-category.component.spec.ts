@@ -1,10 +1,12 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
+import { environment } from '../../../../../environments/environment';
 import { CardCategoryComponent } from './card-category.component';
 
 describe('CardCategoryComponent', () => {
   let fixture: ComponentFixture<CardCategoryComponent>;
+  const apiOrigin = new URL(environment.apiUrl).origin;
 
   const render = (key: string, imageUrl: string | null) => {
     fixture = TestBed.createComponent(CardCategoryComponent);
@@ -22,8 +24,9 @@ describe('CardCategoryComponent', () => {
     }).compileComponents();
   });
 
-  it('shows the photo the admin uploaded', () => {
+  it('shows the photo the admin uploaded (https or relative /api)', () => {
     expect(render('TURISMO_NACIONAL', 'https://cdn.example.com/tn.jpg').getAttribute('src')).toBe('https://cdn.example.com/tn.jpg');
+    expect(render('TURISMO_NACIONAL', '/api/uploads/tn.jpg').getAttribute('src')).toBe(`${apiOrigin}/api/uploads/tn.jpg`);
   });
 
   it('falls back to the bundled photo of the key', () => {

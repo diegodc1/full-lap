@@ -1,6 +1,6 @@
 <a class="race-card fl-dark" [routerLink]="['/race', cardRaceId]">
-  @if (cardImageCategory | categoryImage; as photo) {
-    <img class="photo" [src]="photo" width="400" height="220" alt="" loading="lazy">
+  @if ((cardImageCategory | categoryImage: cardCategoryImageUrl) || genericImage; as photo) {
+    <img class="photo" [src]="photo" (error)="onPhotoError($event)" width="400" height="220" alt="" loading="lazy">
   }
   <span class="eyebrow">{{ cardTitle }}</span>
   <h3 class="name">{{ cardRaceName }}</h3>

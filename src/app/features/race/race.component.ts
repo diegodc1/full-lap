@@ -21,7 +21,11 @@ import { RaceAlertService } from '../../services/race-alert.service';
 import { ToastModule } from 'primeng/toast';
 import { ButtonModule } from 'primeng/button';
 import { MessageService } from 'primeng/api';
-import { CategoryImagePipe } from '../../shared/pipes/category-image.pipe';
+import {
+  CategoryImagePipe,
+  fallbackCategoryImage,
+  GENERIC_CATEGORY_IMAGE,
+} from '../../shared/pipes/category-image.pipe';
 import { SectionHeaderComponent } from '../../shared/ui/section-header/section-header.component';
 import { GroupHeaderComponent } from '../../shared/ui/group-header/group-header.component';
 
@@ -62,7 +66,12 @@ export class RaceComponent implements OnInit, OnDestroy {
     { value: 'false', label: 'Individual (Somente para esta corrida)' },
     { value: 'true', label: 'Categoria (Para todas as corridas desta categoria)' }
   ];
+  readonly genericImage = GENERIC_CATEGORY_IMAGE;
   race: RaceEvent | undefined;
+
+  onPhotoError(event: Event): void {
+    fallbackCategoryImage(event, this.race?.category?.categoryShort);
+  }
   listSessions: SessionRes[] | undefined;
   mapSession: Map<string, SessionRes[]> = new Map();
   mapSessionArray: { date: string, sessions: SessionRes[] }[] = [];

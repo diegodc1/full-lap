@@ -3,8 +3,8 @@
 @if (race) {
   <div class="race">
     <header class="hero fl-dark">
-      @if (race.category?.categoryShort | categoryImage: race.category?.imageUrl; as photo) {
-        <img class="hero-photo" [src]="photo" alt="" aria-hidden="true">
+      @if ((race.category?.categoryShort | categoryImage: race.category?.imageUrl) || genericImage; as photo) {
+        <img class="hero-photo" [src]="photo" (error)="onPhotoError($event)" alt="" aria-hidden="true">
       }
       <div class="hero-text">
         <span class="eyebrow">{{race.category?.name}}</span>

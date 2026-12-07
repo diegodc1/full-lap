@@ -1,5 +1,5 @@
 <a class="tile fl-dark" [routerLink]="['/categories']" [queryParams]="{ categoria: categoryKey() }"
   [style.--category-color]="color()">
-  <img class="image" [src]="photo()" width="300" height="200" [alt]="name() + ' - Categoria de automobilismo'" loading="lazy">
+  <img class="image" [src]="photo()" (error)="onPhotoError($event)" width="300" height="200" [alt]="name() + ' - Categoria de automobilismo'" loading="lazy">
   <span class="title">{{ name() }}</span>
 </a>
