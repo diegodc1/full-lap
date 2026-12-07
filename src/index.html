@@ -4,11 +4,7 @@
 
   <head>
     <meta charset="utf-8">
-    <script>
-      try {
-        if (localStorage.getItem('fl-theme') === 'dark') document.documentElement.className = 'fl-dark';
-      } catch (e) {}
-    </script>
+    <script src="theme-init.js"></script>
     <title>FullLap - Acompanhe a Fórmula 1, Stock Car e as principais categorias do mundo</title>
     <base href="/">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -49,22 +45,13 @@
     <meta name="google-adsense-account" content="ca-pub-4503630130699864">
     
     <!-- Preload para recursos críticos -->
-    <link rel="preload" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'">
-    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"></noscript>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;display=swap">
     <link rel="preload" href="assets/logos/logo-2.png" as="image">
     <link rel="dns-prefetch" href="//fonts.googleapis.com">
     <link rel="dns-prefetch" href="//flagcdn.com">
     <meta name="google-site-verification" content="EGz9I71FTQ-q1Dopkgdk1ashFNvgakKL5jrCvbAMKHQ"/>
     <link rel="manifest" href="manifest.webmanifest">
 </head>
-  <script async="" src="https://www.googletagmanager.com/gtag/js?id=G-RYMMMVLH1G"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-
-    gtag('config', 'G-RYMMMVLH1G');
-  </script>
   <body>
     <app-root></app-root>
   </body>
