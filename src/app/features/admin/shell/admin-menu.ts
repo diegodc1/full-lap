@@ -1,0 +1,32 @@
+export interface MenuItem {
+  label: string;
+  icon: string;
+  path: string;
+}
+
+export interface MenuGroup {
+  label: string;
+  items: MenuItem[];
+}
+
+/** A new admin page is one line here plus its route in admin.routes.ts. */
+export const ADMIN_MENU: MenuGroup[] = [
+  {
+    label: 'Revisão',
+    items: [{ label: 'Importações', icon: 'pi pi-cloud-download', path: 'importacoes' }],
+  },
+  {
+    label: 'Cadastros',
+    items: [
+      { label: 'Categorias', icon: 'pi pi-tags', path: 'categorias' },
+      { label: 'Circuitos', icon: 'pi pi-map', path: 'circuitos' },
+      { label: 'Transmissões', icon: 'pi pi-video', path: 'transmissoes' },
+      { label: 'Temporadas', icon: 'pi pi-calendar', path: 'temporadas' },
+      { label: 'Eventos e sessões', icon: 'pi pi-flag', path: 'eventos' },
+    ],
+  },
+  {
+    label: 'Conteúdo',
+    items: [{ label: 'Notícias', icon: 'pi pi-megaphone', path: 'noticias' }],
+  },
+];

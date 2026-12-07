@@ -1,15 +1,68 @@
 import { Routes } from '@angular/router';
-import { authGuard } from '../../core/auth/auth.guard';
+import { authGuard, challengeGuard, guestGuard } from '../../core/auth/auth.guard';
 
 export const ADMIN_ROUTES: Routes = [
   {
     path: 'login',
-    loadComponent: () => import('./login/admin-login.component').then(m => m.AdminLoginComponent),
+    children: [
+      {
+        path: '',
+        canActivate: [guestGuard],
+        loadComponent: () => import('./login/admin-login.component').then(m => m.AdminLoginComponent),
+      },
+      {
+        path: 'codigo',
+        canActivate: [challengeGuard],
+        loadComponent: () => import('./login/two-factor.component').then(m => m.TwoFactorComponent),
+      },
+      {
+        path: 'configurar',
+        canActivate: [challengeGuard],
+        loadComponent: () => import('./login/two-factor-setup.component').then(m => m.TwoFactorSetupComponent),
+      },
+    ],
   },
   {
     path: '',
     canActivate: [authGuard],
-    loadComponent: () =>
-      import('./dashboard/admin-dashboard.component').then(m => m.AdminDashboardComponent),
+    canActivateChild: [authGuard],
+    loadComponent: () => import('./shell/admin-shell.component').then(m => m.AdminShellComponent),
+    children: [
+      { path: '', pathMatch: 'full', redirectTo: 'importacoes' },
+      {
+        path: 'importacoes',
+        loadComponent: () => import('./dashboard/admin-dashboard.component').then(m => m.AdminDashboardComponent),
+      },
+      {
+        path: 'categorias',
+        loadComponent: () => import('./pages/categories/categories-page.component').then(m => m.CategoriesPageComponent),
+      },
+      {
+        path: 'circuitos',
+        loadComponent: () => import('./pages/circuits/circuits-page.component').then(m => m.CircuitsPageComponent),
+      },
+      {
+        path: 'transmissoes',
+        loadComponent: () =>
+          import('./pages/transmissions/transmissions-page.component').then(m => m.TransmissionsPageComponent),
+      },
+      {
+        path: 'temporadas',
+        loadComponent: () => import('./pages/seasons/seasons-page.component').then(m => m.SeasonsPageComponent),
+      },
+      {
+        path: 'eventos',
+        loadComponent: () => import('./pages/events/events-page.component').then(m => m.EventsPageComponent),
+      },
+      {
+        path: 'eventos/:id/sessoes',
+        loadComponent: () =>
+          import('./pages/events/event-sessions-page.component').then(m => m.EventSessionsPageComponent),
+      },
+      {
+        path: 'noticias',
+        loadComponent: () => import('./pages/news/news-page.component').then(m => m.NewsPageComponent),
+      },
+    ],
   },
 ];

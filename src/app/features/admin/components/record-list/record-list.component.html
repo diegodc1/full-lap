@@ -1,0 +1,56 @@
+@if (loading()) {
+  <div class="list" aria-busy="true" aria-label="Carregando">
+    @for (i of [1, 2, 3, 4]; track i) {
+      <p-skeleton height="4.5rem" borderRadius="14px" />
+    }
+  </div>
+} @else if (rows().length === 0) {
+  <app-empty-state icon="pi pi-inbox" [title]="emptyTitle()" [text]="emptyText()" />
+} @else {
+  <ul class="list">
+    @for (row of rows(); track row.id) {
+      <li class="record" [class.deleted]="row.deleted">
+        @if (row.image) {
+          <img class="thumb" [src]="row.image" alt="" loading="lazy" />
+        } @else if (row.color) {
+          <span class="swatch" [style.background]="row.color" aria-hidden="true"></span>
+        }
+        <div class="text">
+          <span class="title">{{ row.title }}</span>
+          @if (row.subtitle) {
+            <span class="subtitle">{{ row.subtitle }}</span>
+          }
+          @if (row.tags?.length || row.deleted) {
+            <span class="tags">
+              @if (row.deleted) {
+                <span class="tag warn">Na lixeira</span>
+              }
+              @for (tag of row.tags; track tag.label) {
+                <span class="tag" [class]="tag.tone ?? ''">{{ tag.label }}</span>
+              }
+            </span>
+          }
+        </div>
+        <div class="actions">
+          @if (row.deleted) {
+            <button type="button" class="act" (click)="emit('restore', row.id)">
+              <i class="pi pi-replay" aria-hidden="true"></i><span>Restaurar</span>
+            </button>
+          } @else {
+            @for (b of row.buttons; track b.action) {
+              <button type="button" class="act" [attr.aria-label]="b.label + ': ' + row.title" (click)="emit(b.action, row.id)">
+                <i [class]="b.icon" aria-hidden="true"></i><span>{{ b.label }}</span>
+              </button>
+            }
+            <button type="button" class="act" [attr.aria-label]="'Editar ' + row.title" (click)="emit('edit', row.id)">
+              <i class="pi pi-pencil" aria-hidden="true"></i><span>Editar</span>
+            </button>
+            <button type="button" class="act danger" [attr.aria-label]="'Excluir ' + row.title" (click)="emit('remove', row.id)">
+              <i class="pi pi-trash" aria-hidden="true"></i>
+            </button>
+          }
+        </div>
+      </li>
+    }
+  </ul>
+}

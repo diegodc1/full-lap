@@ -1,14 +1,8 @@
-<section class="login d-flex flex-column gap-4">
-  <div>
-    <h1 class="title">Área de admin</h1>
-    <p class="hint">Entre para revisar as importações de calendário.</p>
-  </div>
-
-  <form class="d-flex flex-column gap-3" (ngSubmit)="submit()" autocomplete="on">
+<app-auth-card step="Passo 1 de 2" title="Área de admin" hint="Entre com usuário e senha. Depois vem o código do app autenticador.">
+  <form (ngSubmit)="submit()" autocomplete="on">
     <label class="field" for="admin-username">
       <span>Usuário</span>
-      <input pInputText id="admin-username" name="username" autocomplete="username" required
-        [(ngModel)]="username" />
+      <input pInputText id="admin-username" name="username" autocomplete="username" required [(ngModel)]="username" />
     </label>
     <label class="field" for="admin-password">
       <span>Senha</span>
@@ -20,7 +14,8 @@
       <p-message severity="error" [text]="error()" />
     }
 
-    <p-button type="submit" label="Entrar" icon="pi pi-sign-in" [loading]="loading()"
-      [disabled]="!username || !password" styleClass="w-100" />
+    <button type="submit" class="submit" [disabled]="!username || !password || loading()">
+      <i [class]="loading() ? 'pi pi-spin pi-spinner' : 'pi pi-arrow-right'" aria-hidden="true"></i>Continuar
+    </button>
   </form>
-</section>
+</app-auth-card>

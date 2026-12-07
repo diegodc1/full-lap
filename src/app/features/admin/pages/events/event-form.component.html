@@ -1,0 +1,79 @@
+<form class="form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <label class="field full">
+    <span>Nome</span>
+    <input pInputText formControlName="name" placeholder="GP de São Paulo" />
+    @if (invalid('name')) { <small class="err">Informe o nome.</small> }
+  </label>
+
+  <label class="field">
+    <span>Categoria</span>
+    <p-select [options]="categories()" optionLabel="name" optionValue="id" formControlName="categoryId"
+      (onChange)="categoryChanged()" placeholder="Escolha" [filter]="true" appendTo="body" styleClass="w-100" />
+    @if (invalid('categoryId')) { <small class="err">Escolha a categoria.</small> }
+  </label>
+
+  <label class="field">
+    <span>Temporada</span>
+    <p-select [options]="categorySeasons()" optionLabel="name" optionValue="id" formControlName="seasonId"
+      [placeholder]="form.controls.categoryId.value ? 'Escolha' : 'Escolha a categoria antes'"
+      emptyMessage="Nenhuma temporada nesta categoria" appendTo="body" styleClass="w-100" />
+    @if (invalid('seasonId')) { <small class="err">Escolha a temporada.</small> }
+  </label>
+
+  <label class="field">
+    <span>Primeiro dia</span>
+    <input pInputText type="date" formControlName="dateInitial" />
+    @if (invalid('dateInitial')) { <small class="err">Informe a data.</small> }
+  </label>
+
+  <label class="field">
+    <span>Último dia</span>
+    <input pInputText type="date" formControlName="dateFinal" />
+    @if (form.hasError('datesInOrder')) { <small class="err">O último dia vem antes do primeiro.</small> }
+  </label>
+
+  <label class="field full">
+    <span>Circuito</span>
+    <p-select [options]="circuits()" optionLabel="name" optionValue="id" formControlName="circuitId"
+      placeholder="Sem circuito" [showClear]="true" [filter]="true" appendTo="body" styleClass="w-100" />
+  </label>
+
+  <label class="field">
+    <span>Cidade</span>
+    <input pInputText formControlName="city" placeholder="São Paulo" />
+  </label>
+
+  <label class="field">
+    <span>País</span>
+    <input pInputText formControlName="country" placeholder="Brasil" />
+  </label>
+
+  <label class="field">
+    <span>Código da bandeira</span>
+    <input pInputText formControlName="countryFlagCode" placeholder="br" maxlength="16" />
+  </label>
+
+  <label class="field full">
+    <span>Descrição</span>
+    <textarea pTextarea formControlName="description" rows="3"></textarea>
+  </label>
+
+  <label class="field full">
+    <span>Curiosidade</span>
+    <textarea pTextarea formControlName="curiosity" rows="2" maxlength="700"></textarea>
+  </label>
+
+  <label class="field full">
+    <span>Vídeos do YouTube</span>
+    <textarea pTextarea formControlName="youtubeVideoUrls" rows="2" placeholder="https://www.youtube.com/watch?v=..."></textarea>
+    <small class="hint">Um endereço por linha.</small>
+    @if (invalid('youtubeVideoUrls')) { <small class="err">Cada linha precisa ser um endereço http(s).</small> }
+  </label>
+
+  <div class="foot">
+    <button type="button" class="cancel" (click)="cancel.emit()">Cancelar</button>
+    <button type="submit" class="submit" [disabled]="saving()">
+      <i [class]="saving() ? 'pi pi-spin pi-spinner' : 'pi pi-check'" aria-hidden="true"></i>Salvar
+    </button>
+  </div>
+</form>

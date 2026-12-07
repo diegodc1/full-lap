@@ -1,0 +1,78 @@
+<form class="form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <label class="field full">
+    <span>Nome</span>
+    <input pInputText formControlName="name" placeholder="Fórmula 1" />
+    @if (invalid('name')) { <small class="err">Informe o nome.</small> }
+  </label>
+
+  <label class="field">
+    <span>Chave na API</span>
+    <p-select [options]="keys" optionLabel="label" optionValue="value" formControlName="categoryShort"
+      placeholder="Escolha" [filter]="true" appendTo="body" styleClass="w-100" />
+    @if (invalid('categoryShort')) { <small class="err">Escolha a chave.</small> }
+  </label>
+
+  <label class="field">
+    <span>Tipo</span>
+    <p-select [options]="types" optionLabel="label" optionValue="value" formControlName="type" appendTo="body" styleClass="w-100" />
+  </label>
+
+  <label class="field">
+    <span>País</span>
+    <input pInputText formControlName="country" placeholder="Internacional" />
+  </label>
+
+  <label class="field">
+    <span>Ordem na lista</span>
+    <input pInputText type="number" min="0" formControlName="displayOrder" />
+    <small class="hint">Menor aparece primeiro.</small>
+  </label>
+
+  <div class="field full">
+    <span>Foto do card</span>
+    <app-image-upload formControlName="imageUrl" label="Foto do card" />
+  </div>
+
+  <label class="field">
+    <span>Cor principal</span>
+    <span class="color">
+      <input type="color" formControlName="color" aria-label="Escolher cor principal" />
+      <input pInputText formControlName="color" maxlength="7" />
+    </span>
+    @if (invalid('color')) { <small class="err">Use o formato #RRGGBB.</small> }
+  </label>
+
+  <label class="field">
+    <span>Cor secundária</span>
+    <span class="color">
+      <input type="color" formControlName="secondaryColor" aria-label="Escolher cor secundária" />
+      <input pInputText formControlName="secondaryColor" maxlength="7" />
+    </span>
+    @if (invalid('secondaryColor')) { <small class="err">Use o formato #RRGGBB.</small> }
+  </label>
+
+  <label class="field full">
+    <span>URLs oficiais</span>
+    <textarea pTextarea formControlName="officialUrls" rows="3"
+      placeholder="https://www.formula1.com/en/racing/2027"></textarea>
+    <small class="hint">Uma por linha. A busca de calendário usa estas páginas.</small>
+    @if (invalid('officialUrls')) { <small class="err">Cada linha precisa ser um endereço http(s).</small> }
+  </label>
+
+  <label class="switch">
+    <p-toggleswitch formControlName="visible" />
+    <span>Visível no site e no app<small>Oculta, some de todas as telas públicas.</small></span>
+  </label>
+
+  <label class="switch">
+    <p-toggleswitch formControlName="aiEnabled" />
+    <span>Busca com IA<small>Permite pedir o calendário à IA.</small></span>
+  </label>
+
+  <div class="foot">
+    <button type="button" class="cancel" (click)="cancel.emit()">Cancelar</button>
+    <button type="submit" class="submit" [disabled]="saving()">
+      <i [class]="saving() ? 'pi pi-spin pi-spinner' : 'pi pi-check'" aria-hidden="true"></i>Salvar
+    </button>
+  </div>
+</form>

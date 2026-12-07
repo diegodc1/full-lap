@@ -2,17 +2,19 @@ import { Component, inject, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { MessageModule } from 'primeng/message';
 import { AuthService } from '../../../core/auth/auth.service';
+import { LoginChallenge } from '../../../core/auth/auth.model';
+import { AuthCardComponent } from './auth-card.component';
+import { authError } from './auth-errors';
 
+/** Step 1: the password. It never opens the admin by itself; it leads to the 2FA step. */
 @Component({
   selector: 'app-admin-login',
   standalone: true,
-  imports: [FormsModule, ButtonModule, InputTextModule, MessageModule],
+  imports: [FormsModule, InputTextModule, MessageModule, AuthCardComponent],
   templateUrl: './admin-login.component.html',
-  styleUrl: './admin-login.component.scss',
 })
 export class AdminLoginComponent {
   private readonly auth = inject(AuthService);
@@ -28,20 +30,19 @@ export class AdminLoginComponent {
     this.loading.set(true);
     this.error.set('');
     this.auth.login(this.username, this.password).subscribe({
-      next: () => this.router.navigate(['/admin']),
+      next: res => this.next(res),
       error: (err: HttpErrorResponse) => this.fail(err),
     });
+  }
+
+  private next(res: LoginChallenge): void {
+    this.password = '';
+    this.router.navigate(['/admin/login', res.totpConfigured ? 'codigo' : 'configurar']);
   }
 
   private fail(err: HttpErrorResponse): void {
     this.password = '';
     this.loading.set(false);
-    this.error.set(loginError(err.status));
+    this.error.set(authError(err, 'Usuário ou senha inválidos.'));
   }
-}
-
-function loginError(status: number): string {
-  if (status === 401) return 'Usuário ou senha inválidos.';
-  if (status === 429) return 'Muitas tentativas. Espere um pouco e tente de novo.';
-  return 'Não foi possível entrar agora. Tente de novo.';
 }

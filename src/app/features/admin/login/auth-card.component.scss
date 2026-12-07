@@ -1,0 +1,33 @@
+@use 'admin' as fl;
+
+.card-auth {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  width: 100%;
+  max-width: 26rem;
+  margin: 3rem auto;
+  padding: 2rem;
+  border-radius: fl.$radius-lg;
+  background: radial-gradient(120% 120% at 100% 0%, fl.fade(fl.$accent, 18%), transparent 60%), fl.$card;
+  color: fl.$text;
+  @include fl.edge;
+}
+
+.step { @include fl.label; color: fl.$accent; }
+h1 { margin: 0.35rem 0 0; font-size: 1.5rem; font-weight: 900; color: fl.$text; }
+p { margin: 0.35rem 0 0; color: fl.$text-soft; }
+
+:host ::ng-deep {
+  i { color: inherit; }
+  form { display: flex; flex-direction: column; gap: 1rem; }
+  .field { display: flex; flex-direction: column; gap: 0.35rem; font-size: 0.9rem; font-weight: 700; color: fl.$text-soft; }
+  .field input { width: 100%; }
+  .code { font-size: 1.5rem; letter-spacing: 0.4em; text-align: center; font-variant-numeric: tabular-nums; }
+  .submit { @include fl.pill(fl.$ink, true); width: 100%; color: #fff; }
+  .link-btn { align-self: center; background: none; color: fl.$accent; font: inherit; font-weight: 700; font-size: 0.9rem; cursor: pointer; }
+}
+
+@media (max-width: 480px) {
+  .card-auth { margin: 1.5rem auto; padding: 1.25rem; }
+}

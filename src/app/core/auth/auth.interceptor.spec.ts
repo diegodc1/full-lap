@@ -10,12 +10,21 @@ describe('authInterceptor', () => {
   let http: HttpClient;
   let backend: HttpTestingController;
   let auth: AuthService;
+  let navigate: jasmine.Spy;
 
   const api = (path: string) => `${environment.apiUrl}${path}`;
+  const unauthorized = { status: 401, statusText: 'Unauthorized' };
+  const tokens = (n: number) => ({
+    accessToken: `access-${n}`, refreshToken: `refresh-${n}`, tokenType: 'Bearer', expiresInSeconds: 900, refreshExpiresInSeconds: 604800,
+  });
 
-  function logIn(): void {
+  function signIn(): void {
     auth.login('admin', 'senha').subscribe();
-    backend.expectOne(api('/auth/login')).flush({ token: 'tok', expiresInSeconds: 3600 });
+    const login = backend.expectOne(api('/auth/login'));
+    expect(login.request.headers.has('Authorization')).toBeFalse();
+    login.flush({ status: '2FA_REQUIRED', mfaToken: 'mfa', totpConfigured: true, expiresInSeconds: 300 });
+    auth.verifyTwoFactor({ code: '123456' }).subscribe();
+    backend.expectOne(api('/auth/2fa/verify')).flush(tokens(1));
   }
 
   beforeEach(() => {
@@ -29,41 +38,79 @@ describe('authInterceptor', () => {
     http = TestBed.inject(HttpClient);
     backend = TestBed.inject(HttpTestingController);
     auth = TestBed.inject(AuthService);
+    navigate = spyOn(TestBed.inject(Router), 'navigate');
   });
 
-  afterEach(() => backend.verify());
+  afterEach(() => {
+    auth.endSession();
+    backend.verify();
+  });
 
   it('sends no token before login', () => {
     http.get(api('/events')).subscribe();
     expect(backend.expectOne(api('/events')).request.headers.has('Authorization')).toBeFalse();
   });
 
-  it('sends the token to the API after login', () => {
-    logIn();
-    http.get(api('/admin/imports/runs')).subscribe();
-    const req = backend.expectOne(api('/admin/imports/runs'));
-    expect(req.request.headers.get('Authorization')).toBe('Bearer tok');
+  it('sends the access token to the API after the 2FA step', () => {
+    signIn();
+    http.get(api('/admin/categories')).subscribe();
+    expect(backend.expectOne(api('/admin/categories')).request.headers.get('Authorization')).toBe('Bearer access-1');
   });
 
   it('never sends the token to other hosts', () => {
-    logIn();
+    signIn();
     http.get('https://api.open-meteo.com/v1/forecast').subscribe();
     http.get(`${environment.apiUrl}.evil.com/x`).subscribe();
     backend.match(() => true).forEach(req => expect(req.request.headers.has('Authorization')).toBeFalse());
   });
 
-  it('drops the token and goes to login on 401', () => {
-    const navigate = spyOn(TestBed.inject(Router), 'navigate');
-    logIn();
-    http.get(api('/admin/imports/runs')).subscribe({ error: () => undefined });
-    backend.expectOne(api('/admin/imports/runs')).flush(null, { status: 401, statusText: 'Unauthorized' });
+  it('renews the token once on 401 and repeats the call', () => {
+    signIn();
+    let body: unknown;
+    http.get(api('/admin/categories')).subscribe(b => (body = b));
+    backend.expectOne(api('/admin/categories')).flush(null, unauthorized);
+    backend.expectOne(api('/auth/refresh')).flush(tokens(2));
+    const retry = backend.expectOne(api('/admin/categories'));
+    expect(retry.request.headers.get('Authorization')).toBe('Bearer access-2');
+    retry.flush([]);
+    expect(body).toEqual([]);
+    expect(auth.isLoggedIn()).toBeTrue();
+  });
+
+  it('asks for a new login when the renewal is refused', () => {
+    signIn();
+    http.get(api('/admin/categories')).subscribe({ error: () => undefined });
+    backend.expectOne(api('/admin/categories')).flush(null, unauthorized);
+    backend.expectOne(api('/auth/refresh')).flush(null, unauthorized);
     expect(auth.isLoggedIn()).toBeFalse();
     expect(navigate).toHaveBeenCalledWith(['/admin/login']);
   });
 
-  it('keeps the token out of browser storage', () => {
-    logIn();
-    expect(JSON.stringify({ ...localStorage, ...sessionStorage })).not.toContain('tok');
-    expect(document.cookie).not.toContain('tok');
+  it('asks for a new login when the repeated call is refused too', () => {
+    signIn();
+    http.get(api('/admin/categories')).subscribe({ error: () => undefined });
+    backend.expectOne(api('/admin/categories')).flush(null, unauthorized);
+    backend.expectOne(api('/auth/refresh')).flush(tokens(2));
+    backend.expectOne(api('/admin/categories')).flush(null, unauthorized);
+    expect(auth.isLoggedIn()).toBeFalse();
+  });
+
+  it('does not renew on 403 (no 2FA or no admin role)', () => {
+    signIn();
+    let status = 0;
+    http.get(api('/admin/categories')).subscribe({ error: e => (status = e.status) });
+    backend.expectOne(api('/admin/categories')).flush(null, { status: 403, statusText: 'Forbidden' });
+    backend.expectNone(api('/auth/refresh'));
+    expect(status).toBe(403);
+    expect(auth.isLoggedIn()).toBeTrue();
+  });
+
+  it('a wrong 2FA code does not end anything or trigger a renewal', () => {
+    auth.login('admin', 'senha').subscribe();
+    backend.expectOne(api('/auth/login')).flush({ status: '2FA_REQUIRED', mfaToken: 'mfa', totpConfigured: true, expiresInSeconds: 300 });
+    auth.verifyTwoFactor({ code: '000000' }).subscribe({ error: () => undefined });
+    backend.expectOne(api('/auth/2fa/verify')).flush(null, unauthorized);
+    backend.expectNone(api('/auth/refresh'));
+    expect(auth.hasChallenge()).toBeTrue();
   });
 });
