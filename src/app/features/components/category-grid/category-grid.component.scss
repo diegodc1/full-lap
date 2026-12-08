@@ -1,0 +1,17 @@
+@use 'theme' as fl;
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr));
+  gap: 1rem;
+}
+
+.tile-skeleton {
+  min-height: 8.5rem;
+}
+
+@include fl.phone {
+  .grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}

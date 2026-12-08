@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { RaceComponent } from './features/race/race.component';
 import { analyticsFreeGuard } from './core/services/analytics.service';
+import { legacyCategoryLinkGuard } from './features/categories/legacy-category-link.guard';
 
 export const routes: Routes = [
     {
@@ -29,6 +30,13 @@ export const routes: Routes = [
 
   {
     path: 'categories',
+    canActivate: [legacyCategoryLinkGuard],
+    loadComponent: () =>
+      import('./features/categories/category-list/category-list.component').then(m => m.CategoryListComponent)
+  },
+
+  {
+    path: 'categories/:key',
     loadComponent: () =>
       import('./features/categories/categories.component').then(m => m.CategoriesComponent)
   },

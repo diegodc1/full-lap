@@ -19,16 +19,6 @@
   gap: 1rem;
 }
 
-.tile-skeleton {
-  min-height: 8.5rem;
-}
-
-.category-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr));
-  gap: 1rem;
-}
-
 .more {
   display: flex;
   flex-direction: column;
@@ -68,9 +58,5 @@
 
   .news {
     grid-template-columns: 1fr;
-  }
-
-  .category-grid {
-    grid-template-columns: 1fr 1fr;
   }
 }

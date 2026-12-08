@@ -39,6 +39,6 @@ describe('CardCategoryComponent', () => {
 
   it('links to the category page', () => {
     render('TURISMO_NACIONAL', null);
-    expect(fixture.nativeElement.querySelector('a').getAttribute('href')).toBe('/categories?categoria=TURISMO_NACIONAL');
+    expect(fixture.nativeElement.querySelector('a').getAttribute('href')).toBe('/categories/TURISMO_NACIONAL');
   });
 });
