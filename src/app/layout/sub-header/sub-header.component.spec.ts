@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
@@ -143,8 +143,19 @@ describe('SubHeaderComponent', () => {
     ]);
     expect(component.overflowCategories).toEqual([]);
 
-    // Mobile breakpoint (<= 768px): keeps horizontal scroll with all categories visible and no overflow menu
+    // Tablet width (768px) still uses desktop overflow fitting rather than mobile scroll
     innerWidthSpy.and.returnValue(768);
+    (navEl.getBoundingClientRect as jasmine.Spy).and.returnValue(new DOMRect(0, 0, 400, 44));
+    component.onResize();
+    expect(component.visibleCategories.map(c => c.value)).toEqual(['FORMULA1', 'STOCK_CAR']);
+    expect(component.overflowCategories.map(c => c.value)).toEqual([
+      'PORSCHE_CUP',
+      'TURISMO_NACIONAL',
+      'WEC',
+    ]);
+
+    // Phone breakpoint (<= 767px): keeps horizontal scroll with all categories visible and no overflow menu
+    innerWidthSpy.and.returnValue(767);
     component.onResize();
     expect(component.visibleCategories.map(c => c.value)).toEqual([
       'FORMULA1',
@@ -154,5 +165,49 @@ describe('SubHeaderComponent', () => {
       'WEC',
     ]);
     expect(component.overflowCategories).toEqual([]);
+  }));
+
+  it('opens the overflow dropdown unclipped and lists all overflow categories', fakeAsync(() => {
+    spyOnProperty(window, 'innerWidth', 'get').and.returnValue(1366);
+    const router = TestBed.inject(Router);
+    const navigateSpy = spyOn(router, 'navigate');
+
+    fixture.detectChanges();
+    const req = httpMock.expectOne(`${environment.apiUrl}/categories`);
+    req.flush(mockCategories);
+    fixture.detectChanges();
+    tick();
+
+    mockMeasuredRects(400, [100, 100, 110, 160, 70], 150);
+    component.calculateVisibleCategories();
+    fixture.detectChanges();
+
+    const navEl = component.categoriesContainer!.nativeElement;
+    expect(getComputedStyle(navEl).overflow).not.toBe('hidden');
+    expect(getComputedStyle(navEl).overflowY).not.toBe('hidden');
+
+    const toggle = fixture.nativeElement.querySelector('.categories-nav .dropdown-toggle') as HTMLButtonElement;
+    expect(toggle).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('.dropdown-menu')).toBeNull();
+
+    toggle.click();
+    fixture.detectChanges();
+
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    const menu = fixture.nativeElement.querySelector('.dropdown-menu') as HTMLElement;
+    expect(menu).toBeTruthy();
+
+    const menuItems = Array.from<HTMLButtonElement>(menu.querySelectorAll('.dropdown-item'));
+    expect(menuItems.map(el => el.textContent?.trim())).toEqual([
+      'Porsche Cup',
+      'Turismo Nacional',
+      'WEC',
+    ]);
+
+    menuItems[1].click();
+    fixture.detectChanges();
+
+    expect(navigateSpy).toHaveBeenCalledWith(['/categories', 'TURISMO_NACIONAL']);
+    expect(fixture.nativeElement.querySelector('.dropdown-menu')).toBeNull();
   }));
 });

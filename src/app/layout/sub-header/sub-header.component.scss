@@ -19,6 +19,14 @@
   align-items: stretch;
   height: 2.75rem;
   margin-left: -0.875rem;
+}
+
+.chips-track {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  flex: 0 1 auto;
+  min-width: 0;
   overflow: hidden;
 }
 
@@ -191,17 +199,6 @@
   z-index: 999;
 }
 
-@media (max-width: 768px) {
-  .categories-nav {
-    overflow-x: auto;
-    scrollbar-width: none;
-
-    &::-webkit-scrollbar {
-      display: none;
-    }
-  }
-}
-
 @include fl.phone {
   :host {
     top: 3.5rem;
@@ -210,9 +207,19 @@
 
   .categories-nav {
     height: 2.5rem;
+  }
+
+  .chips-track {
+    flex: 1 1 auto;
+    overflow-x: auto;
+    scrollbar-width: none;
     scroll-snap-type: x proximity;
     scroll-behavior: smooth;
     scroll-padding-inline: 1rem;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
   }
 
   .item {
