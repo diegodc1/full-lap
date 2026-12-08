@@ -15,9 +15,25 @@
 
 .categories-nav {
   display: flex;
+  flex-wrap: nowrap;
   align-items: stretch;
   height: 2.75rem;
   margin-left: -0.875rem;
+  overflow: hidden;
+}
+
+.measure-row {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
 }
 
 .item {
