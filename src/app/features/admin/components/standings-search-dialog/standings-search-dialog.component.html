@@ -1,0 +1,94 @@
+<p-dialog header="Buscar classificações" [modal]="true" [(visible)]="visible" [draggable]="false"
+  [breakpoints]="{ '640px': '94vw' }" [style]="{ width: '36rem' }">
+  @if (runs().length > 0) {
+    <div class="run-progress" role="status" aria-live="polite">
+      <div class="run-progress-head">
+        <strong>{{ running() ? 'Buscando classificações…' : 'Busca concluída' }}</strong>
+        <span>{{ finishedCount() }} de {{ runs().length }}</span>
+      </div>
+      <p-progressbar [value]="percent()" [showValue]="false" styleClass="bar" />
+      @if (running()) {
+        <p class="hint">Pode fechar esta janela: a busca continua e a lista é recarregada no fim.</p>
+      }
+    </div>
+    <ul class="runs">
+      @for (r of runs(); track r.category) {
+        <li class="run" [attr.data-state]="r.state">
+          <i [class]="icon(r)" aria-hidden="true"></i>
+          <div class="category-info">
+            <span class="category-name">{{ r.label }}</span>
+            <span class="run-detail">{{ detail(r) }}</span>
+          </div>
+        </li>
+      }
+    </ul>
+    <app-run-warnings [warnings]="warnings()" />
+  } @else if (loading()) {
+    <div class="state"><p-progress-spinner ariaLabel="Carregando categorias" styleClass="spinner" /></div>
+  } @else if (loadError()) {
+    <p class="error" role="alert">Não foi possível carregar as categorias. Tente de novo.</p>
+  } @else {
+    <div class="form-sections">
+      <div class="section">
+        <label class="section-label" for="standings-year">Temporada</label>
+        <div class="select-wrap">
+          <select id="standings-year" class="year-select" [ngModel]="year()" (ngModelChange)="pickYear($event)">
+            <option [ngValue]="null">Temporada corrente</option>
+            @for (y of years; track y) {
+              <option [ngValue]="y">{{ y }}</option>
+            }
+          </select>
+          <i class="pi pi-chevron-down select-caret" aria-hidden="true"></i>
+        </div>
+      </div>
+
+      <fieldset class="section">
+        <legend>Quais categorias buscar?</legend>
+        @if (options().length === 0) {
+          <p class="unavailable-note">Nenhuma categoria tem leitor de classificação ainda.</p>
+        } @else {
+          <div class="choices">
+            <label class="choice all" for="standings-all">
+              <p-checkbox inputId="standings-all" [binary]="true" [ngModel]="allChosen()"
+                [disabled]="selectable().length === 0" (onChange)="toggleAll()" />
+              <span>Selecionar todas</span>
+              <span class="picked">{{ chosen().size }} de {{ selectable().length }}</span>
+            </label>
+            @for (o of options(); track o.category) {
+              <label class="choice" [class.locked]="o.status === 'NONE'" [for]="'standings-' + o.category">
+                <p-checkbox [inputId]="'standings-' + o.category" [binary]="true"
+                  [ngModel]="chosen().has(o.category)" [disabled]="o.status === 'NONE'" (onChange)="toggle(o.category)" />
+                <div class="category-info">
+                  <span class="category-name">{{ o.label }}</span>
+                  <div class="category-meta">
+                    <span class="status-pill" [attr.data-status]="o.status">{{ statusLabels[o.status] }}</span>
+                    @if (o.sourceName) {
+                      <span class="source-name">{{ o.sourceName }}</span>
+                    }
+                    @if (o.reason) {
+                      <span class="unavailable-note">{{ o.reason }}</span>
+                    }
+                  </div>
+                </div>
+              </label>
+            }
+          </div>
+        }
+      </fieldset>
+    </div>
+  }
+
+  <ng-template #footer>
+    @if (runs().length > 0) {
+      <p-button label="Nova busca" severity="secondary" [text]="true" [disabled]="running()" (onClick)="newSearch()" />
+      <p-button label="Fechar" (onClick)="visible.set(false)" />
+    } @else if (loadError()) {
+      <p-button label="Cancelar" severity="secondary" [text]="true" (onClick)="visible.set(false)" />
+      <p-button label="Tentar de novo" icon="pi pi-refresh" (onClick)="newSearch()" />
+    } @else {
+      <p-button label="Cancelar" severity="secondary" [text]="true" (onClick)="visible.set(false)" />
+      <p-button [label]="chosen().size ? 'Buscar ' + chosen().size : 'Buscar'" icon="pi pi-search"
+        [disabled]="chosen().size === 0 || loading()" (onClick)="start()" />
+    }
+  </ng-template>
+</p-dialog>

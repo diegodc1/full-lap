@@ -32,6 +32,18 @@ describe('AdminStandingsService', () => {
     req.flush({ proposalsCreated: 0, unchanged: 0, alreadyPending: 0, alreadyRejected: 0, warnings: [] });
   });
 
+  it('lists the categories the search can read', () => {
+    api.readers().subscribe(list => expect(list.length).toBe(1));
+    const req = backend.expectOne(url('/readers'));
+    expect(req.request.method).toBe('GET');
+    req.flush([{ category: 'FORMULA1', source: 'f1', kinds: ['DRIVERS'], url: null, sourceName: 'Formula 1', sourceUrl: null }]);
+  });
+
+  it('runs the search only for the picked categories and season', () => {
+    api.run({ categories: ['STOCK_CAR'], year: 2025 }).subscribe();
+    expect(backend.expectOne(url('/run')).request.body).toEqual({ categories: ['STOCK_CAR'], year: 2025 });
+  });
+
   it('approves and rejects one proposal at a time', () => {
     api.approve('p1').subscribe();
     expect(backend.expectOne(url('/proposals/p1/approve')).request.method).toBe('POST');

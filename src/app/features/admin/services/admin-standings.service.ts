@@ -2,7 +2,7 @@ import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
-import { RunStandingsRequest, StandingProposal, StandingsRunResult } from '../models/standings.model';
+import { RunStandingsRequest, StandingProposal, StandingsReader, StandingsRunResult } from '../models/standings.model';
 
 /** Standings read from the official sites, waiting for the admin's approval. */
 @Injectable({ providedIn: 'root' })
@@ -12,6 +12,10 @@ export class AdminStandingsService {
 
   pendingProposals(): Observable<StandingProposal[]> {
     return this.http.get<StandingProposal[]>(`${this.url}/proposals`, { params: { status: 'PENDING' } });
+  }
+
+  readers(): Observable<StandingsReader[]> {
+    return this.http.get<StandingsReader[]>(`${this.url}/readers`);
   }
 
   run(request: RunStandingsRequest = {}): Observable<StandingsRunResult> {

@@ -1,0 +1,50 @@
+@use 'admin' as fl;
+
+.select-wrap { max-width: 16rem; }
+
+.choice.all .picked { margin-left: auto; color: fl.$muted; font-size: 0.8rem; font-weight: 600; }
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background: fl.fade(fl.$success, 16%);
+  color: fl.$success;
+  font-size: 0.72rem;
+  font-weight: 700;
+
+  &[data-status='SECONDARY'] { background: fl.fade(fl.$amber, 16%); color: fl.$amber; }
+  &[data-status='NONE'] { background: fl.$quiet; color: fl.$muted; }
+}
+
+.source-name { color: fl.$text-soft; font-size: 0.76rem; font-weight: 600; }
+
+.run-progress { display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 1rem; }
+.run-progress-head { display: flex; justify-content: space-between; gap: 1rem; color: fl.$text; }
+.run-progress-head span { color: fl.$muted; font-weight: 700; }
+.hint { margin: 0; color: fl.$muted; font-size: 0.8rem; }
+
+:host ::ng-deep .bar { height: 0.5rem; border-radius: 999px; background: fl.$quiet; }
+:host ::ng-deep .bar .p-progressbar-value { background: fl.$accent; }
+
+.runs { list-style: none; margin: 0 0 1rem; padding: 0; display: flex; flex-direction: column; gap: 0.45rem; max-height: 18rem; overflow-y: auto; }
+
+.run {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  padding: 0.55rem 0.75rem;
+  border-radius: fl.$radius-sm;
+  background: fl.$raised;
+  @include fl.edge;
+
+  > i { margin-top: 0.15rem; color: fl.$muted; }
+  &[data-state='running'] > i { color: fl.$accent; }
+  &[data-state='done'] > i { color: fl.$success; }
+  &[data-state='done'] > i.pi-exclamation-triangle { color: fl.$amber; }
+  &[data-state='failed'] > i { color: fl.$danger; }
+}
+
+.run-detail { color: fl.$text-soft; font-size: 0.82rem; }
+.run[data-state='failed'] .run-detail { color: fl.$danger; }
