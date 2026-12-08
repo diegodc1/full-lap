@@ -30,7 +30,6 @@ const EMPTY: EventSnapshot = { name: '', location: null, dateInitial: '', dateFi
 
 export const sourcesOf = (p: Proposal): ProposalSource[] => p.sources ?? [];
 export const hasManySources = (p: Proposal) => sourcesOf(p).length > 1;
-export const isWebUrl = (url: string | null) => !!url && /^https?:\/\//i.test(url);
 export const proposalDivergences = (p: Proposal): string[] =>
   p.comparison?.divergences ?? p.divergences ?? p.after?.divergences ?? [];
 

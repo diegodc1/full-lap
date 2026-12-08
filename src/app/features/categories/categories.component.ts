@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, computed, signal } from '@angular/core';
 import { CategoryContentComponent } from "./category-content/category-content.component";
 import { DriverStandingsComponent } from "./driver-standings/driver-standings.component";
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -68,6 +68,7 @@ export class CategoriesComponent implements OnInit, OnDestroy {
     this.subscription.add(
       this.categoryService.selectedCategory$.subscribe((category: CategoryData) => {
         this.selectedCategory = category.value;
+        this.selectedKey.set(category.value);
         this.nameCategorySelected = category.label;
         this.loadNews();
       })
@@ -82,12 +83,15 @@ export class CategoriesComponent implements OnInit, OnDestroy {
     return this.selected?.imageUrl;
   }
 
-  get calendarSource(): Source | null {
-    return officialSite(this.selected?.officialUrls);
-  }
+  /** Computed, so the binding gets the same object until the category or its URLs change. */
+  readonly calendarSource = computed<Source | null>(() => officialSite(this.selectedCat()?.officialUrls));
+
+  private readonly selectedKey = signal('FORMULA1');
+  private readonly selectedCat = computed<Category | undefined>(() =>
+    this.categoryService.categories().find(c => c.categoryShort === this.selectedKey()));
 
   private get selected(): Category | undefined {
-    return this.categoryService.categories().find(c => c.categoryShort === this.selectedCategory);
+    return this.selectedCat();
   }
 
   onPhotoError(event: Event): void {

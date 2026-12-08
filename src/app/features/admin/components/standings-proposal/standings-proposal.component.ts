@@ -1,6 +1,6 @@
 import { Component, computed, input, output } from '@angular/core';
 import { DatePipe } from '@angular/common';
-import { isWebUrl } from '../../models/sources';
+import { webUrl } from '../../../../utils/source.utils';
 import { StandingProposal } from '../../models/standings.model';
 import { CHANGE_LABELS, KIND_LABELS, diffLines, hasTeams, unchangedCount } from '../../models/standings-review';
 
@@ -23,5 +23,5 @@ export class StandingsProposalComponent {
   readonly lines = computed(() => diffLines(this.proposal().changes));
   readonly unchanged = computed(() => unchangedCount(this.proposal()));
   readonly withTeams = computed(() => hasTeams(this.proposal()));
-  readonly sourceLink = computed(() => (isWebUrl(this.proposal().sourceUrl) ? this.proposal().sourceUrl : null));
+  readonly sourceLink = computed(() => webUrl(this.proposal().sourceUrl)?.href ?? null);
 }

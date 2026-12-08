@@ -113,7 +113,11 @@ export class DriverStandingsComponent implements OnInit, OnChanges {
     const optional = (table: StandingTable) =>
       this.standingEntriesService.getByCategoryAndSeason(table, categoryId, seasonId).pipe(
         map(entriesTable),
-        catchError(() => of(EMPTY_TABLE)),
+        catchError(error => {
+          // The extra tabs are optional: hide the tab, but leave a trace of why.
+          console.warn(`Classificação de ${table} indisponível`, error);
+          return of(EMPTY_TABLE);
+        }),
       );
     return forkJoin({
       drivers: this.standingDriversService.getByCategoryAndSeason(categoryId, seasonId).pipe(map(driversTable)),
