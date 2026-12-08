@@ -23,6 +23,11 @@ $radius-sm: 8px;
 $radius-md: 14px;
 $radius-lg: 20px;
 
+// Shell grid: the side menu, the gap to the content column, and the width where they stack.
+$side-width: 15rem;
+$shell-gap: 1.5rem;
+$shell-stacked: 900px;
+
 // The site removes every border; edges are inset shadows.
 @mixin edge($color: $border, $width: 1px) {
   box-shadow: inset 0 0 0 $width $color;
