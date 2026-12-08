@@ -11,14 +11,16 @@
         </span>
       }
 
-      <button #chip type="button"
-        *ngFor="let category of visibleCategories"
-        class="item"
-        [attr.aria-current]="isCategoryActive(category.value) ? 'page' : null"
-        [class.active]="isCategoryActive(category.value)"
-        (click)="onCategoryClick(category.value); reveal(chip)">
-        {{ category.label }}
-      </button>
+      <div class="chips-track">
+        <button #chip type="button"
+          *ngFor="let category of visibleCategories"
+          class="item"
+          [attr.aria-current]="isCategoryActive(category.value) ? 'page' : null"
+          [class.active]="isCategoryActive(category.value)"
+          (click)="onCategoryClick(category.value); reveal(chip)">
+          {{ category.label }}
+        </button>
+      </div>
 
       <div *ngIf="overflowCategories.length > 0" class="dropdown-container">
         <button type="button"
