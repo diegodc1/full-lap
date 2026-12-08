@@ -41,6 +41,16 @@
         </div>
       </div>
     </nav>
+
+    <div class="measure-row" aria-hidden="true">
+      <button #measureChip *ngFor="let category of categoryOptions" type="button" class="item" tabindex="-1">
+        {{ category.label }}
+      </button>
+      <button #measureOverflow type="button" class="item dropdown-toggle" tabindex="-1">
+        Mais categorias
+        <i class="pi pi-chevron-down"></i>
+      </button>
+    </div>
   </div>
 </div>
 
