@@ -1,0 +1,48 @@
+<div class="page">
+  <app-page-header title="Aprovação de classificações"
+    text="A busca lê pilotos, equipes e montadoras nas fontes oficiais. Revise o que muda em cada tabela e aprove: só então ela aparece no site.">
+    <button type="button" class="search-btn" [disabled]="running()" (click)="searchNow()">
+      <i [class]="running() ? 'pi pi-spin pi-spinner' : 'pi pi-refresh'" aria-hidden="true"></i>
+      {{ running() ? 'Buscando…' : 'Buscar agora' }}
+    </button>
+  </app-page-header>
+
+  @if (loading()) {
+    <div class="d-flex flex-column gap-3" aria-busy="true" aria-label="Carregando propostas">
+      @for (i of [1, 2]; track i) {
+        <p-skeleton height="14rem" borderRadius="20px" />
+      }
+    </div>
+  } @else if (proposals().length === 0) {
+    <app-empty-state icon="pi pi-trophy" title="Nada para revisar"
+      text="A busca roda sozinha às segundas e terças depois de cada etapa. Clique em Buscar agora para ler as tabelas de todas as categorias.">
+    </app-empty-state>
+  } @else {
+    <nav class="d-flex flex-wrap gap-2" aria-label="Filtrar por categoria">
+      <button type="button" class="chip" [attr.aria-pressed]="!category()" (click)="category.set(null)">
+        Todas <span class="count">{{ proposals().length }}</span>
+      </button>
+      @for (g of allGroups(); track g.category) {
+        <button type="button" class="chip" [attr.aria-pressed]="category() === g.category" (click)="toggleCategory(g.category)">
+          <app-category-mark class="mini-mark" [category]="g.category" />{{ g.label }} <span class="count">{{ g.proposals.length }}</span>
+        </button>
+      }
+    </nav>
+
+    @for (g of groups(); track g.category) {
+      <section class="d-flex flex-column gap-3" [attr.aria-labelledby]="'st-' + g.category">
+        <header class="group-head">
+          <app-category-mark [category]="g.category" />
+          <div class="group-title">
+            <h2 [id]="'st-' + g.category">{{ g.label }}</h2>
+            <span>{{ g.proposals.length }} {{ g.proposals.length === 1 ? 'tabela' : 'tabelas' }}</span>
+          </div>
+        </header>
+        @for (p of g.proposals; track p.id) {
+          <app-standings-proposal [proposal]="p" [busy]="deciding().has(p.id)"
+            (approve)="decide(p, 'approve')" (reject)="decide(p, 'reject')" />
+        }
+      </section>
+    }
+  }
+</div>

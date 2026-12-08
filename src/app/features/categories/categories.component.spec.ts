@@ -7,11 +7,15 @@ import { provideRouter, RouterLink } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { environment } from '../../../environments/environment';
 import { CategoryImagePipe } from '../../shared/pipes/category-image.pipe';
+import { SourceCreditComponent } from '../../shared/ui/source-credit/source-credit.component';
 import { CategoriesComponent } from './categories.component';
 
 describe('CategoriesComponent', () => {
   let backend: HttpTestingController;
-  const stockCar = { id: 's', name: 'Stock Car', categoryShort: 'STOCK_CAR', country: 'Brasil', type: 'CAR' };
+  const stockCar = {
+    id: 's', name: 'Stock Car', categoryShort: 'STOCK_CAR', country: 'Brasil', type: 'CAR',
+    officialUrls: ['https://www.stockcar.com.br/calendario'],
+  };
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -22,7 +26,7 @@ describe('CategoriesComponent', () => {
       ]
     });
     TestBed.overrideComponent(CategoriesComponent, {
-      set: { imports: [CommonModule, CategoryImagePipe, RouterLink], schemas: [NO_ERRORS_SCHEMA] }
+      set: { imports: [CommonModule, CategoryImagePipe, RouterLink, SourceCreditComponent], schemas: [NO_ERRORS_SCHEMA] }
     });
     backend = TestBed.inject(HttpTestingController);
     spyOn(window, 'scrollTo');
@@ -47,5 +51,13 @@ describe('CategoriesComponent', () => {
     const page = await open('/categories/NOPE');
     expect(page.querySelector('[role="alert"]')?.textContent).toContain('Categoria não encontrada');
     expect(page.querySelector('h1')).toBeNull();
+  });
+
+  it('credits the official site under the calendar', async () => {
+    const link = (await open('/categories/STOCK_CAR')).querySelector<HTMLAnchorElement>('.credit a');
+    expect(link?.textContent).toBe('stockcar.com.br');
+    expect(link?.getAttribute('href')).toBe('https://www.stockcar.com.br');
+    expect(link?.target).toBe('_blank');
+    expect(link?.rel).toBe('noopener');
   });
 });

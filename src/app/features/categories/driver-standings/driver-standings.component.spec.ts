@@ -1,12 +1,14 @@
 import { SimpleChange } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Subject, of } from 'rxjs';
+import { Subject, of, throwError } from 'rxjs';
 import { Category } from '../../../models/category.model';
 import { Season } from '../../../models/season.model';
 import { StandingDrivers } from '../../../models/standing-drivers.model';
 import { CategoryService } from '../../../services/category.service';
 import { SeasonService } from '../../../services/season.service';
 import { StandingDriversService } from '../../../services/standing-drivers.service';
+import { StandingEntriesService } from '../../../services/standing-entries.service';
+import { StandingEntry, StandingTable } from '../../../models/standing-entry.model';
 import { DriverStandingsComponent } from './driver-standings.component';
 
 const F1: Category = {
@@ -28,12 +30,15 @@ describe('DriverStandingsComponent', () => {
   let categoryService: jasmine.SpyObj<CategoryService>;
   let seasonService: jasmine.SpyObj<SeasonService>;
   let standingsService: jasmine.SpyObj<StandingDriversService>;
+  let entriesService: jasmine.SpyObj<StandingEntriesService>;
 
   beforeEach(async () => {
     categoryService = jasmine.createSpyObj<CategoryService>('CategoryService', ['getAllCategories']);
     seasonService = jasmine.createSpyObj<SeasonService>('SeasonService', ['getAllSeasons', 'getCurrentSeasonByCategoryId']);
     standingsService = jasmine.createSpyObj<StandingDriversService>('StandingDriversService', ['getByCategoryAndSeason']);
 
+    entriesService = jasmine.createSpyObj<StandingEntriesService>('StandingEntriesService', ['getByCategoryAndSeason']);
+    entriesService.getByCategoryAndSeason.and.returnValue(of([]));
     categoryService.getAllCategories.and.returnValue(of([F1]));
     seasonService.getAllSeasons.and.returnValue(of(SEASONS));
 
@@ -43,6 +48,7 @@ describe('DriverStandingsComponent', () => {
         { provide: CategoryService, useValue: categoryService },
         { provide: SeasonService, useValue: seasonService },
         { provide: StandingDriversService, useValue: standingsService },
+        { provide: StandingEntriesService, useValue: entriesService },
       ],
     }).compileComponents();
 
@@ -91,7 +97,60 @@ describe('DriverStandingsComponent', () => {
     fixture.detectChanges();
 
     expect(component.isLoading).toBeFalse();
-    expect(component.driverStandings).toEqual([]);
+    expect(component.tables.drivers.rows).toEqual([]);
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('Nenhum dado de classificação disponível');
+  });
+
+  const render = (tables: Partial<Record<StandingTable, StandingEntry[]>>) => {
+    standingsService.getByCategoryAndSeason.and.returnValue(of([
+      { id: 'd1', position: 1, driverName: 'Max Verstappen', teamName: 'Red Bull', points: 400,
+        sourceName: 'Formula 1', sourceUrl: 'https://www.formula1.com' } as StandingDrivers,
+    ]));
+    entriesService.getByCategoryAndSeason.and.callFake((table: StandingTable) => of(tables[table] ?? []));
+    component.categoryKey = 'FORMULA1';
+    component.seasonYear = 2026;
+    fixture.detectChanges();
+    return fixture.nativeElement as HTMLElement;
+  };
+  const tabNames = (page: HTMLElement) => Array.from(page.querySelectorAll('.tabs button')).map(b => b.textContent?.trim());
+
+  it('shows no tabs when the category has only the drivers table', () => {
+    const page = render({});
+    expect(page.querySelector('.tabs')).toBeNull();
+    expect(page.querySelector('.standings-title')?.textContent).toBe('Classificação de Pilotos');
+  });
+
+  it('adds a tab only for the tables that have rows and switches between them', () => {
+    const page = render({
+      teams: [{ id: 't1', name: 'McLaren', position: 1, points: 800, sourceName: 'Formula 1', sourceUrl: 'https://www.formula1.com' }],
+    });
+    expect(tabNames(page)).toEqual(['Pilotos', 'Equipes']);
+
+    (page.querySelectorAll<HTMLButtonElement>('.tabs button')[1]).click();
+    fixture.detectChanges();
+    expect(page.querySelector('.header-driver')?.textContent).toBe('Equipe');
+    expect(page.querySelector('.table-body')?.textContent).toContain('McLaren');
+  });
+
+  it('credits the source of the table shown, opening it in a new tab', () => {
+    const link = render({}).querySelector<HTMLAnchorElement>('.credit a');
+    expect(link?.textContent).toBe('Formula 1');
+    expect(link?.getAttribute('href')).toBe('https://www.formula1.com/');
+    expect(link?.target).toBe('_blank');
+    expect(link?.rel).toBe('noopener');
+  });
+
+  it('still shows drivers when the teams table fails to load', () => {
+    standingsService.getByCategoryAndSeason.and.returnValue(of([
+      { id: 'd1', position: 1, driverName: 'Max Verstappen', teamName: 'Red Bull', points: 400 } as StandingDrivers,
+    ]));
+    entriesService.getByCategoryAndSeason.and.returnValue(throwError(() => new Error('500')));
+    component.categoryKey = 'FORMULA1';
+    component.seasonYear = 2026;
+    fixture.detectChanges();
+    const page = fixture.nativeElement as HTMLElement;
+    expect(page.textContent).toContain('Max Verstappen');
+    expect(page.querySelector('.tabs')).toBeNull();
+    expect(page.querySelector('.credit')).toBeNull();
   });
 });

@@ -23,6 +23,7 @@
     <div class="layout">
       <div class="races">
         <app-category-content [categoryKey]="selectedCategory" (seasonYearChange)="onSeasonYearChange($event)"></app-category-content>
+        <app-source-credit [source]="calendarSource" />
       </div>
 
       <aside class="side">

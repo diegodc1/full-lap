@@ -7,6 +7,7 @@ export interface Category {
   imageUrl?: string | null;
   color?: string | null;
   secondaryColor?: string | null;
+  officialUrls?: string[] | null;
 }
 
 export type CategoryListStatus = 'loading' | 'ready' | 'error';

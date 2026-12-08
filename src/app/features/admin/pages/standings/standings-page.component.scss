@@ -1,0 +1,20 @@
+@use 'admin' as fl;
+
+.page { display: flex; flex-direction: column; gap: 1.5rem; width: 100%; margin: 0 auto; color: fl.$text; }
+
+.search-btn { @include fl.pill(fl.$ink, true); color: #fff; min-height: 3rem; padding: 0 1.5rem; }
+
+.chip { @include fl.pill(fl.$text-soft); min-height: 2.5rem; padding: 0 0.9rem 0 0.5rem; font-weight: 600; @include fl.edge; }
+.chip:first-child { padding-left: 0.9rem; }
+.chip[aria-pressed='true'] { background: fl.$ink; color: #fff; box-shadow: none; }
+.count { padding: 0 0.45rem; border-radius: 999px; background: fl.fade(fl.$text, 10%); font-size: 0.8rem; }
+.mini-mark { transform: scale(0.65); margin: 0 -0.5rem; }
+
+.group-head { display: flex; align-items: center; gap: 0.9rem; padding-top: 0.5rem; }
+.group-title { display: flex; flex-direction: column; }
+.group-title h2 { margin: 0; font-size: 1.35rem; font-weight: 800; }
+.group-title span { color: fl.$muted; font-size: 0.85rem; }
+
+@media (max-width: 576px) {
+  .search-btn { width: 100%; }
+}

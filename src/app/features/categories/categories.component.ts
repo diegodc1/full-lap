@@ -15,6 +15,9 @@ import {
   GENERIC_CATEGORY_IMAGE,
 } from '../../shared/pipes/category-image.pipe';
 import { currentSeasonYear } from './season-years';
+import { SourceCreditComponent } from '../../shared/ui/source-credit/source-credit.component';
+import { officialSite, Source } from '../../utils/source.utils';
+import { Category } from '../../models/category.model';
 
 
 @Component({
@@ -26,7 +29,8 @@ import { currentSeasonYear } from './season-years';
     NewsCardComponent,
     CommonModule,
     CategoryImagePipe,
-    RouterLink
+    RouterLink,
+    SourceCreditComponent
   ],
   templateUrl: './categories.component.html',
   styleUrl: './categories.component.scss'
@@ -75,7 +79,15 @@ export class CategoriesComponent implements OnInit, OnDestroy {
   }
 
   get selectedCategoryImageUrl(): string | null | undefined {
-    return this.categoryService.categories().find(c => c.categoryShort === this.selectedCategory)?.imageUrl;
+    return this.selected?.imageUrl;
+  }
+
+  get calendarSource(): Source | null {
+    return officialSite(this.selected?.officialUrls);
+  }
+
+  private get selected(): Category | undefined {
+    return this.categoryService.categories().find(c => c.categoryShort === this.selectedCategory);
   }
 
   onPhotoError(event: Event): void {

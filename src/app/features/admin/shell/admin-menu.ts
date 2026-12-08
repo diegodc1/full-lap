@@ -13,7 +13,10 @@ export interface MenuGroup {
 export const ADMIN_MENU: MenuGroup[] = [
   {
     label: 'Revisão',
-    items: [{ label: 'Importações', icon: 'pi pi-cloud-download', path: 'importacoes' }],
+    items: [
+      { label: 'Importações', icon: 'pi pi-cloud-download', path: 'importacoes' },
+      { label: 'Classificações', icon: 'pi pi-trophy', path: 'classificacoes' },
+    ],
   },
   {
     label: 'Cadastros',
