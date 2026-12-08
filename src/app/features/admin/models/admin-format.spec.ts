@@ -3,7 +3,7 @@ import { FormControl } from '@angular/forms';
 import { environment } from '../../../../environments/environment';
 import { checkFile } from '../components/image-upload/image-upload.component';
 import {
-  apiErrorMessage, fromLines, fromLocalInput, imageSrc, toLines, toLocalInput, urlLines, webUrl,
+  apiErrorMessage, fromLines, fromLocalInput, imageSrc, notFutureDate, toLines, toLocalInput, urlLines, webUrlValidator,
 } from './admin-format';
 
 const error = (status: number, body: object | null = null) => new HttpErrorResponse({ status, error: body });
@@ -27,8 +27,20 @@ describe('admin-format', () => {
   it('accepts only http(s) addresses', () => {
     expect(urlLines(new FormControl('https://a.com\nhttp://b.com'))).toBeNull();
     expect(urlLines(new FormControl('https://a.com\njavascript:alert(1)'))).toEqual({ urlLines: 'javascript:alert(1)' });
-    expect(webUrl(new FormControl(''))).toBeNull();
-    expect(webUrl(new FormControl('ftp://x'))).toEqual({ webUrl: true });
+    expect(webUrlValidator(new FormControl(''))).toBeNull();
+    expect(webUrlValidator(new FormControl('ftp://x'))).toEqual({ webUrl: true });
+  });
+
+  it('refuses a date after today in Brasília', () => {
+    jasmine.clock().install();
+    jasmine.clock().mockDate(new Date('2026-12-09T01:00:00Z'));
+    try {
+      expect(notFutureDate(new FormControl(''))).toBeNull();
+      expect(notFutureDate(new FormControl('2026-12-08'))).toBeNull();
+      expect(notFutureDate(new FormControl('2026-12-09'))).toEqual({ futureDate: true });
+    } finally {
+      jasmine.clock().uninstall();
+    }
   });
 
   it('converts the API date-time to the input and back without a time zone shift', () => {

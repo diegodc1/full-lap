@@ -1,0 +1,43 @@
+<section class="panel circuit">
+  <span class="fact-label">Circuito</span>
+  <div class="heading">
+    <h2 class="circuit-name">{{ circuit().description }}</h2>
+    @if (place()) {
+      <p class="place"><span class="material-symbols-rounded" aria-hidden="true">location_on</span>{{ place() }}</p>
+    }
+  </div>
+
+  @if (imageUrl(); as src) {
+    <div class="track">
+      <img [src]="src" alt="Traçado do circuito {{ circuit().description }}" loading="lazy" />
+    </div>
+  }
+
+  @if (stats().length) {
+    <span class="fact-label">Informações do Circuito</span>
+    <div class="stats">
+      @for (stat of stats(); track stat.label) {
+        <div><strong>{{ stat.value }}</strong><span>{{ stat.label }}</span></div>
+      }
+    </div>
+  }
+
+  @if (recordTime(); as time) {
+    <div class="record">
+      <span class="fact-label">Recorde da volta</span>
+      <strong class="record-time">{{ time }}</strong>
+      @if (recordDetail()) {
+        <span class="record-detail">{{ recordDetail() }}</span>
+      }
+    </div>
+  }
+
+  @if (source() || updatedAt()) {
+    <footer class="foot">
+      <app-source-credit [source]="source()" />
+      @if (updatedAt(); as date) {
+        <span class="updated">Atualizado em {{ date }}</span>
+      }
+    </footer>
+  }
+</section>

@@ -4,7 +4,7 @@ import { InputTextModule } from 'primeng/inputtext';
 import { SelectModule } from 'primeng/select';
 import { AdminTransmission, PlatformType, TransmissionRequest } from '../../models/admin.model';
 import { PLATFORM_TYPES } from '../../models/admin-options';
-import { emptyToNull, webUrl } from '../../models/admin-format';
+import { emptyToNull, webUrlValidator } from '../../models/admin-format';
 
 @Component({
   selector: 'app-transmission-form',
@@ -56,7 +56,7 @@ export class TransmissionFormComponent implements OnInit {
     name: ['', [Validators.required, Validators.maxLength(120)]],
     platformType: ['TV' as PlatformType, Validators.required],
     color: ['#2459D6', Validators.pattern(/^#[0-9a-fA-F]{6}$/)],
-    url: ['', webUrl],
+    url: ['', webUrlValidator],
   });
 
   ngOnInit(): void {

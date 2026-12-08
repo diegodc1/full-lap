@@ -4,6 +4,7 @@ import {
 } from './admin.model';
 import { CATEGORY_KEYS, CATEGORY_TYPES, labelOf, PLATFORM_TYPES, SESSION_TYPES } from './admin-options';
 import { imageSrc } from './admin-format';
+import { circuitImageUrl } from '../../../utils/circuit-image.utils';
 
 const joined = (...parts: (string | number | null | undefined)[]) => parts.filter(p => p != null && p !== '').join(' · ');
 
@@ -39,8 +40,8 @@ export function circuitRow(c: AdminCircuit): RecordRow {
   return {
     id: c.id,
     title: c.name,
-    subtitle: joined(c.country, c.length ? `${c.length} km` : null, c.qtdCurves ? `${c.qtdCurves} curvas` : null, c.yearInauguration),
-    image: imageSrc(c.pathImage),
+    subtitle: joined(c.city, c.country, c.length ? `${c.length} km` : null, c.qtdCurves ? `${c.qtdCurves} curvas` : null, c.yearInauguration),
+    image: circuitImageUrl(c.pathImage),
     deleted: c.deleted,
   };
 }

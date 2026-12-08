@@ -9,6 +9,7 @@
 .hint { color: fl.$muted; font-size: 0.8rem; }
 .err { color: fl.$danger; font-size: 0.8rem; }
 .form > .err { grid-column: 1 / -1; }
+.section { grid-column: 1 / -1; margin: 0.5rem 0 0; font-size: 0.95rem; font-weight: 800; color: fl.$text; }
 
 .switch { display: flex; align-items: center; gap: 0.75rem; font-weight: 700; color: fl.$text-soft; }
 .switch small { display: block; font-weight: 400; color: fl.$muted; }

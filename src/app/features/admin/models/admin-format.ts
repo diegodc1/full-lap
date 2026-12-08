@@ -23,9 +23,18 @@ export function urlLines(control: AbstractControl): ValidationErrors | null {
   return bad ? { urlLines: bad } : null;
 }
 
-export function webUrl(control: AbstractControl): ValidationErrors | null {
+export function webUrlValidator(control: AbstractControl): ValidationErrors | null {
   const value = (control.value ?? '').trim();
   return !value || isWebUrl(value) ? null : { webUrl: true };
+}
+
+/** yyyy-MM-dd in Brasília, the day the API uses for @PastOrPresent. */
+export const todayInBrazil = (): string =>
+  new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date());
+
+export function notFutureDate(control: AbstractControl): ValidationErrors | null {
+  const value: string = control.value ?? '';
+  return value && value > todayInBrazil() ? { futureDate: true } : null;
 }
 
 function isWebUrl(value: string): boolean {

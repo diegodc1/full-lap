@@ -1,0 +1,54 @@
+import { Component, computed, input } from '@angular/core';
+import { Circuit } from '../../../../models/circuit.model';
+import { circuitImageUrl } from '../../../../utils/circuit-image.utils';
+import { Source, webUrl } from '../../../../utils/source.utils';
+import { SourceCreditComponent } from '../../../../shared/ui/source-credit/source-credit.component';
+
+interface Stat {
+  value: string;
+  label: string;
+}
+
+const present = (value: unknown): boolean => value != null && String(value).trim() !== '';
+
+const filled = (...parts: unknown[]): string[] => parts.filter(present).map(p => String(p).trim());
+
+const brDate = (iso: string | null | undefined): string | null =>
+  iso && /^\d{4}-\d{2}-\d{2}$/.test(iso) ? iso.split('-').reverse().join('/') : null;
+
+function statsOf(c: Circuit): Stat[] {
+  const stats = [
+    { value: c.qtdCurves, label: 'Curvas' },
+    { value: present(c.length) ? `${c.length}km` : null, label: 'Comprimento' },
+    { value: c.yearInauguration, label: 'Ano Inauguração' },
+  ];
+  return stats.filter(s => present(s.value)).map(s => ({ value: String(s.value), label: s.label }));
+}
+
+function sourceOf(c: Circuit): Source | null {
+  const url = webUrl(c.infoSourceUrl);
+  const name = c.infoSourceName?.trim();
+  return name && url ? { name, url: url.href } : null;
+}
+
+@Component({
+  selector: 'app-circuit-panel',
+  standalone: true,
+  imports: [SourceCreditComponent],
+  templateUrl: './circuit-panel.component.html',
+  styleUrl: './circuit-panel.component.scss',
+})
+export class CircuitPanelComponent {
+  readonly circuit = input.required<Circuit>();
+
+  readonly place = computed(() => filled(this.circuit().city, this.circuit().country).join(', '));
+  readonly imageUrl = computed(() => circuitImageUrl(this.circuit().pathImage));
+  readonly stats = computed(() => statsOf(this.circuit()));
+  readonly recordTime = computed(() => this.circuit().lapRecordTime?.trim() || null);
+  readonly recordDetail = computed(() => {
+    const c = this.circuit();
+    return filled(c.lapRecordDriver, c.lapRecordYear, c.lapRecordCategory).join(' · ');
+  });
+  readonly source = computed(() => sourceOf(this.circuit()));
+  readonly updatedAt = computed(() => brDate(this.circuit().infoUpdatedAt));
+}

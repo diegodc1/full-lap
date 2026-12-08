@@ -120,19 +120,9 @@
             </div>
           </section>
         }
-        <section class="panel circuit">
-          <span class="fact-label">Circuito</span>
-          <h2 class="circuit-name">{{race.circuit?.description}}</h2>
-          <div class="track">
-            <img [src]="'assets' + race.circuit?.pathImage" alt="Traçado do circuito {{race.circuit?.description}}" />
-          </div>
-          <span class="fact-label">Informações do Circuito</span>
-          <div class="stats">
-            <div><strong>{{race.circuit?.qtdCurves}}</strong><span>Curvas</span></div>
-            <div><strong>{{race.circuit?.length}}km</strong><span>Comprimento</span></div>
-            <div><strong>{{race.circuit?.yearInauguration}}</strong><span>Ano Inauguração</span></div>
-          </div>
-        </section>
+        @if (race.circuit; as circuit) {
+          <app-circuit-panel [circuit]="circuit" />
+        }
       </div>
 
       <section class="schedule">
