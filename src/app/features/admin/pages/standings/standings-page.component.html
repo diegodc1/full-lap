@@ -1,7 +1,7 @@
 <div class="page">
   <app-page-header title="Aprovação de classificações"
     text="A busca lê pilotos, equipes e montadoras nas fontes oficiais. Revise o que muda em cada tabela e aprove: só então ela aparece no site.">
-    <button type="button" class="search-btn" [disabled]="running()" (click)="searchNow()">
+    <button type="button" class="search-btn" (click)="searchNow()">
       <i [class]="running() ? 'pi pi-spin pi-spinner' : 'pi pi-refresh'" aria-hidden="true"></i>
       {{ running() ? 'Buscando…' : 'Buscar agora' }}
     </button>
@@ -15,7 +15,7 @@
     </div>
   } @else if (proposals().length === 0) {
     <app-empty-state icon="pi pi-trophy" title="Nada para revisar"
-      text="A busca roda sozinha às segundas e terças depois de cada etapa. Clique em Buscar agora para ler as tabelas de todas as categorias.">
+      text="A busca roda sozinha às segundas e terças depois de cada etapa. Clique em Buscar agora e escolha as categorias cujas tabelas quer ler.">
     </app-empty-state>
   } @else {
     <nav class="d-flex flex-wrap gap-2" aria-label="Filtrar por categoria">
@@ -45,4 +45,6 @@
       </section>
     }
   }
+
+  <app-standings-search-dialog (finished)="searched($event)" />
 </div>

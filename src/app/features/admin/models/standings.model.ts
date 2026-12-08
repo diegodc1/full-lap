@@ -48,3 +48,17 @@ export interface StandingsRunResult {
   alreadyRejected: number;
   warnings: string[];
 }
+
+export type StandingsReaderStatus = 'OFFICIAL' | 'SECONDARY' | 'NONE';
+
+export interface StandingsReader {
+  category: string;
+  categoryName?: string | null;
+  source: string | null;
+  kinds: StandingKind[];
+  url: string | null;
+  sourceName: string | null;
+  sourceUrl: string | null;
+  status?: StandingsReaderStatus | null;
+  reason?: string | null;
+}

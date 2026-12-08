@@ -1,65 +1,5 @@
 @use 'admin' as fl;
 
-.form-sections {
-  display: flex;
-  flex-direction: column;
-  gap: 1.1rem;
-}
-
-.section {
-  margin: 0;
-  padding: 0;
-
-  legend,
-  .section-label {
-    display: block;
-    margin-bottom: 0.5rem;
-    @include fl.label;
-    color: fl.$accent;
-  }
-}
-
-.select-wrap {
-  position: relative;
-  display: inline-block;
-  width: 100%;
-  max-width: 12rem;
-}
-
-.year-select {
-  width: 100%;
-  appearance: none;
-  padding: 0.55rem 2.25rem 0.55rem 0.85rem;
-  border-radius: fl.$radius-sm;
-  background: fl.$raised;
-  @include fl.edge;
-  color: fl.$text;
-  font: inherit;
-  font-weight: 700;
-  font-size: 0.95rem;
-  cursor: pointer;
-  outline: none;
-
-  &:focus-visible {
-    @include fl.edge(fl.$accent, 1.5px);
-  }
-
-  option {
-    background: fl.$card;
-    color: fl.$text;
-  }
-}
-
-.select-caret {
-  position: absolute;
-  right: 0.75rem;
-  top: 50%;
-  transform: translateY(-50%);
-  pointer-events: none;
-  font-size: 0.8rem;
-  color: fl.$muted;
-}
-
 .sources-row {
   display: flex;
   flex-wrap: wrap;
@@ -78,59 +18,6 @@
   font-weight: 600;
   font-size: 0.9rem;
   cursor: pointer;
-}
-
-.choices {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  max-height: 18rem;
-  overflow-y: auto;
-  padding-right: 0.25rem;
-}
-
-.choice {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.65rem;
-  padding: 0.55rem 0.75rem;
-  border-radius: fl.$radius-sm;
-  background: fl.$raised;
-  @include fl.edge;
-  color: fl.$text;
-  cursor: pointer;
-
-  &.all {
-    align-items: center;
-    background: fl.$quiet;
-    font-weight: 700;
-  }
-
-  &.locked {
-    opacity: 0.68;
-    cursor: not-allowed;
-  }
-}
-
-.category-info {
-  display: flex;
-  flex-direction: column;
-  gap: 0.3rem;
-  min-width: 0;
-  flex: 1;
-}
-
-.category-name {
-  font-weight: 700;
-  color: fl.$text;
-  line-height: 1.25;
-}
-
-.category-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.35rem;
 }
 
 .source-pill {
@@ -171,12 +58,6 @@
     font-size: 0.72rem;
     color: fl.$amber;
   }
-}
-
-.unavailable-note {
-  color: fl.$muted;
-  font-size: 0.76rem;
-  font-weight: 600;
 }
 
 .confirm-extra {
@@ -242,20 +123,6 @@
   font-weight: 600;
 }
 
-.state {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1rem;
-  padding: 1rem 0;
-  text-align: center;
-
-  p {
-    margin: 0;
-    color: fl.$text;
-  }
-}
-
 .notes-box {
   display: flex;
   flex-direction: column;
@@ -268,28 +135,4 @@
 .group-label {
   @include fl.label;
   color: fl.$accent;
-}
-
-:host ::ng-deep .spinner {
-  width: 3rem;
-  height: 3rem;
-}
-
-.error {
-  margin: 1rem 0 0;
-  color: fl.$danger;
-}
-
-:host ::ng-deep .p-checkbox-box {
-  box-shadow: inset 0 0 0 1.5px fl.$muted;
-}
-
-:host ::ng-deep .p-dialog-footer .p-button:not(.p-button-text) {
-  background: fl.$ink;
-  color: #fff;
-
-  .p-button-label,
-  .p-button-icon {
-    color: #fff;
-  }
 }

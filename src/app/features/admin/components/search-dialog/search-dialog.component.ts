@@ -37,7 +37,7 @@ import { RunWarningsComponent } from '../run-warnings/run-warnings.component';
     RunNotesComponent, RunWarningsComponent,
   ],
   templateUrl: './search-dialog.component.html',
-  styleUrl: './search-dialog.component.scss',
+  styleUrls: ['../search-picker.scss', './search-dialog.component.scss'],
 })
 export class SearchDialogComponent {
   private readonly api = inject(AdminImportService);
