@@ -1,10 +1,14 @@
 import { Component, computed, input } from '@angular/core';
 import { TagModule } from 'primeng/tag';
-import { ProposalSource } from '../../models/import.model';
+import { Confidence, ProposalSource } from '../../models/import.model';
 import { CONFIDENCE_LABELS } from '../../models/sources';
 import { webUrl } from '../../../../utils/source.utils';
 
-const SEVERITY = { HIGH: 'success', MEDIUM: 'warn', LOW: 'danger' } as const;
+const SEVERITY: Record<Confidence, 'success' | 'warn' | 'danger'> = {
+  HIGH: 'success',
+  MEDIUM: 'warn',
+  LOW: 'danger',
+};
 
 /** A source's name, linked to its page, and how much it is trusted. */
 @Component({
@@ -29,7 +33,19 @@ const SEVERITY = { HIGH: 'success', MEDIUM: 'warn', LOW: 'danger' } as const;
 })
 export class SourceBadgeComponent {
   readonly source = input.required<ProposalSource>();
-  readonly link = computed(() => webUrl(this.source().url)?.href ?? null);
-  readonly confidence = computed(() => CONFIDENCE_LABELS[this.source().confidence].toLowerCase());
-  readonly severity = computed(() => SEVERITY[this.source().confidence]);
+  readonly link = computed(() => webUrl(this.source()?.url)?.href ?? null);
+  readonly confidence = computed(() => {
+    const key = normalizedConfidence(this.source()?.confidence);
+    return (key ? CONFIDENCE_LABELS[key] : 'Desconhecida').toLowerCase();
+  });
+  readonly severity = computed(() => {
+    const key = normalizedConfidence(this.source()?.confidence);
+    return key ? SEVERITY[key] : 'secondary';
+  });
+}
+
+function normalizedConfidence(value: unknown): Confidence | null {
+  if (typeof value !== 'string') return null;
+  const upper = value.trim().toUpperCase();
+  return upper === 'HIGH' || upper === 'MEDIUM' || upper === 'LOW' ? upper : null;
 }

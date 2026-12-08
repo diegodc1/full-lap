@@ -1,5 +1,5 @@
 <article class="card" tabindex="0" [class.approve]="decision() === 'APPROVE'" [class.reject]="decision() === 'REJECT'"
-  [class]="'card ' + proposal().action.toLowerCase()" [attr.aria-labelledby]="'title-' + proposal().id">
+  [class]="cardClass()" [attr.aria-labelledby]="'title-' + proposal().id">
   <header class="head">
     <div class="titles">
       <app-action-tag [action]="proposal().action" />

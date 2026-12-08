@@ -34,6 +34,7 @@ import { ReviewStats } from '../../models/review';
     .rejecting { color: fl.$danger; }
     .left { color: fl.$muted; font-weight: 600; }
     .undo { @include fl.pill(fl.$text-soft); box-shadow: none; }
+    .undo i, .confirm i { color: inherit; }
     .confirm { @include fl.pill(fl.$ink, true); color: #fff; min-height: 3rem; padding: 0 1.75rem; }
     @media (max-width: fl.$shell-stacked) {
       :host { left: 1.5rem; right: 1.5rem; }

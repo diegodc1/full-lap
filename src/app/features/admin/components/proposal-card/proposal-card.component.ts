@@ -43,6 +43,7 @@ export class ProposalCardComponent implements OnInit {
   readonly divergences = computed(() => proposalDivergences(this.proposal()));
   readonly compare = computed(() => hasManySources(this.proposal()) && !!this.choice());
   readonly isNew = computed(() => this.proposal().action === 'NEW');
+  readonly cardClass = computed(() => `card ${((this.proposal().action as string | undefined) ?? '').toLowerCase()}`);
   readonly name = signal('');
 
   ngOnInit(): void {

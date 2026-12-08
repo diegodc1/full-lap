@@ -117,7 +117,7 @@ function sessionKeys(p: Proposal): string[] {
 /** The `n`th session of a type, for `session:RACE#1`. */
 function sessionAt(snapshot: EventSnapshot, field: string): SessionSnapshot | undefined {
   const [type, n] = field.slice(SESSION.length).split('#');
-  return snapshot.sessions.filter(s => s.type === type)[Number(n) - 1];
+  return (snapshot.sessions ?? []).filter(s => s.type === type)[Number(n) - 1];
 }
 
 function shown(values: Record<string, string | null>): Record<string, string | null> {
