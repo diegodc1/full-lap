@@ -12,13 +12,12 @@
     </div>
   }
   @default {
-    @if (categoryService.categories().length) {
+    @if (visible().length) {
       <div class="grid">
-        @for (category of categoryService.categories(); track category.categoryShort) {
+        @for (category of visible(); track category.categoryShort) {
           <app-card-category [name]="category.name" [categoryKey]="category.categoryShort"
             [imageUrl]="category.imageUrl" [color]="category.color" />
         }
-        <ng-content />
       </div>
     } @else {
       <div class="fl-empty">

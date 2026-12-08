@@ -3,7 +3,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideRouter } from '@angular/router';
 import { environment } from '../../../../environments/environment';
-import { CategoryGridComponent } from './category-grid.component';
+import { CategoryGridComponent, countGridColumns } from './category-grid.component';
 
 describe('CategoryGridComponent', () => {
   let fixture: ComponentFixture<CategoryGridComponent>;
@@ -51,5 +51,54 @@ describe('CategoryGridComponent', () => {
     backend.expectOne(url).flush([]);
     fixture.detectChanges();
     expect(page().textContent).toContain('Nenhuma categoria disponível');
+  });
+
+  describe('with a row limit', () => {
+    const many = Array.from({ length: 30 }, (_, i) => category(`Cat ${i}`, `C${i}`));
+    const cards = () => page().querySelectorAll('app-card-category').length;
+
+    beforeEach(() => {
+      fixture.componentRef.setInput('maxRows', 2);
+      backend.expectOne(url).flush(many);
+      fixture.detectChanges();
+    });
+
+    it('shows only whole rows: columns times rows, never a partial row', () => {
+      for (const width of ['1200px', '800px', '380px']) {
+        page().style.width = width;
+        fixture.componentInstance.measure();
+        fixture.detectChanges();
+        const columns = countGridColumns(getComputedStyle(page().querySelector('.grid')!).gridTemplateColumns);
+        expect(fixture.componentInstance.columns()).toBe(columns);
+        expect(cards()).toBe(Math.min(30, columns * 2));
+      }
+    });
+
+    it('keeps the API order', () => {
+      fixture.componentInstance.columns.set(3);
+      fixture.detectChanges();
+      const links = Array.from(page().querySelectorAll('a')).map(a => a.getAttribute('href'));
+      expect(links).toEqual(many.slice(0, 6).map(c => `/categories/${c.categoryShort}`));
+    });
+
+    it('shows every category when there is no limit', () => {
+      fixture.componentRef.setInput('maxRows', null);
+      fixture.detectChanges();
+      expect(cards()).toBe(30);
+    });
+
+    it('shows them all when there are fewer than two rows', () => {
+      fixture.componentInstance.columns.set(20);
+      fixture.detectChanges();
+      expect(cards()).toBe(30);
+    });
+  });
+});
+
+describe('countGridColumns', () => {
+  it('counts the tracks of a computed template', () => {
+    expect(countGridColumns('176px 176px 176px')).toBe(3);
+    expect(countGridColumns('  ')).toBe(0);
+    expect(countGridColumns('none')).toBe(0);
   });
 });
