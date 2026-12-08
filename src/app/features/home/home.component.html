@@ -44,13 +44,13 @@
   </section>
 
   <section>
-    <app-section-header [level]="1" heading="Categorias" subtitle="Acompanhe as principais categorias do mundo" />
-    <app-category-grid>
-      <a class="more" [routerLink]="['/categories']">
-        <span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span>
+    <app-section-header [level]="1" heading="Categorias" subtitle="Acompanhe as principais categorias do mundo">
+      <a class="fl-btn" [routerLink]="['/categories']">
         Ver todas as categorias
+        <span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span>
       </a>
-    </app-category-grid>
+    </app-section-header>
+    <app-category-grid [maxRows]="2" />
   </section>
 
   <section>
