@@ -27,6 +27,18 @@ describe('CircuitFormComponent', () => {
     expect(form.controls.infoSourceUrl.invalid).toBeTrue();
   });
 
+  it('accepts the same record times as the API', () => {
+    const time = form.controls.lapRecordTime;
+    for (const ok of ['', '1:10', '1:10.540', '1:10.5401', '1:00:10.5', '58.2']) {
+      time.setValue(ok);
+      expect(time.valid).withContext(ok).toBeTrue();
+    }
+    for (const bad of ['70 segundos', '1:10.54012', '1:10.', '1:2:3:4']) {
+      time.setValue(bad);
+      expect(time.invalid).withContext(bad).toBeTrue();
+    }
+  });
+
   it('sends the new fields, with blanks as null', () => {
     let sent: CircuitRequest | undefined;
     fixture.componentInstance.save.subscribe(value => (sent = value));

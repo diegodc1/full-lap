@@ -4,10 +4,10 @@ import { InputTextModule } from 'primeng/inputtext';
 import { TextareaModule } from 'primeng/textarea';
 import { ImageUploadComponent } from '../../components/image-upload/image-upload.component';
 import { AdminCircuit, CircuitRequest } from '../../models/admin.model';
-import { emptyToNull, webUrl } from '../../models/admin-format';
+import { emptyToNull, notFutureDate, todayInBrazil, webUrlValidator } from '../../models/admin-format';
 import { circuitImageUrl } from '../../../../utils/circuit-image.utils';
 
-const LAP_TIME = /^(\d{1,2}:)?\d{1,2}\.\d{1,3}$/;
+const LAP_TIME = /^$|^(\d{1,2}:){0,2}\d{1,2}(\.\d{1,4})?$/;
 
 @Component({
   selector: 'app-circuit-form',
@@ -83,14 +83,15 @@ const LAP_TIME = /^(\d{1,2}:)?\d{1,2}\.\d{1,3}$/;
       </label>
       <label class="field">
         <span>Atualizado em</span>
-        <input pInputText type="date" formControlName="infoUpdatedAt" />
+        <input pInputText type="date" [max]="today" formControlName="infoUpdatedAt" />
+        @if (form.controls.infoUpdatedAt.invalid) { <small class="err">Data não pode ser futura.</small> }
       </label>
       <label class="field full">
         <span>Link da fonte</span>
         <input pInputText type="url" formControlName="infoSourceUrl" placeholder="https://..." />
         @if (form.controls.infoSourceUrl.invalid) { <small class="err">Use um endereço http ou https.</small> }
       </label>
-      @if (form.invalid && form.touched) { <small class="err full">Confira os campos: extensão positiva, 1 a 200 curvas, anos entre 1900 e 2100, coordenadas, tempo e link.</small> }
+      @if (form.invalid && form.touched) { <small class="err full">Confira os campos: extensão positiva, 1 a 200 curvas, anos entre 1900 e 2100, coordenadas, tempo, data e link.</small> }
       <div class="foot">
         <button type="button" class="cancel" (click)="cancel.emit()">Cancelar</button>
         <button type="submit" class="submit" [disabled]="saving()">
@@ -108,25 +109,26 @@ export class CircuitFormComponent implements OnInit {
   readonly cancel = output<void>();
 
   readonly imageUrl = circuitImageUrl;
+  readonly today = todayInBrazil();
 
   readonly form = inject(FormBuilder).group({
     name: ['', [Validators.required, Validators.maxLength(200)]],
-    city: ['', Validators.maxLength(100)],
-    country: [''],
+    city: ['', Validators.maxLength(120)],
+    country: ['', Validators.maxLength(120)],
     latitude: [null as number | null, [Validators.min(-90), Validators.max(90)]],
     longitude: [null as number | null, [Validators.min(-180), Validators.max(180)]],
     length: [null as number | null, Validators.min(0.001)],
     qtdCurves: [null as number | null, [Validators.min(1), Validators.max(200)]],
     yearInauguration: [null as number | null, [Validators.min(1900), Validators.max(2100)]],
     pathImage: [null as string | null],
-    description: [''],
+    description: ['', Validators.maxLength(2000)],
     lapRecordTime: ['', [Validators.maxLength(20), Validators.pattern(LAP_TIME)]],
-    lapRecordDriver: ['', Validators.maxLength(100)],
+    lapRecordDriver: ['', Validators.maxLength(120)],
     lapRecordYear: [null as number | null, [Validators.min(1900), Validators.max(2100)]],
-    lapRecordCategory: ['', Validators.maxLength(60)],
-    infoSourceName: ['', Validators.maxLength(100)],
-    infoSourceUrl: ['', [Validators.maxLength(500), webUrl]],
-    infoUpdatedAt: [''],
+    lapRecordCategory: ['', Validators.maxLength(120)],
+    infoSourceName: ['', Validators.maxLength(200)],
+    infoSourceUrl: ['', [Validators.maxLength(500), webUrlValidator]],
+    infoUpdatedAt: ['', notFutureDate],
   });
 
   ngOnInit(): void {
