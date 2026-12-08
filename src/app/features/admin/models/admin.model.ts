@@ -54,6 +54,16 @@ export interface AdminCircuit extends AdminRecord {
   qtdCurves: number | null;
   country: string | null;
   pathImage: string | null;
+  city?: string | null;
+  latitude?: number | null;
+  longitude?: number | null;
+  lapRecordTime?: string | null;
+  lapRecordDriver?: string | null;
+  lapRecordYear?: number | null;
+  lapRecordCategory?: string | null;
+  infoSourceName?: string | null;
+  infoSourceUrl?: string | null;
+  infoUpdatedAt?: string | null;
 }
 
 export type CircuitRequest = Omit<AdminCircuit, keyof AdminRecord>;

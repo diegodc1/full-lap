@@ -4,7 +4,10 @@ import { InputTextModule } from 'primeng/inputtext';
 import { TextareaModule } from 'primeng/textarea';
 import { ImageUploadComponent } from '../../components/image-upload/image-upload.component';
 import { AdminCircuit, CircuitRequest } from '../../models/admin.model';
-import { emptyToNull } from '../../models/admin-format';
+import { emptyToNull, webUrl } from '../../models/admin-format';
+import { circuitImageUrl } from '../../../../utils/circuit-image.utils';
+
+const LAP_TIME = /^(\d{1,2}:)?\d{1,2}\.\d{1,3}$/;
 
 @Component({
   selector: 'app-circuit-form',
@@ -18,8 +21,22 @@ import { emptyToNull } from '../../models/admin-format';
         @if (form.controls.name.invalid && form.controls.name.touched) { <small class="err">Informe o nome.</small> }
       </label>
       <label class="field">
+        <span>Cidade</span>
+        <input pInputText formControlName="city" placeholder="São Paulo" />
+      </label>
+      <label class="field">
         <span>País</span>
         <input pInputText formControlName="country" placeholder="Brasil" />
+      </label>
+      <label class="field">
+        <span>Latitude</span>
+        <input pInputText type="number" step="any" min="-90" max="90" formControlName="latitude" placeholder="-23.7036" />
+        @if (form.controls.latitude.invalid) { <small class="err">Entre -90 e 90.</small> }
+      </label>
+      <label class="field">
+        <span>Longitude</span>
+        <input pInputText type="number" step="any" min="-180" max="180" formControlName="longitude" placeholder="-46.6997" />
+        @if (form.controls.longitude.invalid) { <small class="err">Entre -180 e 180.</small> }
       </label>
       <label class="field">
         <span>Extensão (km)</span>
@@ -35,13 +52,45 @@ import { emptyToNull } from '../../models/admin-format';
       </label>
       <div class="field full">
         <span>Imagem do traçado</span>
-        <app-image-upload formControlName="pathImage" label="Imagem do traçado" />
+        <app-image-upload formControlName="pathImage" label="Imagem do traçado" [srcOf]="imageUrl" />
       </div>
       <label class="field full">
         <span>Descrição</span>
         <textarea pTextarea formControlName="description" rows="3"></textarea>
       </label>
-      @if (form.invalid && form.touched) { <small class="err full">Confira os números: extensão positiva, 1 a 200 curvas, ano entre 1900 e 2100.</small> }
+      <h3 class="section">Recorde da volta</h3>
+      <label class="field">
+        <span>Tempo</span>
+        <input pInputText formControlName="lapRecordTime" placeholder="1:10.540" />
+        @if (form.controls.lapRecordTime.invalid) { <small class="err">Use m:ss.mmm, como 1:10.540.</small> }
+      </label>
+      <label class="field">
+        <span>Piloto</span>
+        <input pInputText formControlName="lapRecordDriver" placeholder="Valtteri Bottas" />
+      </label>
+      <label class="field">
+        <span>Ano</span>
+        <input pInputText type="number" min="1900" max="2100" formControlName="lapRecordYear" />
+      </label>
+      <label class="field">
+        <span>Categoria</span>
+        <input pInputText formControlName="lapRecordCategory" placeholder="Fórmula 1" />
+      </label>
+      <h3 class="section">Fonte das informações</h3>
+      <label class="field">
+        <span>Nome da fonte</span>
+        <input pInputText formControlName="infoSourceName" placeholder="Wikipedia" />
+      </label>
+      <label class="field">
+        <span>Atualizado em</span>
+        <input pInputText type="date" formControlName="infoUpdatedAt" />
+      </label>
+      <label class="field full">
+        <span>Link da fonte</span>
+        <input pInputText type="url" formControlName="infoSourceUrl" placeholder="https://..." />
+        @if (form.controls.infoSourceUrl.invalid) { <small class="err">Use um endereço http ou https.</small> }
+      </label>
+      @if (form.invalid && form.touched) { <small class="err full">Confira os campos: extensão positiva, 1 a 200 curvas, anos entre 1900 e 2100, coordenadas, tempo e link.</small> }
       <div class="foot">
         <button type="button" class="cancel" (click)="cancel.emit()">Cancelar</button>
         <button type="submit" class="submit" [disabled]="saving()">
@@ -58,14 +107,26 @@ export class CircuitFormComponent implements OnInit {
   readonly save = output<CircuitRequest>();
   readonly cancel = output<void>();
 
+  readonly imageUrl = circuitImageUrl;
+
   readonly form = inject(FormBuilder).group({
     name: ['', [Validators.required, Validators.maxLength(200)]],
+    city: ['', Validators.maxLength(100)],
     country: [''],
+    latitude: [null as number | null, [Validators.min(-90), Validators.max(90)]],
+    longitude: [null as number | null, [Validators.min(-180), Validators.max(180)]],
     length: [null as number | null, Validators.min(0.001)],
     qtdCurves: [null as number | null, [Validators.min(1), Validators.max(200)]],
     yearInauguration: [null as number | null, [Validators.min(1900), Validators.max(2100)]],
     pathImage: [null as string | null],
     description: [''],
+    lapRecordTime: ['', [Validators.maxLength(20), Validators.pattern(LAP_TIME)]],
+    lapRecordDriver: ['', Validators.maxLength(100)],
+    lapRecordYear: [null as number | null, [Validators.min(1900), Validators.max(2100)]],
+    lapRecordCategory: ['', Validators.maxLength(60)],
+    infoSourceName: ['', Validators.maxLength(100)],
+    infoSourceUrl: ['', [Validators.maxLength(500), webUrl]],
+    infoUpdatedAt: [''],
   });
 
   ngOnInit(): void {
@@ -81,12 +142,22 @@ export class CircuitFormComponent implements OnInit {
     const v = this.form.getRawValue();
     this.save.emit({
       name: (v.name ?? '').trim(),
+      city: emptyToNull(v.city),
       country: emptyToNull(v.country),
+      latitude: v.latitude,
+      longitude: v.longitude,
       length: v.length,
       qtdCurves: v.qtdCurves,
       yearInauguration: v.yearInauguration,
       pathImage: v.pathImage,
       description: emptyToNull(v.description),
+      lapRecordTime: emptyToNull(v.lapRecordTime),
+      lapRecordDriver: emptyToNull(v.lapRecordDriver),
+      lapRecordYear: v.lapRecordYear,
+      lapRecordCategory: emptyToNull(v.lapRecordCategory),
+      infoSourceName: emptyToNull(v.infoSourceName),
+      infoSourceUrl: emptyToNull(v.infoSourceUrl),
+      infoUpdatedAt: emptyToNull(v.infoUpdatedAt),
     });
   }
 }

@@ -44,11 +44,12 @@ export class ImageUploadComponent implements ControlValueAccessor {
   private readonly api = inject(AdminApiService);
 
   readonly label = input('Imagem');
+  readonly srcOf = input<(value: string | null) => string | null>(imageSrc);
   readonly value = signal<string | null>(null);
   readonly uploading = signal(false);
   readonly disabled = signal(false);
   readonly error = signal('');
-  readonly src = computed(() => imageSrc(this.value()));
+  readonly src = computed(() => this.srcOf()(this.value()));
   readonly accept = ACCEPTED.join(',');
 
   private onChange: (value: string | null) => void = () => undefined;
