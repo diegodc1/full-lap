@@ -12,8 +12,8 @@
     </div>
   }
   @default {
-    @if (visible().length) {
-      <div class="grid">
+    @if (categoryService.categories().length) {
+      <div class="grid" [class.measuring]="!visible().length">
         @for (category of visible(); track category.categoryShort) {
           <app-card-category [name]="category.name" [categoryKey]="category.categoryShort"
             [imageUrl]="category.imageUrl" [color]="category.color" />

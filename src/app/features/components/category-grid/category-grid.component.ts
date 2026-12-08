@@ -1,4 +1,4 @@
-import { afterNextRender, Component, computed, DestroyRef, ElementRef, inject, input, OnInit, signal } from '@angular/core';
+import { afterNextRender, Component, computed, DestroyRef, effect, ElementRef, inject, Injector, input, OnInit, signal } from '@angular/core';
 import { CategoryService } from '../../../services/category.service';
 import { CardCategoryComponent } from '../../home/components/card-category/card-category.component';
 
@@ -33,9 +33,12 @@ export class CategoryGridComponent implements OnInit {
     const all = this.categoryService.categories();
     const rows = this.maxRows();
     const cols = this.columns();
-    return rows && cols ? all.slice(0, rows * cols) : all;
+    if (!rows) return all;
+    // Until the column count is measured, show no card: the first painted frame is already the final one.
+    return cols ? all.slice(0, rows * cols) : [];
   });
 
+  private readonly injector = inject(Injector);
   private stop = () => {};
 
   constructor() {
@@ -45,6 +48,11 @@ export class CategoryGridComponent implements OnInit {
       observer.observe(this.host.nativeElement);
       this.stop = () => observer.disconnect();
       this.measure();
+    });
+    // The grid only exists once the categories have loaded: measure again right after it is rendered.
+    effect(() => {
+      this.categoryService.categories();
+      afterNextRender(() => this.measure(), { injector: this.injector });
     });
     inject(DestroyRef).onDestroy(() => this.stop());
   }

@@ -74,6 +74,13 @@ describe('CategoryGridComponent', () => {
       }
     });
 
+    it('shows no card before the columns are measured', () => {
+      fixture.componentInstance.columns.set(0);
+      fixture.detectChanges();
+      expect(cards()).toBe(0);
+      expect(page().querySelector('.grid')).toBeTruthy();
+    });
+
     it('keeps the API order', () => {
       fixture.componentInstance.columns.set(3);
       fixture.detectChanges();
@@ -87,7 +94,7 @@ describe('CategoryGridComponent', () => {
       expect(cards()).toBe(30);
     });
 
-    it('shows them all when there are fewer than two rows', () => {
+    it('shows them all when two rows hold every category', () => {
       fixture.componentInstance.columns.set(20);
       fixture.detectChanges();
       expect(cards()).toBe(30);
