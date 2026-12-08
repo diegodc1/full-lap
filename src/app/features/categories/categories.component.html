@@ -1,29 +1,42 @@
 <div class="page">
-  <header class="head hero fl-dark">
-    @if ((selectedCategory | categoryImage: selectedCategoryImageUrl) || genericImage; as photo) {
-      <img class="hero-photo" [src]="photo" (error)="onPhotoError($event)" alt="" aria-hidden="true">
-    }
-    <h1 class="title">{{nameCategorySelected}}</h1>
-    <p class="sub">Acompanhe todo o calendário da {{nameCategorySelected}} - {{selectedSeasonYear}}</p>
-    <span class="note">*Datas, horários e locais sujeitos a alterações</span>
-  </header>
+  <a class="back" routerLink="/categories">
+    <span class="material-symbols-rounded" aria-hidden="true">arrow_back</span>
+    Todas as categorias
+  </a>
 
-  <div class="layout">
-    <div class="races">
-      <app-category-content [categoryKey]="selectedCategory" (seasonYearChange)="onSeasonYearChange($event)"></app-category-content>
+  @if (isUnknownCategory) {
+    <div class="fl-empty" role="alert">
+      <span class="material-symbols-rounded" aria-hidden="true">search_off</span>
+      Categoria não encontrada
+      <a class="fl-btn" routerLink="/categories">Ver todas as categorias</a>
     </div>
-
-    <aside class="side">
-      <app-driver-standings [categoryKey]="selectedCategory" [seasonYear]="selectedSeasonYear"></app-driver-standings>
-      @if (newsList.length) {
-        <div class="news">
-          <h2 class="news-title">Notícias</h2>
-          <app-news-card *ngFor="let news of newsList" [compact]="true"
-            [title]="news.title" [description]="news.summary" [imageUrl]="news.imageUrl"
-            [readMoreLink]="news.link" [category]="nameCategorySelected" [source]="news.source" [newsUrl]="news.link">
-          </app-news-card>
-        </div>
+  } @else {
+    <header class="head hero fl-dark">
+      @if ((selectedCategory | categoryImage: selectedCategoryImageUrl) || genericImage; as photo) {
+        <img class="hero-photo" [src]="photo" (error)="onPhotoError($event)" alt="" aria-hidden="true">
       }
-    </aside>
-  </div>
+      <h1 class="title">{{nameCategorySelected}}</h1>
+      <p class="sub">Acompanhe todo o calendário da {{nameCategorySelected}} - {{selectedSeasonYear}}</p>
+      <span class="note">*Datas, horários e locais sujeitos a alterações</span>
+    </header>
+
+    <div class="layout">
+      <div class="races">
+        <app-category-content [categoryKey]="selectedCategory" (seasonYearChange)="onSeasonYearChange($event)"></app-category-content>
+      </div>
+
+      <aside class="side">
+        <app-driver-standings [categoryKey]="selectedCategory" [seasonYear]="selectedSeasonYear"></app-driver-standings>
+        @if (newsList.length) {
+          <div class="news">
+            <h2 class="news-title">Notícias</h2>
+            <app-news-card *ngFor="let news of newsList" [compact]="true"
+              [title]="news.title" [description]="news.summary" [imageUrl]="news.imageUrl"
+              [readMoreLink]="news.link" [category]="nameCategorySelected" [source]="news.source" [newsUrl]="news.link">
+            </app-news-card>
+          </div>
+        }
+      </aside>
+    </div>
+  }
 </div>

@@ -83,12 +83,7 @@ export class SubHeaderComponent implements OnInit, OnDestroy {
       this.categoryService.selectCategory(categoryValue, categoryLabel);
     }
     
-    // Navega para a página de categorias com o parâmetro
-    if (categoryValue) {
-      this.router.navigate(['/categories'], { queryParams: { categoria: categoryValue } });
-    } else {
-      this.router.navigate(['/categories']);
-    }
+    this.router.navigate(categoryValue ? ['/categories', categoryValue] : ['/categories']);
   }
 
   getCurrentCategoryLabel(): string {
@@ -146,7 +141,7 @@ export class SubHeaderComponent implements OnInit, OnDestroy {
   }
 
   checkCurrentRoute() {
-    this.isOnCategoriesPage = this.router.url.includes('/categories');
+    this.isOnCategoriesPage = this.router.url.startsWith('/categories/');
   }
 
   reveal(chip: HTMLElement): void {

@@ -1,7 +1,8 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CategoryContentComponent } from "./category-content/category-content.component";
 import { DriverStandingsComponent } from "./driver-standings/driver-standings.component";
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CategoryService, CategoryData } from '../../services/category.service';
 import { Subscription } from 'rxjs';
 import { NewsCardComponent } from '../components/news-card/news-card.component';
@@ -24,7 +25,8 @@ import { currentSeasonYear } from './season-years';
     DriverStandingsComponent,
     NewsCardComponent,
     CommonModule,
-    CategoryImagePipe
+    CategoryImagePipe,
+    RouterLink
   ],
   templateUrl: './categories.component.html',
   styleUrl: './categories.component.scss'
@@ -43,12 +45,15 @@ export class CategoriesComponent implements OnInit, OnDestroy {
     readonly categoryService: CategoryService,
     private newsService: NewsService
   ) {
-    this.route.queryParamMap.subscribe(params => {
-      const categoria = params.get('categoria');
-      if (categoria) {
-        this.categoryService.selectCategory(categoria);
-      }
+    this.route.paramMap.pipe(takeUntilDestroyed()).subscribe(params => {
+      const key = params.get('key');
+      if (key) this.categoryService.selectCategory(key);
     });
+  }
+
+  /** A shared link may name a category that was hidden or removed. */
+  get isUnknownCategory(): boolean {
+    return this.categoryService.status() === 'ready' && !this.categoryService.labelOf(this.selectedCategory);
   }
 
   ngOnInit(): void {

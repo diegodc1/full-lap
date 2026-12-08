@@ -1,0 +1,30 @@
+@switch (categoryService.status()) {
+  @case ('loading') {
+    <div class="grid" aria-busy="true">
+      @for (i of [1, 2, 3, 4]; track i) { <div class="fl-skeleton tile-skeleton"></div> }
+    </div>
+  }
+  @case ('error') {
+    <div class="fl-empty" role="alert">
+      <span class="material-symbols-rounded" aria-hidden="true">cloud_off</span>
+      Não foi possível carregar as categorias
+      <button type="button" class="fl-btn" (click)="categoryService.load()">Tentar de novo</button>
+    </div>
+  }
+  @default {
+    @if (categoryService.categories().length) {
+      <div class="grid">
+        @for (category of categoryService.categories(); track category.categoryShort) {
+          <app-card-category [name]="category.name" [categoryKey]="category.categoryShort"
+            [imageUrl]="category.imageUrl" [color]="category.color" />
+        }
+        <ng-content />
+      </div>
+    } @else {
+      <div class="fl-empty">
+        <span class="material-symbols-rounded" aria-hidden="true">category</span>
+        Nenhuma categoria disponível no momento
+      </div>
+    }
+  }
+}

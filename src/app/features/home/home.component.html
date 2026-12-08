@@ -45,32 +45,12 @@
 
   <section>
     <app-section-header [level]="1" heading="Categorias" subtitle="Acompanhe as principais categorias do mundo" />
-    @switch (categoryService.status()) {
-      @case ('loading') {
-        <div class="category-grid" aria-busy="true">
-          @for (i of [1, 2, 3, 4]; track i) { <div class="fl-skeleton tile-skeleton"></div> }
-        </div>
-      }
-      @case ('error') {
-        <div class="fl-empty" role="alert">
-          <span class="material-symbols-rounded" aria-hidden="true">cloud_off</span>
-          Não foi possível carregar as categorias
-          <button type="button" class="fl-btn" (click)="categoryService.load()">Tentar de novo</button>
-        </div>
-      }
-      @default {
-        <div class="category-grid">
-          @for (category of categoryService.categories(); track category.categoryShort) {
-            <app-card-category [name]="category.name" [categoryKey]="category.categoryShort"
-              [imageUrl]="category.imageUrl" [color]="category.color" />
-          }
-          <a class="more" [routerLink]="['/categories']">
-            <span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span>
-            Ver todas as categorias
-          </a>
-        </div>
-      }
-    }
+    <app-category-grid>
+      <a class="more" [routerLink]="['/categories']">
+        <span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span>
+        Ver todas as categorias
+      </a>
+    </app-category-grid>
   </section>
 
   <section>

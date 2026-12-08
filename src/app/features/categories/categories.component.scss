@@ -4,6 +4,24 @@
   padding-top: 0.5rem;
 }
 
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin-bottom: 0.75rem;
+  @include fl.label;
+  color: fl.$muted;
+  text-decoration: none;
+
+  .material-symbols-rounded {
+    font-size: 1.1rem;
+  }
+
+  &:hover {
+    color: fl.$orange;
+  }
+}
+
 .head {
   position: relative;
   display: flex;
