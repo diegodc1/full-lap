@@ -18,7 +18,7 @@ import { ACTION_ICONS, ACTION_LABELS } from '../../models/import-labels';
 })
 export class ActionTagComponent {
   readonly action = input.required<ProposalAction>();
-  readonly label = computed(() => ACTION_LABELS[this.action()]);
-  readonly icon = computed(() => ACTION_ICONS[this.action()]);
-  readonly tone = computed(() => `tag ${this.action().toLowerCase()}`);
+  readonly label = computed(() => ACTION_LABELS[this.action()] ?? this.action() ?? '');
+  readonly icon = computed(() => ACTION_ICONS[this.action()] ?? 'pi pi-info-circle');
+  readonly tone = computed(() => `tag ${(this.action() ?? '').toLowerCase()}`);
 }

@@ -123,4 +123,49 @@ describe('AdminDashboardComponent confirm bar', () => {
     expect(messages.add).toHaveBeenCalledWith(jasmine.objectContaining({ severity: 'error', summary: 'Nada foi gravado' }));
     expect(confirmButton().disabled).toBeFalse();
   });
+
+  it('keeps summary counts and Confirmar working even when a proposal lacks confidence or session time', () => {
+    api.decide.and.returnValue(of(undefined));
+    const malformed: Proposal = {
+      ...proposal(7),
+      category: 'IMSA',
+      after: {
+        name: 'Sebring 12h',
+        location: 'Sebring',
+        dateInitial: '2027-03-15',
+        dateFinal: '2027-03-16',
+        sessions: [
+          { name: 'Corrida', type: 'RACE', datetime: null as unknown as string },
+          { name: 'Classificação', type: 'QUALIFYING', datetime: '2027-03-14' },
+        ],
+      },
+      sources: [
+        {
+          sourceKey: 'official:imsa',
+          label: 'Site oficial',
+          url: null,
+          confidence: undefined as unknown as 'HIGH',
+          fetchedAt: '2026-12-08T00:00:00Z',
+          snapshot: null,
+        },
+      ],
+    };
+    api.pendingProposals.and.returnValue(of([proposal(1), malformed]));
+
+    fixture.componentInstance.reload();
+    fixture.detectChanges();
+
+    expect(page.querySelector('app-review-summary .total .value')?.textContent?.trim()).toBe('2');
+
+    clickAtCentre(page.querySelector('.bulk-approve')!);
+    expect(confirmButton().textContent?.trim()).toBe('Confirmar (1)');
+    expect(confirmButton().disabled).toBeFalse();
+
+    clickAtCentre(confirmButton());
+    const save = Array.from(document.querySelectorAll<HTMLButtonElement>('.p-dialog button')).find(b => /gravar/i.test(b.textContent ?? ''));
+    expect(save).withContext('the summary dialog opens even with incomplete proposal metadata').toBeDefined();
+    save!.click();
+    fixture.detectChanges();
+    expect(api.decide).toHaveBeenCalledOnceWith({ approve: [{ id: 'p1' }], reject: [] });
+  });
 });

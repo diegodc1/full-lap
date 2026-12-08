@@ -28,9 +28,12 @@ const WHEN = new Intl.DateTimeFormat('pt-BR', {
 export class RunHistoryComponent {
   readonly runs = input.required<ImportRun[]>();
 
-  readonly statusLabel = (s: RunStatus) => RUN_STATUS_LABELS[s];
-  readonly severity = (s: RunStatus) => SEVERITY[s];
+  readonly statusLabel = (s: RunStatus) => RUN_STATUS_LABELS[s] ?? s ?? '';
+  readonly severity = (s: RunStatus) => SEVERITY[s] ?? 'info';
   readonly searched = (run: ImportRun) =>
     run.categories?.length ? run.categories.map(c => categoryLabel(c)).join(', ') : run.source;
-  readonly when = (instant: string) => WHEN.format(new Date(instant));
+  readonly when = (instant: string) => {
+    const d = instant ? new Date(instant) : null;
+    return d && !Number.isNaN(d.getTime()) ? WHEN.format(d) : '';
+  };
 }
