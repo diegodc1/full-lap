@@ -1,0 +1,58 @@
+@let p = proposal();
+<article class="panel" [attr.aria-labelledby]="'sp-' + p.id">
+  <header class="head">
+    <div class="titles">
+      <h3 class="title" [id]="'sp-' + p.id">{{ kinds[p.kind] }} · {{ p.seasonYear }}</h3>
+      <p class="meta">
+        <span><i class="pi pi-globe" aria-hidden="true"></i>Fonte:
+          @if (sourceLink(); as url) {
+            <a [href]="url" target="_blank" rel="noopener noreferrer">{{ p.source }} <i class="pi pi-external-link" aria-hidden="true"></i></a>
+          } @else {
+            {{ p.source }}
+          }
+        </span>
+        <span><i class="pi pi-clock" aria-hidden="true"></i>Lida em {{ p.createdAt | date: 'dd/MM HH:mm' : '-0300' }}</span>
+        @if (p.before.length === 0) {
+          <span class="first">Primeira tabela da temporada</span>
+        }
+      </p>
+    </div>
+  </header>
+
+  @if (lines().length > 0) {
+    <div class="diff" role="table" [attr.aria-label]="'Mudanças em ' + kinds[p.kind]" [class.with-team]="withTeams()">
+      <div class="row heading" role="row">
+        <span role="columnheader">Pos</span>
+        <span role="columnheader">Nome</span>
+        @if (withTeams()) {
+          <span role="columnheader">Equipe</span>
+        }
+        <span role="columnheader" class="num">Pts</span>
+      </div>
+      @for (line of lines(); track line.type + line.name) {
+        <div class="row" role="row" [class]="line.type.toLowerCase()">
+          <span role="cell" class="pos">{{ line.position }}</span>
+          <span role="cell" class="name">
+            <span class="tag">{{ changeLabels[line.type] }}</span>{{ line.name }}
+          </span>
+          @if (withTeams()) {
+            <span role="cell" class="team">{{ line.team }}</span>
+          }
+          <span role="cell" class="num">{{ line.points }}</span>
+        </div>
+      }
+    </div>
+  }
+  @if (unchanged() > 0) {
+    <p class="same">{{ unchanged() }} {{ unchanged() === 1 ? 'linha continua igual' : 'linhas continuam iguais' }}.</p>
+  }
+
+  <div class="actions">
+    <button type="button" class="reject-btn" [disabled]="busy()" (click)="reject.emit()">
+      <i class="pi pi-times" aria-hidden="true"></i>Rejeitar
+    </button>
+    <button type="button" class="approve-btn" [disabled]="busy()" (click)="approve.emit()">
+      <i [class]="busy() ? 'pi pi-spin pi-spinner' : 'pi pi-check'" aria-hidden="true"></i>Aprovar
+    </button>
+  </div>
+</article>

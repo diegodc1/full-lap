@@ -34,6 +34,10 @@ export const ADMIN_ROUTES: Routes = [
         loadComponent: () => import('./dashboard/admin-dashboard.component').then(m => m.AdminDashboardComponent),
       },
       {
+        path: 'classificacoes',
+        loadComponent: () => import('./pages/standings/standings-page.component').then(m => m.StandingsPageComponent),
+      },
+      {
         path: 'categorias',
         loadComponent: () => import('./pages/categories/categories-page.component').then(m => m.CategoriesPageComponent),
       },

@@ -7,6 +7,8 @@ export interface StandingDrivers {
   position: number;
   teamName: string;
   points: number;
+  sourceName?: string | null;
+  sourceUrl?: string | null;
   category: Category;
   season: Season;
 }

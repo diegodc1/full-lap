@@ -1,74 +1,68 @@
 <div class="standings-container">
   <div class="standings-header">
-    <h3 class="standings-title">Classificação de Pilotos</h3>
+    <h3 class="standings-title">{{ tabs.length > 1 ? 'Classificação' : 'Classificação de Pilotos' }}</h3>
     <span class="standings-subtitle">Temporada {{ seasonYear }}</span>
   </div>
 
-  <!-- Loading State -->
-  <div *ngIf="isLoading" class="loading-container" aria-busy="true" aria-label="Carregando classificação">
-    <div class="loading-spinner"></div>
-    <span class="loading-text">Carregando classificação...</span>
-  </div>
-
-  <!-- Error State -->
-  <div *ngIf="errorMessage && !isLoading" class="error-container">
-    <span class="material-symbols-rounded state-icon" aria-hidden="true">error</span>
-    <span class="error-text">{{ errorMessage }}</span>
-  </div>
-
-  <!-- No Data State -->
-  <div *ngIf="!isLoading && driverStandings.length === 0 && !errorMessage" class="no-data-container">
-    <span class="material-symbols-rounded state-icon" aria-hidden="true">leaderboard</span>
-    <span class="no-data-text">Nenhum dado de classificação disponível</span>
-  </div>
-
-  <div *ngIf="!isLoading && driverStandings.length > 0" class="standings-table">
-    <div class="table-header">
-      <div class="header-position">Pos</div>
-      <div class="header-driver">Piloto</div>
-      <div class="header-points">Pts</div>
+  @if (isLoading) {
+    <div class="loading-container" aria-busy="true" aria-label="Carregando classificação">
+      <div class="loading-spinner"></div>
+      <span class="loading-text">Carregando classificação...</span>
     </div>
-
-    <div class="table-body">
-      <div 
-        *ngFor="let driver of driverStandings; let i = index" 
-        class="table-row"
-        [ngClass]="{
-          'position-1': driver.position === 1,
-          'position-2': driver.position === 2,
-          'position-3': driver.position === 3,
-          'top-10': driver.position <= 10
-        }">
-        
-      <div class="row-position">
-        <span 
-          class="position-number"
-          [ngClass]="{
-            'gold': driver.position === 1,
-            'silver': driver.position === 2,
-            'bronze': driver.position === 3
-          }"
-         >
-          {{ driver.position }}<span class="dot">.</span>
-        </span>
+  } @else if (errorMessage) {
+    <div class="error-container">
+      <span class="material-symbols-rounded state-icon" aria-hidden="true">error</span>
+      <span class="error-text">{{ errorMessage }}</span>
+    </div>
+  } @else {
+    @if (tabs.length > 1) {
+      <div class="fl-segmented tabs" role="group" aria-label="Classificação">
+        @for (tab of tabs; track tab) {
+          <button type="button" [attr.aria-pressed]="selected === tab" (click)="select(tab)">{{ labels[tab].tab }}</button>
+        }
       </div>
+    }
 
-        
-        <div class="row-driver">
-          <div class="driver-info">
-            <span class="driver-name">{{driver.driverName}}</span>
-            <span *ngIf="driver.teamName && driver.teamName !== 'N/A'" class="team-name">{{driver.teamName}}</span>
-          </div>
+    @if (current.rows.length === 0) {
+      <div class="no-data-container">
+        <span class="material-symbols-rounded state-icon" aria-hidden="true">leaderboard</span>
+        <span class="no-data-text">Nenhum dado de classificação disponível</span>
+      </div>
+    } @else {
+      <div class="standings-table">
+        <div class="table-header">
+          <div class="header-position">Pos</div>
+          <div class="header-driver">{{ labels[selected].column }}</div>
+          <div class="header-points">Pts</div>
         </div>
-        
-        <div class="row-points">
-          <span class="points-value">{{driver.points}}</span>
+
+        <div class="table-body">
+          @for (row of current.rows; track row.position + row.name) {
+            <div class="table-row" [class.position-1]="row.position === 1">
+              <div class="row-position">
+                <span class="position-number" [class.gold]="row.position === 1" [class.silver]="row.position === 2"
+                  [class.bronze]="row.position === 3">{{ row.position }}<span class="dot">.</span></span>
+              </div>
+              <div class="row-driver">
+                <div class="driver-info">
+                  <span class="driver-name">{{ row.name }}</span>
+                  @if (row.detail) {
+                    <span class="team-name">{{ row.detail }}</span>
+                  }
+                </div>
+              </div>
+              <div class="row-points">
+                <span class="points-value">{{ row.points ?? '–' }}</span>
+              </div>
+            </div>
+          }
         </div>
       </div>
-    </div>
-  </div>
 
-  <div *ngIf="!isLoading && driverStandings.length > 0" class="standings-footer">
-    <span class="footer-note">*Classificação atualizada após a última corrida</span>
-  </div>
+      <div class="standings-footer">
+        <span class="footer-note">*Classificação atualizada após a última corrida</span>
+        <app-source-credit [source]="current.source" />
+      </div>
+    }
+  }
 </div>

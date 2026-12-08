@@ -1,7 +1,8 @@
 import { Component, computed, input } from '@angular/core';
 import { TagModule } from 'primeng/tag';
 import { ProposalSource } from '../../models/import.model';
-import { CONFIDENCE_LABELS, isWebUrl } from '../../models/sources';
+import { CONFIDENCE_LABELS } from '../../models/sources';
+import { webUrl } from '../../../../utils/source.utils';
 
 const SEVERITY = { HIGH: 'success', MEDIUM: 'warn', LOW: 'danger' } as const;
 
@@ -28,7 +29,7 @@ const SEVERITY = { HIGH: 'success', MEDIUM: 'warn', LOW: 'danger' } as const;
 })
 export class SourceBadgeComponent {
   readonly source = input.required<ProposalSource>();
-  readonly link = computed(() => (isWebUrl(this.source().url) ? this.source().url : null));
+  readonly link = computed(() => webUrl(this.source().url)?.href ?? null);
   readonly confidence = computed(() => CONFIDENCE_LABELS[this.source().confidence].toLowerCase());
   readonly severity = computed(() => SEVERITY[this.source().confidence]);
 }

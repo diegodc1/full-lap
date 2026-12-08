@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, computed, signal } from '@angular/core';
 import { CategoryContentComponent } from "./category-content/category-content.component";
 import { DriverStandingsComponent } from "./driver-standings/driver-standings.component";
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -15,6 +15,9 @@ import {
   GENERIC_CATEGORY_IMAGE,
 } from '../../shared/pipes/category-image.pipe';
 import { currentSeasonYear } from './season-years';
+import { SourceCreditComponent } from '../../shared/ui/source-credit/source-credit.component';
+import { officialSite, Source } from '../../utils/source.utils';
+import { Category } from '../../models/category.model';
 
 
 @Component({
@@ -26,7 +29,8 @@ import { currentSeasonYear } from './season-years';
     NewsCardComponent,
     CommonModule,
     CategoryImagePipe,
-    RouterLink
+    RouterLink,
+    SourceCreditComponent
   ],
   templateUrl: './categories.component.html',
   styleUrl: './categories.component.scss'
@@ -64,6 +68,7 @@ export class CategoriesComponent implements OnInit, OnDestroy {
     this.subscription.add(
       this.categoryService.selectedCategory$.subscribe((category: CategoryData) => {
         this.selectedCategory = category.value;
+        this.selectedKey.set(category.value);
         this.nameCategorySelected = category.label;
         this.loadNews();
       })
@@ -75,7 +80,18 @@ export class CategoriesComponent implements OnInit, OnDestroy {
   }
 
   get selectedCategoryImageUrl(): string | null | undefined {
-    return this.categoryService.categories().find(c => c.categoryShort === this.selectedCategory)?.imageUrl;
+    return this.selected?.imageUrl;
+  }
+
+  /** Computed, so the binding gets the same object until the category or its URLs change. */
+  readonly calendarSource = computed<Source | null>(() => officialSite(this.selectedCat()?.officialUrls));
+
+  private readonly selectedKey = signal('FORMULA1');
+  private readonly selectedCat = computed<Category | undefined>(() =>
+    this.categoryService.categories().find(c => c.categoryShort === this.selectedKey()));
+
+  private get selected(): Category | undefined {
+    return this.selectedCat();
   }
 
   onPhotoError(event: Event): void {
