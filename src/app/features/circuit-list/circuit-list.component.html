@@ -1,0 +1,43 @@
+<section class="page">
+  <app-section-header [level]="1" heading="Circuitos" subtitle="Traçado, recorde da volta e últimos vencedores de cada circuito" />
+
+  @switch (state()) {
+    @case ('loading') {
+      <div class="grid" aria-busy="true">
+        @for (i of [1, 2, 3, 4]; track i) { <div class="fl-skeleton tile-skeleton"></div> }
+      </div>
+    }
+    @case ('error') {
+      <div class="fl-empty" role="alert">
+        <span class="material-symbols-rounded" aria-hidden="true">cloud_off</span>
+        Não foi possível carregar os circuitos
+        <button type="button" class="fl-btn" (click)="load()">Tentar de novo</button>
+      </div>
+    }
+    @default {
+      @if (total()) {
+        <app-search-field [(value)]="query" label="Buscar circuito por nome, cidade ou país"
+          placeholder="Buscar circuito" />
+        <p class="count" role="status">
+          @if (visible().length) {
+            {{ visible().length }} de {{ total() }} circuitos
+          } @else {
+            Nenhum circuito encontrado para "{{ query().trim() }}"
+          }
+        </p>
+        @if (visible().length) {
+          <div class="grid">
+            @for (circuit of visible(); track circuit.slug) {
+              <app-circuit-card [circuit]="circuit" />
+            }
+          </div>
+        }
+      } @else {
+        <div class="fl-empty">
+          <span class="material-symbols-rounded" aria-hidden="true">route</span>
+          Nenhum circuito disponível no momento
+        </div>
+      }
+    }
+  }
+</section>

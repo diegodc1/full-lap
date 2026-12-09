@@ -1,5 +1,10 @@
 @use 'theme' as fl;
 
+// The host is left out of the layout, so a panel with nothing to show leaves no empty grid cell.
+:host {
+  display: contents;
+}
+
 .panel {
   @include fl.card;
   padding: 1.1rem;
@@ -70,34 +75,50 @@
   }
 }
 
+$media-height: clamp(12rem, 22vw, 18rem);
+
+.media,
+.details {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: 1rem;
+  align-items: start;
+}
+
 .photo,
 .layout {
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
   margin: 0;
+  min-width: 0;
 }
 
 .photo img {
   width: 100%;
-  aspect-ratio: 16 / 9;
+  height: $media-height;
   object-fit: cover;
   border-radius: fl.$radius-md;
   background: fl.$raised;
 }
 
 .track {
-  display: grid;
-  place-items: center;
+  height: $media-height;
   padding: 1rem;
   border-radius: fl.$radius-md;
   background: fl.$night;
 
   img {
     width: 100%;
-    height: 14rem;
+    height: 100%;
     object-fit: contain;
   }
+}
+
+.facts {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
 }
 
 .stats {
@@ -120,28 +141,6 @@
     font-size: 0.8rem;
     color: fl.$muted;
   }
-}
-
-.record {
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-  padding: 0.75rem 0.9rem;
-  border-radius: fl.$radius-md;
-  background: fl.$raised;
-  @include fl.edge;
-}
-
-.record-time {
-  font-size: 1.5rem;
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-  color: fl.$accent;
-}
-
-.record-detail {
-  font-size: 0.85rem;
-  color: fl.$text-soft;
 }
 
 .foot {

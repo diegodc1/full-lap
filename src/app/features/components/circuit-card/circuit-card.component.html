@@ -1,0 +1,20 @@
+<a class="tile" [routerLink]="['/circuits', slug()]">
+  <div class="picture" [class.layout]="!photo()">
+    @if (photo(); as p) {
+      <img [src]="p.src" alt="" loading="lazy" (error)="hidePhoto()" />
+    } @else if (layout(); as src) {
+      <img [src]="src" alt="" loading="lazy" (error)="layoutFailed()" />
+    } @else {
+      <span class="material-symbols-rounded" aria-hidden="true">route</span>
+    }
+  </div>
+  <div class="body">
+    <h2 class="name">{{ title() }}</h2>
+    @if (place()) {
+      <p class="place"><span class="material-symbols-rounded" aria-hidden="true">location_on</span>{{ place() }}</p>
+    }
+    @if (photo(); as p) {
+      <app-image-credit class="credit" [credit]="p" label="Foto" />
+    }
+  </div>
+</a>

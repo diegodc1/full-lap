@@ -1,0 +1,51 @@
+@use 'theme' as fl;
+
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: fl.$radius-md;
+  background: fl.$raised;
+  @include fl.edge;
+}
+
+.label {
+  @include fl.label;
+  color: fl.$muted;
+}
+
+.time {
+  font-size: 1.5rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: fl.$accent;
+}
+
+.detail {
+  font-size: 0.85rem;
+  color: fl.$text-soft;
+}
+
+.source {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  align-self: flex-start;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: fl.$accent;
+  text-decoration: none;
+
+  .material-symbols-rounded {
+    font-size: 0.95rem;
+  }
+
+  &:hover {
+    text-decoration: underline;
+  }
+
+  &:focus-visible {
+    @include fl.focus-ring;
+  }
+}

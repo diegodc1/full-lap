@@ -42,8 +42,8 @@ describe('CircuitPanelComponent', () => {
   it('shows city with country, the lap record and the source', () => {
     const el = render(FULL);
     expect(el.querySelector('.place')?.textContent).toContain('São Paulo, Brasil');
-    expect(el.querySelector('.record-time')?.textContent).toBe('1:10.540');
-    expect(el.querySelector('.record-detail')?.textContent).toBe('Valtteri Bottas · 2018 · Fórmula 1');
+    expect(el.querySelector('app-lap-record .time')?.textContent).toBe('1:10.540');
+    expect(el.querySelector('app-lap-record .detail')?.textContent).toBe('Valtteri Bottas · 2018 · Fórmula 1');
     const link = el.querySelector<HTMLAnchorElement>('.foot a');
     expect(link?.textContent).toBe('Wikipedia');
     expect(link?.href).toBe(FULL.infoSourceUrl!);
@@ -53,7 +53,7 @@ describe('CircuitPanelComponent', () => {
   it('keeps today\'s layout when the new fields are missing', () => {
     const el = render(BASE);
     expect(el.querySelector('.place')?.textContent).toContain('Brasil');
-    expect(el.querySelector('.record')).toBeNull();
+    expect(el.querySelector('app-lap-record')).toBeNull();
     expect(el.querySelector('.foot')).toBeNull();
     expect(el.querySelectorAll('.stats > div').length).toBe(3);
     expect(el.querySelector('img')?.getAttribute('src')).toBe('assets/circuits/interlagos.png');
@@ -66,7 +66,7 @@ describe('CircuitPanelComponent', () => {
     });
     expect(el.querySelectorAll('.stats > div').length).toBe(2);
     expect(el.querySelector('.track')).toBeNull();
-    expect(el.querySelector('.record-detail')?.textContent).toBe('Fórmula 1');
+    expect(el.querySelector('app-lap-record .detail')?.textContent).toBe('Fórmula 1');
     expect(el.querySelector('.foot a')).toBeNull();
     expect(el.querySelector('.updated')).not.toBeNull();
   });
@@ -74,6 +74,35 @@ describe('CircuitPanelComponent', () => {
   it('never links to a source that is not https', () => {
     expect(render({ ...FULL, infoSourceUrl: 'javascript:alert(1)', infoUpdatedAt: 'ontem' }).querySelector('.foot')).toBeNull();
     expect(render({ ...FULL, infoSourceUrl: 'http://pt.wikipedia.org/x', infoUpdatedAt: 'ontem' }).querySelector('.foot')).toBeNull();
+  });
+
+  it('puts the photo and the layout side by side above the details', () => {
+    const el = render({ ...FULL, photoUrl: 'https://cdn.example.com/p.webp', photoCredit: 'Jane', photoLicense: 'CC BY 4.0' });
+    const media = el.querySelector('.media');
+    expect(Array.from(media?.children ?? []).map(c => c.className)).toEqual(['photo', 'layout']);
+    expect(media?.nextElementSibling?.classList).toContain('details');
+  });
+
+  it('shows the lap record of the race category when the circuit has one per category', () => {
+    fixture.componentRef.setInput('category', 'Stock Car');
+    const el = render({ ...FULL, lapRecords: [
+      { category: 'Fórmula 1', time: '1:10.540' },
+      { category: 'Stock Car', time: '1:19.002', driver: 'Gabriel', year: 2024 },
+    ] });
+    expect(el.querySelector('app-lap-record .time')?.textContent).toBe('1:19.002');
+    expect(el.querySelector('app-lap-record .detail')?.textContent).toBe('Gabriel · 2024 · Stock Car');
+  });
+
+  it('shows no lap record when the race category has none at this circuit', () => {
+    fixture.componentRef.setInput('category', 'Porsche Cup');
+    const el = render({ ...FULL, lapRecords: [{ category: 'Stock Car', time: '1:19.002' }] });
+    expect(el.querySelector('app-lap-record')).toBeNull();
+  });
+
+  it('matches the race category to a record written another way', () => {
+    fixture.componentRef.setInput('category', 'Fórmula 1');
+    const el = render({ ...FULL, lapRecords: [{ category: 'F1', time: '1:10.540' }] });
+    expect(el.querySelector('app-lap-record .time')?.textContent).toBe('1:10.540');
   });
 
   it('names the circuit by its short name when there is no full name', () => {
@@ -102,7 +131,7 @@ describe('CircuitPanelComponent', () => {
       return render(circuit);
     };
 
-    it('leaves the name, the photo and the link to the page above it', () => {
+    it('leaves the name, the photo, the link and the records to the page around it', () => {
       const el = renderOnPage({
         ...FULL, slug: 'interlagos', photoUrl: 'https://cdn.example.com/p.webp', photoCredit: 'Jane', photoLicense: 'CC BY 4.0',
       });
@@ -110,7 +139,8 @@ describe('CircuitPanelComponent', () => {
       expect(el.querySelector('.photo')).toBeNull();
       expect(el.querySelector('.page-link')).toBeNull();
       expect(el.querySelector('.track img')).not.toBeNull();
-      expect(el.querySelector('.record')).not.toBeNull();
+      expect(el.querySelector('app-lap-record')).toBeNull();
+      expect(el.querySelector('h2')?.textContent).toBe('Sobre o traçado');
     });
 
     it('renders nothing when there is nothing to show', () => {

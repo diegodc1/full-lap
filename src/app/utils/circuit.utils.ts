@@ -1,5 +1,6 @@
-import { Circuit, CircuitCuriosity, RecentWinner } from '../models/circuit.model';
+import { Circuit, CircuitCuriosity, LapRecord, RecentWinner } from '../models/circuit.model';
 import { httpsUrl } from './source.utils';
+import { foldText } from './text.utils';
 
 /** The full name ("Autódromo José Carlos Pace") when there is one, else the short name. */
 export const circuitTitle = (c: Pick<Circuit, 'name' | 'description'>): string =>
@@ -36,4 +37,96 @@ export function recentWinnersOf(c: Pick<Circuit, 'recentWinners'>): RecentWinner
   return (c.recentWinners ?? [])
     .filter(w => Number.isInteger(w?.year) && w.category?.trim() && w.driver?.trim())
     .sort((a, b) => b.year - a.year || a.category.localeCompare(b.category, 'pt-BR'));
+}
+
+export interface CategoryTab {
+  key: string;
+  label: string;
+  /** Every spelling seen for this category, so "F1" and "Fórmula 1" share one tab. */
+  aliases: string[];
+}
+
+type CategoryNamed = Pick<LapRecord, 'category' | 'categoryShort'>;
+
+const UNNAMED_CATEGORY = 'Geral';
+const F1 = 'f1';
+
+const CATEGORY_SYNONYMS: Record<string, string> = {
+  'formula 1': F1, 'formula1': F1, 'formula one': F1,
+  'moto gp': 'motogp',
+  'indy': 'indycar', 'indy car': 'indycar', 'indycar series': 'indycar', 'ntt indycar series': 'indycar',
+  'stockcar': 'stock car', 'stock car pro series': 'stock car', 'stock car brasil': 'stock car', 'scps': 'stock car',
+};
+
+/** Same key for "F1", "Fórmula 1" and "FORMULA1"; "STOCK_CAR" and "Stock Car". */
+export function categoryKey(category: string | null | undefined): string {
+  const folded = foldText(category).replace(/[\s_-]+/g, ' ');
+  return CATEGORY_SYNONYMS[folded] ?? folded;
+}
+
+const aliasesOf = ({ category, categoryShort }: CategoryNamed): string[] => {
+  const aliases = [categoryKey(categoryShort), categoryKey(category)].filter(Boolean);
+  return aliases.length ? [...new Set(aliases)] : [''];
+};
+
+export const inCategory = (tab: CategoryTab, entry: CategoryNamed): boolean =>
+  aliasesOf(entry).some(alias => tab.aliases.includes(alias));
+
+function validRecord(r: LapRecord | null | undefined): LapRecord | null {
+  const time = r?.time?.trim();
+  if (!r || !time) return null;
+  return {
+    category: r.category?.trim() ?? '',
+    categoryShort: r.categoryShort?.trim() || null,
+    time,
+    driver: r.driver?.trim() || null,
+    year: Number.isInteger(r.year) ? r.year : null,
+    sourceUrl: httpsUrl(r.sourceUrl),
+  };
+}
+
+/** New APIs send one record per category; older ones only the single lapRecord* fields. */
+export function lapRecordsOf(c: Pick<Circuit, 'lapRecords' | 'lapRecordTime' | 'lapRecordDriver'
+  | 'lapRecordYear' | 'lapRecordCategory'>): LapRecord[] {
+  const records = (c.lapRecords ?? []).map(validRecord).filter((r): r is LapRecord => !!r);
+  if (records.length) return records;
+  const legacy = validRecord({ category: c.lapRecordCategory ?? '', time: c.lapRecordTime ?? '',
+    driver: c.lapRecordDriver, year: c.lapRecordYear });
+  return legacy ? [legacy] : [];
+}
+
+/** The record of the race's category, or null when that category has none; without a known category, the circuit's main record. */
+export function lapRecordFor(c: Parameters<typeof lapRecordsOf>[0], category: string | null | undefined): LapRecord | null {
+  const records = lapRecordsOf(c);
+  const key = categoryKey(category);
+  if (!key) return records[0] ?? null;
+  return records.find(r => aliasesOf(r).includes(key)) ?? null;
+}
+
+const fullerName = (current: string, candidate: string): string =>
+  candidate.length > current.length ? candidate : current;
+
+/** Only categories with a record or a winner, F1 first, then in the order the API sent them; the tab shows the fullest name seen. */
+export function categoryTabsOf(c: Parameters<typeof lapRecordsOf>[0] & Pick<Circuit, 'recentWinners'>): CategoryTab[] {
+  const tabs: CategoryTab[] = [];
+  for (const entry of [...lapRecordsOf(c), ...recentWinnersOf(c)]) {
+    const name = entry.category?.trim() ?? '';
+    const tab = tabs.find(t => inCategory(t, entry));
+    if (tab) {
+      tab.aliases = [...new Set([...tab.aliases, ...aliasesOf(entry)])];
+      tab.label = fullerName(tab.label, name);
+    } else {
+      const aliases = aliasesOf(entry);
+      tabs.push({ key: aliases[0], label: name, aliases });
+    }
+  }
+  return tabs
+    .map(t => ({ ...t, label: t.label || UNNAMED_CATEGORY }))
+    .sort((a, b) => Number(b.aliases.includes(F1)) - Number(a.aliases.includes(F1)));
+}
+
+/** Matches the name, the full name, the city or the country, ignoring accents and case. */
+export function circuitMatches(c: Pick<Circuit, 'name' | 'description' | 'city' | 'country'>, query: string): boolean {
+  const term = foldText(query);
+  return !term || [c.name, c.description, c.city, c.country].some(field => foldText(field).includes(term));
 }

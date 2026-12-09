@@ -1,0 +1,80 @@
+@use 'theme' as fl;
+
+:host {
+  display: block;
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  border-radius: fl.$radius-lg;
+  background: fl.$card;
+  box-shadow: inset 0 0 0 1px fl.$border, var(--fl-shadow);
+  color: fl.$text;
+  text-decoration: none;
+  @include fl.lift;
+}
+
+.picture {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 10rem;
+  overflow: hidden;
+  background: fl.$raised;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  &.layout {
+    padding: 0.9rem;
+    background: fl.$night;
+    color: fl.$accent;
+
+    img {
+      object-fit: contain;
+    }
+
+    .material-symbols-rounded {
+      font-size: 3rem;
+    }
+  }
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 0.9rem 1rem 1rem;
+}
+
+.name {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.25;
+  color: fl.$text;
+}
+
+.place {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin: 0;
+  font-size: 0.85rem;
+  color: fl.$text-soft;
+
+  .material-symbols-rounded {
+    font-size: 1rem;
+    color: fl.$accent;
+  }
+}
+
+.credit {
+  margin-top: auto;
+  padding-top: 0.3rem;
+}

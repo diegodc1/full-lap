@@ -133,10 +133,9 @@ describe('CircuitComponent', () => {
   it('hides the upcoming races when there are none or they fail', () => {
     answer(CIRCUIT, []);
     expect(el().querySelector('.races')).toBeNull();
-    expect(el().querySelector('.layout.with-races')).toBeNull();
   });
 
-  it('shows each curiosity with its https source and the recent winners, newest first', () => {
+  it('shows each curiosity with its https source and the recent winners by category, newest first', () => {
     answer({
       ...CIRCUIT,
       curiosities: [
@@ -155,16 +154,32 @@ describe('CircuitComponent', () => {
     expect(source.href).toBe('https://pt.wikipedia.org/wiki/Interlagos');
     expect(source.textContent).toContain('Fonte: pt.wikipedia.org');
     expect(source.rel).toBe('noopener noreferrer');
-    const years = [...el().querySelectorAll('.winners tbody .year')].map(td => td.textContent);
+    expect(el().querySelector('app-circuit-results [role="tab"]')?.textContent?.trim()).toBe('Fórmula 1');
+    const years = [...el().querySelectorAll('app-circuit-results .winners tbody .year')].map(td => td.textContent);
     expect(years).toEqual(['2024', '2023']);
     expect(el().querySelector('.winners tbody')?.textContent).toContain('Max Verstappen');
   });
 
-  it('shows no curiosities or winners section when the API sends none', () => {
+  it('shows no curiosities, records or winners section when the API sends none', () => {
     answer({ ...CIRCUIT, curiosities: [], recentWinners: undefined });
+    expect(el().querySelector('app-circuit-results')).toBeNull();
     expect(el().querySelector('.curiosities')).toBeNull();
     expect(el().querySelector('.winners')).toBeNull();
     expect(el().querySelector('.extra')).toBeNull();
+  });
+
+  it('puts the layout on the left and the records and winners per category on the right', () => {
+    answer({
+      ...CIRCUIT,
+      lapRecordTime: '1:10.540', lapRecordCategory: 'Fórmula 1',
+      lapRecords: [{ category: 'Stock Car', time: '1:19.002' }, { category: 'Fórmula 1', categoryShort: 'F1', time: '1:10.540' }],
+    });
+    const columns = el().querySelector('.columns')!;
+    expect(columns.querySelector('section')?.getAttribute('aria-labelledby')).toContain('circuit-panel');
+    expect(columns.lastElementChild?.tagName).toBe('APP-CIRCUIT-RESULTS');
+    const tabs = [...columns.querySelectorAll('[role="tab"]')].map(t => t.textContent?.trim());
+    expect(tabs).toEqual(['Fórmula 1', 'Stock Car']);
+    expect(el().querySelector('app-circuit-panel app-lap-record')).toBeNull();
   });
 
   it('shows a friendly page when the circuit does not exist', () => {
