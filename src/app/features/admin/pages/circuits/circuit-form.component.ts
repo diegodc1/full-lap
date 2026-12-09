@@ -217,7 +217,7 @@ export class CircuitFormComponent implements OnInit {
       infoSourceName: emptyToNull(v.infoSourceName),
       infoSourceUrl: emptyToNull(v.infoSourceUrl),
       infoUpdatedAt: emptyToNull(v.infoUpdatedAt),
-      wikidataId: emptyToNull(v.wikidataId),
+      wikidataId: v.wikidataId?.trim() ?? '',
     });
   }
 

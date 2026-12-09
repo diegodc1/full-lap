@@ -30,7 +30,7 @@
     </app-empty-state>
   } @else {
     @for (p of proposals(); track p.id) {
-      <app-circuit-proposal-card [proposal]="p" [decision]="drafts().get(p.id) ?? null" [disabled]="saving()"
+      <app-circuit-proposal-card [proposal]="p" [circuit]="circuits().get(p.circuitId) ?? null" [decision]="drafts().get(p.id) ?? null" [disabled]="saving()"
         (decide)="decide(p.id, $event)" />
     }
   }

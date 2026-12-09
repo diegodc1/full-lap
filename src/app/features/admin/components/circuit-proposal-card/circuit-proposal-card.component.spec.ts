@@ -27,6 +27,16 @@ describe('CircuitProposalCardComponent', () => {
     expect(text).toContain('Will · CC BY-SA 3.0');
   });
 
+  it('shows the circuit image as current, linking its Commons page', () => {
+    const page = 'https://commons.wikimedia.org/wiki/File:Old.svg';
+    const layout = { ...CIRCUIT_PROPOSAL.changes[1], before: page };
+    fixture.componentRef.setInput('proposal', { ...CIRCUIT_PROPOSAL, changes: [layout] });
+    fixture.componentRef.setInput('circuit', { layoutImageUrl: 'https://cdn.example.com/old.png' });
+    fixture.detectChanges();
+    expect(el().querySelector('figure img')?.getAttribute('src')).toBe('https://cdn.example.com/old.png');
+    expect(el().querySelector<HTMLAnchorElement>('figure .page')?.href).toBe(page);
+  });
+
   it('approves everything by default', () => {
     button('approve-btn').click();
     expect(picked).toEqual([{ decision: 'APPROVE', fields: null }]);

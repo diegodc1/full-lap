@@ -3,7 +3,9 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { of, throwError } from 'rxjs';
 import { MessageService } from 'primeng/api';
+import { AdminCircuit } from '../../models/admin.model';
 import { CircuitInfoRun, CircuitProposal } from '../../models/circuit-info.model';
+import { AdminApiService } from '../../services/admin-api.service';
 import { AdminCircuitInfoService } from '../../services/admin-circuit-info.service';
 import { CIRCUIT_PROPOSAL } from '../../testing/circuit-proposal';
 import { CircuitProposalsPageComponent } from './circuit-proposals-page.component';
@@ -18,6 +20,7 @@ const SECOND: CircuitProposal = { ...CIRCUIT_PROPOSAL, id: 'p2', circuitId: 'c2'
 describe('CircuitProposalsPageComponent', () => {
   let api: jasmine.SpyObj<AdminCircuitInfoService>;
   let messages: jasmine.SpyObj<MessageService>;
+  let circuits: jasmine.Spy;
   let fixture: ComponentFixture<CircuitProposalsPageComponent>;
   let page: CircuitProposalsPageComponent;
 
@@ -38,13 +41,32 @@ describe('CircuitProposalsPageComponent', () => {
     api.run.and.returnValue(of(run()));
     api.approve.and.returnValue(of(undefined));
     api.reject.and.returnValue(of(undefined));
+    circuits = jasmine.createSpy('list').and.returnValue(of([{ id: 'c1', layoutImageUrl: 'https://cdn.example.com/l.png' } as AdminCircuit]));
     TestBed.configureTestingModule({
       imports: [CircuitProposalsPageComponent],
-      providers: [provideNoopAnimations(), { provide: AdminCircuitInfoService, useValue: api }, { provide: MessageService, useValue: messages }],
+      providers: [
+        provideNoopAnimations(),
+        { provide: AdminCircuitInfoService, useValue: api },
+        { provide: AdminApiService, useValue: { circuits: { list: circuits } } },
+        { provide: MessageService, useValue: messages },
+      ],
     });
   });
 
   it('lists the pending proposals', () => {
+    create();
+    expect(fixture.nativeElement.querySelectorAll('app-circuit-proposal-card').length).toBe(2);
+  });
+
+  it('gives each card its circuit, for the current images', () => {
+    create();
+    const [first, second] = fixture.nativeElement.querySelectorAll('app-circuit-proposal-card');
+    expect(first.querySelector('figure img').getAttribute('src')).toBe('https://cdn.example.com/l.png');
+    expect(second.querySelector('figure .none')?.textContent).toContain('sem imagem');
+  });
+
+  it('still shows the proposals when the circuits do not load', () => {
+    circuits.and.returnValue(throwError(() => new HttpErrorResponse({ status: 500 })));
     create();
     expect(fixture.nativeElement.querySelectorAll('app-circuit-proposal-card').length).toBe(2);
   });

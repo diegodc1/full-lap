@@ -76,6 +76,14 @@ describe('CircuitFormComponent', () => {
     expect(sent?.wikidataId).toBe('Q171387');
   });
 
+  it('sends a cleared Wikidata item as blank, so the API removes it', () => {
+    let sent: CircuitRequest | undefined;
+    fixture.componentInstance.save.subscribe(value => (sent = value));
+    form.patchValue({ wikidataId: '' });
+    fixture.componentInstance.submit();
+    expect(sent?.wikidataId).toBe('');
+  });
+
   it('only takes https for the photo page', () => {
     form.patchValue({ photoSourceUrl: 'http://example.com' });
     expect(form.controls.photoSourceUrl.invalid).toBeTrue();

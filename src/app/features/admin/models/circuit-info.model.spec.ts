@@ -40,16 +40,36 @@ describe('circuit info', () => {
       expect(changeRows([change({ sourceName: 'x', sourceUrl: 'javascript:alert(1)' })])[0].source).toBeNull();
     });
 
+    it('links a source only over https', () => {
+      expect(changeRows([change({ sourceName: 'x', sourceUrl: 'http://www.wikidata.org/wiki/Q1' })])[0].source).toBeNull();
+    });
+
     it('previews an image only from https, with its credit', () => {
       const image = { downloadUrl: 'https://upload.wikimedia.org/a.png', pageUrl: 'https://commons.wikimedia.org/wiki/File:A.svg', credit: 'Will', license: 'CC BY-SA 3.0' };
       const [layout, photo] = changeRows([
-        change({ field: 'LAYOUT', before: '/circuits/interlagos.png', after: image.downloadUrl, image }),
+        change({ field: 'LAYOUT', after: image.downloadUrl, image }),
         change({ field: 'PHOTO', image: { ...image, downloadUrl: 'http://upload.wikimedia.org/a.png' } }),
       ]);
-      expect(layout.beforeImage).toBe('assets/circuits/interlagos.png');
       expect(layout.afterImage).toEqual({ src: image.downloadUrl, credit: 'Will', license: 'CC BY-SA 3.0', pageUrl: image.pageUrl });
       expect(layout.after).toBeNull();
       expect(photo.afterImage).toBeNull();
+    });
+
+    it('shows the circuit image as current and the Commons page the API sends as before as its link', () => {
+      const circuit = { photoUrl: 'https://cdn.example.com/p.webp', layoutImageUrl: 'https://cdn.example.com/l.png' };
+      const [layout, photo] = changeRows([
+        change({ field: 'LAYOUT', before: 'https://commons.wikimedia.org/wiki/File:Old.svg' }),
+        change({ field: 'PHOTO', before: 'https://commons.wikimedia.org/wiki/File:Old.jpg' }),
+      ], circuit);
+      expect(layout.beforeImage).toBe(circuit.layoutImageUrl);
+      expect(layout.beforePage).toBe('https://commons.wikimedia.org/wiki/File:Old.svg');
+      expect(photo.beforeImage).toBe(circuit.photoUrl);
+      expect(photo.beforePage).toBe('https://commons.wikimedia.org/wiki/File:Old.jpg');
+    });
+
+    it('shows no current image while the circuit is unknown', () => {
+      const [row] = changeRows([change({ field: 'PHOTO', before: 'https://commons.wikimedia.org/wiki/File:Old.jpg' })]);
+      expect(row.beforeImage).toBeNull();
     });
   });
 });

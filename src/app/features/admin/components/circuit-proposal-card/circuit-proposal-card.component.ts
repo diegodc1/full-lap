@@ -1,7 +1,7 @@
 import { Component, computed, input, output, signal } from '@angular/core';
 import { ActionTagComponent } from '../action-tag/action-tag.component';
 import {
-  approvedFields, changeRows, CircuitDecision, CircuitInfoField, CircuitProposal, wikidataPage,
+  approvedFields, changeRows, CircuitDecision, CircuitInfoField, CircuitProposal, CurrentImages, wikidataPage,
 } from '../../models/circuit-info.model';
 
 /** One circuit read from Wikidata: before and after per field, the fields to keep, and the pick to approve or reject. */
@@ -14,11 +14,12 @@ import {
 })
 export class CircuitProposalCardComponent {
   readonly proposal = input.required<CircuitProposal>();
+  readonly circuit = input<CurrentImages | null>(null);
   readonly decision = input<CircuitDecision | null>(null);
   readonly disabled = input(false);
   readonly decide = output<CircuitDecision | null>();
 
-  readonly rows = computed(() => changeRows(this.proposal().changes));
+  readonly rows = computed(() => changeRows(this.proposal().changes, this.circuit()));
   readonly wikidata = computed(() => wikidataPage(this.proposal().wikidataId));
   readonly kept = signal<ReadonlySet<CircuitInfoField> | null>(null);
   readonly keptFields = computed(() => this.kept() ?? new Set(this.rows().map(r => r.field)));

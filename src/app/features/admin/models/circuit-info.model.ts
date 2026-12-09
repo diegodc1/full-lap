@@ -1,6 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { circuitImageUrl } from '../../../utils/circuit-image.utils';
-import { httpsUrl, Source, webUrl } from '../../../utils/source.utils';
+import { Circuit } from '../../../models/circuit.model';
+import { httpsUrl, Source } from '../../../utils/source.utils';
 
 export const WIKIDATA_ID = /^Q\d+$/;
 
@@ -119,10 +120,18 @@ export interface ChangeRow {
   after: string | null;
   source: Source | null;
   beforeImage: string | null;
+  beforePage: string | null;
   afterImage: ProposedImage | null;
 }
 
+export type CurrentImages = Pick<Circuit, 'photoUrl' | 'layoutImageUrl'>;
+
 const IMAGE_FIELDS: ReadonlySet<CircuitInfoField> = new Set(['PHOTO', 'LAYOUT']);
+
+/** The API sends the Commons page as before for images, so the image itself comes from the circuit. */
+function currentImage(field: CircuitInfoField, circuit: CurrentImages | null): string | null {
+  return circuitImageUrl(field === 'PHOTO' ? circuit?.photoUrl : circuit?.layoutImageUrl);
+}
 
 function proposedImage(image: CommonsImage | null): ProposedImage | null {
   const src = httpsUrl(image?.downloadUrl);
@@ -130,11 +139,11 @@ function proposedImage(image: CommonsImage | null): ProposedImage | null {
 }
 
 function changeSource(c: CircuitFieldChange): Source | null {
-  const url = webUrl(c.sourceUrl)?.href;
+  const url = httpsUrl(c.sourceUrl);
   return url ? { name: c.sourceName?.trim() || new URL(url).hostname, url } : null;
 }
 
-export function changeRows(changes: CircuitFieldChange[]): ChangeRow[] {
+export function changeRows(changes: CircuitFieldChange[], circuit: CurrentImages | null = null): ChangeRow[] {
   return changes.map(c => {
     const image = IMAGE_FIELDS.has(c.field);
     return {
@@ -143,7 +152,8 @@ export function changeRows(changes: CircuitFieldChange[]): ChangeRow[] {
       before: image ? null : c.before,
       after: image ? null : c.after,
       source: changeSource(c),
-      beforeImage: image ? circuitImageUrl(c.before) : null,
+      beforeImage: image ? currentImage(c.field, circuit) : null,
+      beforePage: image ? httpsUrl(c.before) : null,
       afterImage: image ? proposedImage(c.image) : null,
     };
   });

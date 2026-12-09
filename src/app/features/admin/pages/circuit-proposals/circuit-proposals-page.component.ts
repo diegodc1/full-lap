@@ -8,8 +8,10 @@ import { CircuitProposalCardComponent } from '../../components/circuit-proposal-
 import { ConfirmBarComponent } from '../../components/confirm-bar/confirm-bar.component';
 import { EmptyStateComponent } from '../../components/empty-state/empty-state.component';
 import { PageHeaderComponent } from '../../components/page-header/page-header.component';
+import { AdminCircuit } from '../../models/admin.model';
 import { apiMessage, CircuitDecision, CircuitInfoRun, CircuitProposal, runSummary } from '../../models/circuit-info.model';
 import { ReviewStats } from '../../models/review';
+import { AdminApiService } from '../../services/admin-api.service';
 import { AdminCircuitInfoService } from '../../services/admin-circuit-info.service';
 
 const POLL_MS = 2000;
@@ -24,10 +26,13 @@ const POLL_MS = 2000;
 })
 export class CircuitProposalsPageComponent implements OnInit {
   private readonly api = inject(AdminCircuitInfoService);
+  private readonly admin = inject(AdminApiService);
   private readonly messages = inject(MessageService);
   private readonly destroyRef = inject(DestroyRef);
 
   readonly proposals = signal<CircuitProposal[]>([]);
+  /** The circuits as saved, so a card can show the current photo and layout next to the proposed ones. */
+  readonly circuits = signal<ReadonlyMap<string, AdminCircuit>>(new Map());
   readonly drafts = signal<ReadonlyMap<string, CircuitDecision>>(new Map());
   readonly loading = signal(true);
   readonly saving = signal(false);
@@ -47,6 +52,10 @@ export class CircuitProposalsPageComponent implements OnInit {
 
   reload(): void {
     this.loading.set(true);
+    this.admin.circuits.list().subscribe({
+      next: list => this.circuits.set(new Map(list.map(c => [c.id, c]))),
+      error: () => undefined,
+    });
     this.api.pendingProposals()
       .pipe(finalize(() => this.loading.set(false)))
       .subscribe({

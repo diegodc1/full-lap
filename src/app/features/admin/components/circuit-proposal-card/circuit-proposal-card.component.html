@@ -32,7 +32,9 @@
               <figure>
                 @if (r.beforeImage) { <img [src]="r.beforeImage" [alt]="r.label + ' atual'" loading="lazy" /> }
                 @else { <span class="none">sem imagem</span> }
-                <figcaption>Atual</figcaption>
+                <figcaption>Atual
+                  @if (r.beforePage) { · <a class="page" [href]="r.beforePage" target="_blank" rel="noopener">Commons</a> }
+                </figcaption>
               </figure>
               <i class="pi pi-arrow-right arrow" aria-hidden="true"></i>
               <figure>
