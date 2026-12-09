@@ -1,0 +1,14 @@
+@use 'admin' as fl;
+
+.wikidata { display: flex; flex-direction: column; gap: 0.75rem; }
+.buttons { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.buttons:empty { display: none; }
+.ghost { @include fl.pill(fl.$accent); }
+a.hint { color: fl.$accent; }
+
+.candidates { display: flex; flex-direction: column; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
+.candidates li { display: flex; align-items: center; gap: 0.75rem; padding: 0.5rem 0.75rem; border-radius: fl.$radius-md; background: fl.$raised; @include fl.edge; }
+.pick { display: flex; flex-direction: column; align-items: flex-start; flex: 1; min-width: 0; padding: 0; border: 0; background: none; color: fl.$text; text-align: left; cursor: pointer; }
+.pick span { color: fl.$muted; font-size: 0.8rem; overflow-wrap: anywhere; }
+.pick:hover strong, .pick:focus-visible strong { color: fl.$accent; }
+.candidates a { flex: none; color: fl.$accent; font-size: 0.85rem; font-weight: 700; }

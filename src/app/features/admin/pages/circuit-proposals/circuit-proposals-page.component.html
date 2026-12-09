@@ -1,0 +1,39 @@
+<div class="page" [class.with-bar]="drafts().size > 0">
+  <app-page-header title="Propostas de circuito"
+    text="A busca lê cidade, coordenadas, extensão, curvas, recorde, foto e traçado na Wikidata, na Wikipedia e no Commons. Escolha os campos e aprove: só então o site muda.">
+    <button type="button" class="search-btn" [disabled]="running()" (click)="fetchAll()">
+      <i [class]="running() ? 'pi pi-spin pi-spinner' : 'pi pi-refresh'" aria-hidden="true"></i>
+      {{ running() ? 'Buscando…' : 'Buscar todos' }}
+    </button>
+  </app-page-header>
+
+  @if (run(); as r) {
+    @if (r.running) {
+      <section class="run" role="status" aria-live="polite">
+        <span>Lendo {{ r.processed }} de {{ r.total }} circuitos</span>
+        <progress [value]="r.processed" [max]="r.total || 1" [attr.aria-label]="progress(r) + '%'"></progress>
+      </section>
+    }
+  }
+
+  @if (loading()) {
+    <div class="d-flex flex-column gap-3" aria-busy="true" aria-label="Carregando propostas">
+      @for (i of [1, 2]; track i) {
+        <p-skeleton height="14rem" borderRadius="20px" />
+      }
+    </div>
+  } @else if (proposals().length === 0) {
+    <app-empty-state icon="pi pi-map" title="Nada para revisar"
+      text="Confirme o item da Wikidata de cada circuito em Circuitos e clique em Buscar todos. O que mudar aparece aqui.">
+    </app-empty-state>
+  } @else {
+    @for (p of proposals(); track p.id) {
+      <app-circuit-proposal-card [proposal]="p" [decision]="drafts().get(p.id) ?? null" [disabled]="saving()"
+        (decide)="decide(p.id, $event)" />
+    }
+  }
+
+  @if (drafts().size > 0) {
+    <app-confirm-bar [stats]="stats()" [picked]="drafts().size" [saving]="saving()" (undo)="clearDrafts()" (confirm)="save()" />
+  }
+</div>

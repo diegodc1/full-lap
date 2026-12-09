@@ -1,0 +1,82 @@
+<article [class]="cardClass()" [attr.aria-labelledby]="'title-' + proposal().id">
+  <header class="head">
+    <div class="titles">
+      <app-action-tag action="CHANGED" />
+      <h3 class="title" [id]="'title-' + proposal().id">{{ proposal().circuitName }}</h3>
+      <p class="meta">
+        <span><i class="pi pi-list" aria-hidden="true"></i>{{ rows().length }} {{ rows().length === 1 ? 'campo' : 'campos' }}</span>
+        @if (wikidata(); as href) {
+          <span class="source"><i class="pi pi-globe" aria-hidden="true"></i>
+            <a [href]="href" target="_blank" rel="noopener">{{ proposal().wikidataId }}</a></span>
+        }
+      </p>
+    </div>
+    @if (stamp(); as s) {
+      <span class="stamp" role="status">
+        <i [class]="decision()?.decision === 'APPROVE' ? 'pi pi-check-circle' : 'pi pi-times-circle'" aria-hidden="true"></i>{{ s }}
+      </span>
+    }
+  </header>
+
+  @if (!decision()) {
+    <ul class="changes">
+      @for (r of rows(); track r.field) {
+        <li class="change" [class.off]="!keptFields().has(r.field)">
+          <label class="keep">
+            <input type="checkbox" [checked]="keptFields().has(r.field)" [disabled]="disabled()" (change)="toggle(r.field)" />
+            <span>{{ r.label }}</span>
+          </label>
+
+          @if (r.afterImage || r.beforeImage) {
+            <div class="images">
+              <figure>
+                @if (r.beforeImage) { <img [src]="r.beforeImage" [alt]="r.label + ' atual'" loading="lazy" /> }
+                @else { <span class="none">sem imagem</span> }
+                <figcaption>Atual</figcaption>
+              </figure>
+              <i class="pi pi-arrow-right arrow" aria-hidden="true"></i>
+              <figure>
+                @if (r.afterImage; as img) {
+                  <img [src]="img.src" [alt]="r.label + ' proposta'" loading="lazy" />
+                  <figcaption>
+                    @if (img.pageUrl) { <a [href]="img.pageUrl" target="_blank" rel="noopener">{{ img.credit || 'Commons' }}</a> }
+                    @else { {{ img.credit }} }
+                    @if (img.license) { · {{ img.license }} }
+                  </figcaption>
+                } @else {
+                  <span class="none">imagem fora do Commons</span>
+                }
+              </figure>
+            </div>
+          } @else {
+            <p class="value">
+              <s class="old"><span class="visually-hidden">antes: </span>{{ r.before || '—' }}</s>
+              <i class="pi pi-arrow-right arrow" aria-hidden="true"></i>
+              <strong class="now"><span class="visually-hidden">depois: </span>{{ r.after || '—' }}</strong>
+            </p>
+          }
+
+          @if (r.source; as s) {
+            <a class="from" [href]="s.url" target="_blank" rel="noopener"><i class="pi pi-external-link" aria-hidden="true"></i>{{ s.name }}</a>
+          }
+        </li>
+      }
+    </ul>
+  }
+
+  <footer class="actions" role="group" [attr.aria-label]="'Decisão sobre ' + proposal().circuitName">
+    @if (decision()) {
+      <button type="button" class="undo" [disabled]="disabled()" (click)="undo()">
+        <i class="pi pi-undo" aria-hidden="true"></i>Desfazer
+      </button>
+    } @else {
+      <button type="button" class="reject-btn" [disabled]="disabled()" (click)="reject()">
+        <i class="pi pi-times" aria-hidden="true"></i>Rejeitar
+      </button>
+      <button type="button" class="approve-btn" [disabled]="disabled() || keptFields().size === 0" (click)="approve()">
+        <i class="pi pi-check" aria-hidden="true"></i>
+        {{ keptFields().size === rows().length ? 'Aprovar tudo' : 'Aprovar ' + keptFields().size + ' de ' + rows().length }}
+      </button>
+    }
+  </footer>
+</article>

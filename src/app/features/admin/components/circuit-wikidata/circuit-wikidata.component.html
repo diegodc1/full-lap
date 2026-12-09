@@ -1,0 +1,41 @@
+<div class="wikidata">
+  <label class="field">
+    <span>Item na Wikidata</span>
+    <input pInputText [formControl]="control()" placeholder="Q171387" maxlength="20" />
+    @if (control().invalid) { <small class="err">Use Q seguido de números, como Q171387.</small> }
+    @if (page(control().value); as href) {
+      <a class="hint" [href]="href" target="_blank" rel="noopener">Abrir {{ control().value }} na Wikidata</a>
+    }
+  </label>
+
+  <div class="buttons">
+    @if (canSuggest()) {
+      <button type="button" class="ghost" [disabled]="suggesting()" (click)="suggest()">
+        <i [class]="suggesting() ? 'pi pi-spin pi-spinner' : 'pi pi-search'" aria-hidden="true"></i>Sugerir pela Wikidata
+      </button>
+    }
+    @if (canFetch()) {
+      <button type="button" class="ghost" [disabled]="fetching()" (click)="fetch()">
+        <i [class]="fetching() ? 'pi pi-spin pi-spinner' : 'pi pi-cloud-download'" aria-hidden="true"></i>Buscar dados
+      </button>
+    }
+  </div>
+
+  @if (candidates()?.length) {
+    <ul class="candidates" aria-label="Sugestões da Wikidata">
+      @for (c of candidates(); track c.id) {
+        <li>
+          <button type="button" class="pick" (click)="pick(c)">
+            <strong>{{ c.label || c.id }}</strong>
+            @if (c.description) { <span>{{ c.description }}</span> }
+          </button>
+          <a [href]="page(c.id)" target="_blank" rel="noopener" [attr.aria-label]="'Abrir ' + c.id + ' na Wikidata'">{{ c.id }}</a>
+        </li>
+      }
+    </ul>
+  }
+
+  @if (status(); as s) {
+    <small [class]="s.ok ? 'hint' : 'err'" role="status">{{ s.text }}</small>
+  }
+</div>

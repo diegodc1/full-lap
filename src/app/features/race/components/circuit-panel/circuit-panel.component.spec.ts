@@ -130,4 +130,37 @@ describe('CircuitPanelComponent', () => {
       expect(el.querySelector('.photo')).toBeNull();
     });
   });
+
+  describe('layout credit', () => {
+    const LAYOUT: Circuit = {
+      ...BASE,
+      layoutImageUrl: 'https://cdn.example.com/layout.png',
+      layoutCredit: 'Will Pittenger',
+      layoutLicense: 'CC BY-SA 3.0',
+      layoutSourceUrl: 'https://commons.wikimedia.org/wiki/File:Interlagos.svg',
+    };
+    const caption = (el: HTMLElement) => el.querySelector('.layout figcaption');
+
+    it('credits the layout read from Commons like the photo', () => {
+      const el = render(LAYOUT);
+      expect(caption(el)?.textContent?.replace(/\s+/g, ' ').trim()).toBe('Traçado: Will Pittenger · CC BY-SA 3.0');
+      const link = el.querySelector<HTMLAnchorElement>('.layout a');
+      expect(link?.href).toBe(LAYOUT.layoutSourceUrl!);
+      expect(link?.rel).toBe('noopener');
+    });
+
+    it('changes nothing without a credit', () => {
+      const el = render({ ...LAYOUT, layoutCredit: null });
+      expect(el.querySelector('.track img')).not.toBeNull();
+      expect(caption(el)).toBeNull();
+    });
+
+    it('drops the credit when the local asset is shown instead', () => {
+      const el = render(LAYOUT);
+      el.querySelector('.track img')!.dispatchEvent(new Event('error'));
+      fixture.detectChanges();
+      expect(el.querySelector('.track img')?.getAttribute('src')).toBe('assets/circuits/interlagos.png');
+      expect(caption(el)).toBeNull();
+    });
+  });
 });

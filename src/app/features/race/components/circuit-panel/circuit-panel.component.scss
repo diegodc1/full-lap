@@ -41,24 +41,25 @@
   }
 }
 
-.photo {
+.photo,
+.layout {
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
   margin: 0;
+}
 
-  img {
-    width: 100%;
-    aspect-ratio: 16 / 9;
-    object-fit: cover;
-    border-radius: fl.$radius-md;
-    background: fl.$raised;
-  }
+.photo img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: fl.$radius-md;
+  background: fl.$raised;
+}
 
-  figcaption {
-    font-size: 0.75rem;
-    color: fl.$muted;
-  }
+.credit {
+  font-size: 0.75rem;
+  color: fl.$muted;
 
   a {
     color: fl.$accent;

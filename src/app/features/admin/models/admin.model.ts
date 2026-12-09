@@ -69,6 +69,10 @@ export interface AdminCircuit extends AdminRecord {
   photoCredit?: string | null;
   photoLicense?: string | null;
   photoSourceUrl?: string | null;
+  layoutCredit?: string | null;
+  layoutLicense?: string | null;
+  layoutSourceUrl?: string | null;
+  wikidataId?: string | null;
 }
 
 export type CircuitRequest = Omit<AdminCircuit, keyof AdminRecord>;

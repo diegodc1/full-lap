@@ -1,7 +1,8 @@
 import { Component, computed, input, linkedSignal } from '@angular/core';
 import { Circuit } from '../../../../models/circuit.model';
-import { circuitPhoto, layoutImageSources } from '../../../../utils/circuit-image.utils';
-import { Source, webUrl } from '../../../../utils/source.utils';
+import { NgTemplateOutlet } from '@angular/common';
+import { circuitPhoto, layoutCredit, layoutImageSources } from '../../../../utils/circuit-image.utils';
+import { httpsUrl, Source, webUrl } from '../../../../utils/source.utils';
 import { SourceCreditComponent } from '../../../../shared/ui/source-credit/source-credit.component';
 
 interface Stat {
@@ -34,7 +35,7 @@ function sourceOf(c: Circuit): Source | null {
 @Component({
   selector: 'app-circuit-panel',
   standalone: true,
-  imports: [SourceCreditComponent],
+  imports: [NgTemplateOutlet, SourceCreditComponent],
   templateUrl: './circuit-panel.component.html',
   styleUrl: './circuit-panel.component.scss',
 })
@@ -45,6 +46,11 @@ export class CircuitPanelComponent {
   private readonly layoutSources = computed(() => layoutImageSources(this.circuit()));
   private readonly layoutAttempt = linkedSignal({ source: this.layoutSources, computation: () => 0 });
   readonly imageUrl = computed(() => this.layoutSources()[this.layoutAttempt()] ?? null);
+  /** The credit belongs to the stored layout, not to the local asset shown when it fails. */
+  readonly layoutCredit = computed(() => {
+    const src = this.imageUrl();
+    return src && src === httpsUrl(this.circuit().layoutImageUrl) ? layoutCredit(this.circuit()) : null;
+  });
   private readonly photoFailed = linkedSignal({ source: this.circuit, computation: () => false });
   readonly photo = computed(() => (this.photoFailed() ? null : circuitPhoto(this.circuit())));
   readonly stats = computed(() => statsOf(this.circuit()));

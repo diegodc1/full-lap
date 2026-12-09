@@ -1,0 +1,13 @@
+@use 'admin' as fl;
+
+.page { display: flex; flex-direction: column; gap: 1.5rem; width: 100%; margin: 0 auto; color: fl.$text; }
+.page.with-bar { padding-bottom: 7rem; }
+
+.search-btn { @include fl.pill(fl.$ink, true); color: #fff; min-height: 3rem; padding: 0 1.5rem; }
+
+.run { display: flex; flex-direction: column; gap: 0.5rem; padding: 1rem 1.25rem; @include fl.card; font-weight: 700; }
+.run progress { width: 100%; height: 0.5rem; accent-color: fl.$accent; }
+
+@media (max-width: 576px) {
+  .search-btn { width: 100%; }
+}
