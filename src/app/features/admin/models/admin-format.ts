@@ -2,6 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { AbstractControl, ValidationErrors } from '@angular/forms';
 import { environment } from '../../../../environments/environment';
 import { ApiError } from './admin.model';
+import { httpsUrl } from '../../../utils/source.utils';
 
 const apiOrigin = new URL(environment.apiUrl).origin;
 
@@ -26,6 +27,11 @@ export function urlLines(control: AbstractControl): ValidationErrors | null {
 export function webUrlValidator(control: AbstractControl): ValidationErrors | null {
   const value = (control.value ?? '').trim();
   return !value || isWebUrl(value) ? null : { webUrl: true };
+}
+
+export function httpsUrlValidator(control: AbstractControl): ValidationErrors | null {
+  const value = (control.value ?? '').trim();
+  return !value || httpsUrl(value) ? null : { httpsUrl: true };
 }
 
 /** yyyy-MM-dd in Brasília, the day the API uses for @PastOrPresent. */

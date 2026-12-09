@@ -7,9 +7,24 @@
     }
   </div>
 
+  @if (photo(); as p) {
+    <figure class="photo">
+      <img [src]="p.src" alt="Foto do circuito {{ circuit().description }}" loading="lazy" (error)="hidePhoto()" />
+      <figcaption>
+        Foto:
+        @if (p.authorUrl) {
+          <a [href]="p.authorUrl" target="_blank" rel="noopener">{{ p.author }}</a>
+        } @else {
+          {{ p.author }}
+        }
+        · {{ p.license }}
+      </figcaption>
+    </figure>
+  }
+
   @if (imageUrl(); as src) {
     <div class="track">
-      <img [src]="src" alt="Traçado do circuito {{ circuit().description }}" loading="lazy" />
+      <img [src]="src" alt="Traçado do circuito {{ circuit().description }}" loading="lazy" (error)="layoutFailed()" />
     </div>
   }
 

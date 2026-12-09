@@ -4,7 +4,7 @@ import { catchError, map, Observable, tap, throwError } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import {
   AdminCategory, AdminCircuit, CategoryKey, AdminEvent, AdminNews, AdminSeason, AdminSession, AdminTransmission, CategoryRequest,
-  CircuitRequest, EventRequest, SeasonRequest, SessionRequest, TransmissionRequest, UploadedImage,
+  CircuitImageKind, CircuitRequest, EventRequest, SeasonRequest, SessionRequest, TransmissionRequest, UploadedImage, PhotoCreditRequest,
 } from '../models/admin.model';
 import { AdminResource } from './admin-resource';
 import { CATEGORY_KEYS } from '../models/admin-options';
@@ -46,6 +46,18 @@ export class AdminApiService {
     const form = new FormData();
     form.append('file', file);
     return this.http.post<UploadedImage>(`${this.url}/uploads/images`, form);
+  }
+
+  /** Stores the circuit's layout or photo and returns the circuit as saved; a photo goes with its credit. */
+  uploadCircuitImage(id: string, kind: CircuitImageKind, file: File, credit?: PhotoCreditRequest): Observable<AdminCircuit> {
+    const form = new FormData();
+    form.append('file', file);
+    if (credit) {
+      form.append('photoCredit', credit.photoCredit);
+      form.append('photoLicense', credit.photoLicense);
+      if (credit.photoSourceUrl) form.append('photoSourceUrl', credit.photoSourceUrl);
+    }
+    return this.http.post<AdminCircuit>(`${this.circuits.url}/${id}/image`, form, { params: { kind } });
   }
 
   news(category: string | null, limit = 50): Observable<AdminNews[]> {

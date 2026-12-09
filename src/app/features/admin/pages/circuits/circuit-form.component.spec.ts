@@ -1,7 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
-import { provideHttpClientTesting } from '@angular/common/http/testing';
-import { CircuitRequest } from '../../models/admin.model';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { environment } from '../../../../../environments/environment';
+import { AdminCircuit, CircuitRequest } from '../../models/admin.model';
 import { CircuitFormComponent } from './circuit-form.component';
 
 describe('CircuitFormComponent', () => {
@@ -51,5 +52,75 @@ describe('CircuitFormComponent', () => {
       city: 'São Paulo', latitude: -23.7036, longitude: -46.6997, lapRecordTime: '1:10.540', lapRecordYear: 2018,
       lapRecordDriver: null, infoSourceUrl: 'https://pt.wikipedia.org', infoUpdatedAt: '2026-12-08',
     }));
+  });
+
+  it('asks for the credit when a photo is set and sends cleared images as blank', () => {
+    let sent: CircuitRequest | undefined;
+    fixture.componentInstance.save.subscribe(value => (sent = value));
+    form.patchValue({ photoUrl: 'https://cdn.example.com/p.webp' });
+    expect(form.hasError('photoCredit')).toBeTrue();
+    form.patchValue({ photoUrl: null });
+    fixture.componentInstance.submit();
+    expect(sent).toEqual(jasmine.objectContaining({ layoutImageUrl: '', photoUrl: '', photoCredit: null }));
+  });
+
+  it('only takes https for the photo page', () => {
+    form.patchValue({ photoSourceUrl: 'http://example.com' });
+    expect(form.controls.photoSourceUrl.invalid).toBeTrue();
+  });
+
+  it('blocks uploads until the circuit is saved', () => {
+    expect(fixture.componentInstance.layoutBlocked()).toContain('Salve');
+    expect(fixture.componentInstance.photoBlocked()).toContain('Salve');
+  });
+});
+
+describe('CircuitFormComponent editing a saved circuit', () => {
+  const CIRCUIT = { id: 'c1', name: 'Interlagos', pathImage: '/circuits/interlagos.png' } as AdminCircuit;
+  let fixture: ComponentFixture<CircuitFormComponent>;
+  let backend: HttpTestingController;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [CircuitFormComponent],
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
+    fixture = TestBed.createComponent(CircuitFormComponent);
+    fixture.componentRef.setInput('value', CIRCUIT);
+    fixture.detectChanges();
+    backend = TestBed.inject(HttpTestingController);
+  });
+
+  it('asks for author and licence before a photo can be sent', () => {
+    const c = fixture.componentInstance;
+    expect(c.layoutBlocked()).toBe('');
+    expect(c.photoBlocked()).toContain('autor e licença');
+    c.form.patchValue({ photoCredit: 'Jane Doe', photoLicense: 'CC BY-SA 4.0' });
+    expect(c.photoBlocked()).toBe('');
+    c.form.patchValue({ photoSourceUrl: 'javascript:alert(1)' });
+    expect(c.photoBlocked()).toContain('autor e licença');
+  });
+
+  it('uploads the photo with its credit, keeps the address and reports the saved circuit', () => {
+    const c = fixture.componentInstance;
+    let saved: AdminCircuit | undefined;
+    let url: string | null | undefined;
+    c.imageSaved.subscribe(v => (saved = v));
+    c.form.patchValue({ photoCredit: ' Jane Doe ', photoLicense: 'CC BY-SA 4.0', photoSourceUrl: 'https://commons.wikimedia.org/wiki/File:P.jpg' });
+    c.photoUploader(new File(['x'], 'p.jpg', { type: 'image/jpeg' })).subscribe(res => (url = res.url));
+    const req = backend.expectOne(r => r.url === `${environment.apiUrl}/admin/circuits/c1/image`);
+    expect(req.request.params.get('kind')).toBe('photo');
+    expect((req.request.body as FormData).get('photoCredit')).toBe('Jane Doe');
+    expect((req.request.body as FormData).get('photoSourceUrl')).toBe('https://commons.wikimedia.org/wiki/File:P.jpg');
+    req.flush({ ...CIRCUIT, photoUrl: 'https://cdn.example.com/p.webp' });
+    expect(url).toBe('https://cdn.example.com/p.webp');
+    expect(saved?.photoUrl).toBe('https://cdn.example.com/p.webp');
+  });
+
+  it('keeps pathImage as it was', () => {
+    let sent: CircuitRequest | undefined;
+    fixture.componentInstance.save.subscribe(value => (sent = value));
+    fixture.componentInstance.submit();
+    expect(sent?.pathImage).toBe('/circuits/interlagos.png');
   });
 });

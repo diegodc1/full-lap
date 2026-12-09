@@ -79,4 +79,55 @@ describe('CircuitPanelComponent', () => {
     const el = render({ ...BASE, pathImage: 'https://cdn.example.com/interlagos.png' });
     expect(el.querySelector('img')?.getAttribute('src')).toBe('https://cdn.example.com/interlagos.png');
   });
+
+  it('prefers the stored layout and falls back to the local asset when it fails', () => {
+    const el = render({ ...BASE, layoutImageUrl: 'https://cdn.example.com/layout.webp' });
+    const img = () => el.querySelector<HTMLImageElement>('.track img');
+    expect(img()?.getAttribute('src')).toBe('https://cdn.example.com/layout.webp');
+    img()!.dispatchEvent(new Event('error'));
+    fixture.detectChanges();
+    expect(img()?.getAttribute('src')).toBe('assets/circuits/interlagos.png');
+    img()!.dispatchEvent(new Event('error'));
+    fixture.detectChanges();
+    expect(el.querySelector('.track')).toBeNull();
+  });
+
+  describe('photo', () => {
+    const PHOTO: Circuit = {
+      ...BASE,
+      photoUrl: 'https://cdn.example.com/photo.webp',
+      photoCredit: 'Jane Doe',
+      photoLicense: 'CC BY-SA 4.0',
+      photoSourceUrl: 'https://commons.wikimedia.org/wiki/File:Interlagos.jpg',
+    };
+
+    it('shows the photo with author and licence, linking to the source', () => {
+      const el = render(PHOTO);
+      expect(el.querySelector('.photo img')?.getAttribute('src')).toBe(PHOTO.photoUrl!);
+      expect(el.querySelector('.photo figcaption')?.textContent?.replace(/\s+/g, ' ').trim()).toBe('Foto: Jane Doe · CC BY-SA 4.0');
+      const link = el.querySelector<HTMLAnchorElement>('.photo a');
+      expect(link?.href).toBe(PHOTO.photoSourceUrl!);
+      expect(link?.rel).toBe('noopener');
+      expect(link?.target).toBe('_blank');
+    });
+
+    it('credits without a link when the source is not https', () => {
+      const el = render({ ...PHOTO, photoSourceUrl: 'javascript:alert(1)' });
+      expect(el.querySelector('.photo a')).toBeNull();
+      expect(el.querySelector('.photo figcaption')?.textContent).toContain('Jane Doe');
+    });
+
+    it('stays hidden without credit, licence or https', () => {
+      expect(render({ ...PHOTO, photoCredit: null }).querySelector('.photo')).toBeNull();
+      expect(render({ ...PHOTO, photoLicense: ' ' }).querySelector('.photo')).toBeNull();
+      expect(render({ ...PHOTO, photoUrl: 'http://cdn.example.com/photo.webp' }).querySelector('.photo')).toBeNull();
+    });
+
+    it('disappears when the photo fails to load', () => {
+      const el = render(PHOTO);
+      el.querySelector('.photo img')!.dispatchEvent(new Event('error'));
+      fixture.detectChanges();
+      expect(el.querySelector('.photo')).toBeNull();
+    });
+  });
 });

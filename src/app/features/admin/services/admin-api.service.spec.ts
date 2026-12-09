@@ -66,6 +66,26 @@ describe('AdminApiService', () => {
     expect((req.request.body as FormData).get('file')).toEqual(file);
   });
 
+  it('sends a circuit photo with its credit to the circuit image endpoint', () => {
+    const file = new File(['x'], 'photo.jpg', { type: 'image/jpeg' });
+    api.uploadCircuitImage('c1', 'photo', file, { photoCredit: 'Jane Doe', photoLicense: 'CC BY-SA 4.0', photoSourceUrl: null }).subscribe();
+    const req = backend.expectOne(r => r.url === url('/circuits/c1/image'));
+    const body = req.request.body as FormData;
+    expect(req.request.method).toBe('POST');
+    expect(req.request.params.get('kind')).toBe('photo');
+    expect(body.get('file')).toEqual(file);
+    expect(body.get('photoCredit')).toBe('Jane Doe');
+    expect(body.get('photoLicense')).toBe('CC BY-SA 4.0');
+    expect(body.has('photoSourceUrl')).toBeFalse();
+  });
+
+  it('sends a circuit layout without credit fields', () => {
+    api.uploadCircuitImage('c1', 'layout', new File(['x'], 'l.png', { type: 'image/png' })).subscribe();
+    const req = backend.expectOne(r => r.url === url('/circuits/c1/image'));
+    expect(req.request.params.get('kind')).toBe('layout');
+    expect((req.request.body as FormData).has('photoCredit')).toBeFalse();
+  });
+
   it('reads news by category and renews the cache', () => {
     api.news('FORMULA1').subscribe();
     const list = backend.expectOne(r => r.url === url('/news'));

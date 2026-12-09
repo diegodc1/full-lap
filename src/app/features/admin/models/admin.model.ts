@@ -64,9 +64,22 @@ export interface AdminCircuit extends AdminRecord {
   infoSourceName?: string | null;
   infoSourceUrl?: string | null;
   infoUpdatedAt?: string | null;
+  layoutImageUrl?: string | null;
+  photoUrl?: string | null;
+  photoCredit?: string | null;
+  photoLicense?: string | null;
+  photoSourceUrl?: string | null;
 }
 
 export type CircuitRequest = Omit<AdminCircuit, keyof AdminRecord>;
+
+export type CircuitImageKind = 'layout' | 'photo';
+
+export interface PhotoCreditRequest {
+  photoCredit: string;
+  photoLicense: string;
+  photoSourceUrl: string | null;
+}
 
 export interface AdminTransmission extends AdminRecord {
   name: string;

@@ -14,6 +14,12 @@ export function webUrl(value: string | null | undefined): URL | null {
   }
 }
 
+/** Images and photo credits only accept https, as the API stores them. */
+export function httpsUrl(value: string | null | undefined): string | null {
+  const url = webUrl(value);
+  return url?.protocol === 'https:' ? url.href : null;
+}
+
 /** The source a table was read from, as the API stored it on its rows. */
 export function sourceOf(rows: { sourceName?: string | null; sourceUrl?: string | null }[]): Source | null {
   const row = rows.find(r => r.sourceName?.trim() && webUrl(r.sourceUrl));

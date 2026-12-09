@@ -1,6 +1,6 @@
-import { Component, computed, input } from '@angular/core';
+import { Component, computed, input, linkedSignal } from '@angular/core';
 import { Circuit } from '../../../../models/circuit.model';
-import { circuitImageUrl } from '../../../../utils/circuit-image.utils';
+import { circuitPhoto, layoutImageSources } from '../../../../utils/circuit-image.utils';
 import { Source, webUrl } from '../../../../utils/source.utils';
 import { SourceCreditComponent } from '../../../../shared/ui/source-credit/source-credit.component';
 
@@ -42,7 +42,11 @@ export class CircuitPanelComponent {
   readonly circuit = input.required<Circuit>();
 
   readonly place = computed(() => filled(this.circuit().city, this.circuit().country).join(', '));
-  readonly imageUrl = computed(() => circuitImageUrl(this.circuit().pathImage));
+  private readonly layoutSources = computed(() => layoutImageSources(this.circuit()));
+  private readonly layoutAttempt = linkedSignal({ source: this.layoutSources, computation: () => 0 });
+  readonly imageUrl = computed(() => this.layoutSources()[this.layoutAttempt()] ?? null);
+  private readonly photoFailed = linkedSignal({ source: this.circuit, computation: () => false });
+  readonly photo = computed(() => (this.photoFailed() ? null : circuitPhoto(this.circuit())));
   readonly stats = computed(() => statsOf(this.circuit()));
   readonly recordTime = computed(() => this.circuit().lapRecordTime?.trim() || null);
   readonly recordDetail = computed(() => {
@@ -51,4 +55,12 @@ export class CircuitPanelComponent {
   });
   readonly source = computed(() => sourceOf(this.circuit()));
   readonly updatedAt = computed(() => brDate(this.circuit().infoUpdatedAt));
+
+  layoutFailed(): void {
+    this.layoutAttempt.update(i => i + 1);
+  }
+
+  hidePhoto(): void {
+    this.photoFailed.set(true);
+  }
 }
