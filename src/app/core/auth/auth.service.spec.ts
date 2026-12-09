@@ -5,6 +5,7 @@ import { provideRouter, Router } from '@angular/router';
 import { environment } from '../../../environments/environment';
 import { AuthTokens, LoginChallenge } from './auth.model';
 import { AuthService } from './auth.service';
+import { readSession, SESSION_KEY, writeSession } from './session-store';
 
 const api = (path: string) => `${environment.apiUrl}${path}`;
 
@@ -14,6 +15,11 @@ const challenge = (totpConfigured = true): LoginChallenge => ({
   totpConfigured,
   expiresInSeconds: 300,
 });
+
+const HOUR = 3_600_000;
+
+/** An unsigned JWT is enough: the site only reads its `exp`. */
+const jwt = (expMs: number) => `h.${btoa(JSON.stringify({ exp: Math.floor(expMs / 1000) }))}.s`;
 
 const tokens = (n: number, extra: Partial<AuthTokens> = {}): AuthTokens => ({
   accessToken: `access-${n}`,
@@ -40,7 +46,13 @@ describe('AuthService', () => {
     backend.expectOne(api('/auth/2fa/verify')).flush(tokens(1));
   }
 
+  /** A new service instance reads storage again, as a page reload does. */
+  function reload(): AuthService {
+    return TestBed.runInInjectionContext(() => new AuthService());
+  }
+
   beforeEach(() => {
+    localStorage.removeItem(SESSION_KEY);
     TestBed.configureTestingModule({ providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()] });
     auth = TestBed.inject(AuthService);
     backend = TestBed.inject(HttpTestingController);
@@ -112,6 +124,7 @@ describe('AuthService', () => {
     tick(840_000);
     backend.expectOne(api('/auth/refresh')).flush(null, { status: 401, statusText: 'Unauthorized' });
     expect(auth.isLoggedIn()).toBeFalse();
+    expect(localStorage.getItem(SESSION_KEY)).toBeNull();
     expect(navigate).toHaveBeenCalledWith(['/admin/login']);
   }));
 
@@ -131,6 +144,7 @@ describe('AuthService', () => {
     expect(req.request.body).toEqual({ refreshToken: 'refresh-1' });
     req.flush(null, { status: 204, statusText: 'No Content' });
     expect(auth.isLoggedIn()).toBeFalse();
+    expect(localStorage.getItem(SESSION_KEY)).toBeNull();
     expect(navigate).toHaveBeenCalledWith(['/admin/login']);
   });
 
@@ -141,9 +155,70 @@ describe('AuthService', () => {
     expect(auth.isLoggedIn()).toBeFalse();
   });
 
-  it('keeps no token in browser storage or cookies', () => {
+  it('a reload keeps the session', () => {
     signIn();
+    const reloaded = reload();
+    expect(reloaded.isLoggedIn()).toBeTrue();
+    expect(reloaded.currentToken()).toBe('access-1');
+    reloaded.endSession();
+  });
+
+  it('keeps the 2FA challenge token and cookies out of storage', () => {
+    passPassword();
     const stored = JSON.stringify({ ...localStorage, ...sessionStorage }) + document.cookie;
-    ['mfa-1', 'access-1', 'refresh-1'].forEach(t => expect(stored).not.toContain(t));
+    expect(stored).not.toContain('mfa-1');
+  });
+
+  it('after a reload, renews the token a minute before the expiry read from the JWT', fakeAsync(() => {
+    writeSession({ accessToken: jwt(Date.now() + 120_000), refreshToken: 'refresh-1', expiresAt: Date.now() + HOUR });
+    const reloaded = reload();
+    tick(60_000);
+    backend.expectOne(api('/auth/refresh')).flush(tokens(2));
+    expect(reloaded.currentToken()).toBe('access-2');
+    reloaded.endSession();
+  }));
+
+  it('does not restore a session past its deadline, and deletes it', () => {
+    writeSession({ accessToken: 'access-1', refreshToken: 'refresh-1', expiresAt: Date.now() - 1 });
+    expect(reload().isLoggedIn()).toBeFalse();
+    expect(localStorage.getItem(SESSION_KEY)).toBeNull();
+  });
+
+  it('ends the session 12 hours after the login, even while renewing', fakeAsync(() => {
+    passPassword();
+    auth.verifyTwoFactor({ code: '123456' }).subscribe();
+    backend.expectOne(api('/auth/2fa/verify')).flush(tokens(1, { expiresInSeconds: 13 * 3600 }));
+    tick(12 * HOUR - 1);
+    expect(auth.isLoggedIn()).toBeTrue();
+    tick(1);
+    expect(auth.isLoggedIn()).toBeFalse();
+    expect(localStorage.getItem(SESSION_KEY)).toBeNull();
+  }));
+
+  it('a renewal keeps the deadline of the login', fakeAsync(() => {
+    signIn();
+    const deadline = readSession()!.expiresAt;
+    tick(840_000);
+    backend.expectOne(api('/auth/refresh')).flush(tokens(2));
+    expect(readSession()).toEqual({ accessToken: 'access-2', refreshToken: 'refresh-2', expiresAt: deadline });
+    auth.endSession();
+  }));
+
+  it('ends sooner when the refresh token expires before 12 hours', () => {
+    passPassword();
+    auth.verifyTwoFactor({ code: '123456' }).subscribe();
+    backend.expectOne(api('/auth/2fa/verify')).flush(tokens(1, { refreshExpiresInSeconds: 3600 }));
+    expect(readSession()!.expiresAt).toBeLessThanOrEqual(Date.now() + HOUR);
+  });
+
+  it('follows a logout or a renewal made in another tab', () => {
+    signIn();
+    writeSession({ ...readSession()!, accessToken: 'access-2', refreshToken: 'refresh-2' });
+    window.dispatchEvent(new StorageEvent('storage', { key: SESSION_KEY }));
+    expect(auth.currentToken()).toBe('access-2');
+
+    localStorage.removeItem(SESSION_KEY);
+    window.dispatchEvent(new StorageEvent('storage', { key: SESSION_KEY }));
+    expect(auth.isLoggedIn()).toBeFalse();
   });
 });
