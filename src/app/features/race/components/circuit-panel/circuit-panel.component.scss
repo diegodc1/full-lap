@@ -41,6 +41,40 @@
   }
 }
 
+.photo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin: 0;
+
+  img {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border-radius: fl.$radius-md;
+    background: fl.$raised;
+  }
+
+  figcaption {
+    font-size: 0.75rem;
+    color: fl.$muted;
+  }
+
+  a {
+    color: fl.$accent;
+    font-weight: 700;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+
+    &:focus-visible {
+      @include fl.focus-ring;
+    }
+  }
+}
+
 .track {
   display: grid;
   place-items: center;

@@ -1,12 +1,14 @@
 import { Component, computed, forwardRef, inject, input, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
-import { finalize } from 'rxjs';
+import { finalize, Observable } from 'rxjs';
 import { apiErrorMessage, imageSrc } from '../../models/admin-format';
 import { AdminApiService } from '../../services/admin-api.service';
 
 const ACCEPTED = ['image/png', 'image/jpeg', 'image/webp'];
 const MAX_BYTES = 5 * 1024 * 1024;
+
+export type ImageUploader = (file: File) => Observable<{ url: string | null }>;
 
 /** Picks an image, sends it to the API and keeps the address it returns as the field's value. */
 @Component({
@@ -15,7 +17,7 @@ const MAX_BYTES = 5 * 1024 * 1024;
   providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => ImageUploadComponent), multi: true }],
   template: `
     <div class="upload">
-      <div class="preview" [class.empty]="!src()">
+      <div class="preview" [class.empty]="!src()" [class.dark]="dark()">
         @if (src(); as s) {
           <img [src]="s" [alt]="label()" />
         } @else {
@@ -23,15 +25,15 @@ const MAX_BYTES = 5 * 1024 * 1024;
         }
       </div>
       <div class="side">
-        <label class="pick" [class.busy]="uploading()">
+        <label class="pick" [class.busy]="uploading()" [class.blocked]="blocked()">
           <i [class]="uploading() ? 'pi pi-spin pi-spinner' : 'pi pi-upload'" aria-hidden="true"></i>
           {{ uploading() ? 'Enviando…' : src() ? 'Trocar imagem' : 'Enviar imagem' }}
-          <input type="file" [accept]="accept" [disabled]="uploading() || disabled()" (change)="pick($event)" />
+          <input type="file" [accept]="accept" [disabled]="uploading() || disabled() || !!blocked()" (change)="pick($event)" />
         </label>
         @if (src() && !uploading()) {
           <button type="button" class="clear" (click)="set(null)">Remover</button>
         }
-        <small>PNG, JPEG ou WEBP até 5 MB.</small>
+        <small>{{ blocked() || 'PNG, JPEG ou WEBP até 5 MB.' }}</small>
         @if (error()) {
           <small class="error" role="alert">{{ error() }}</small>
         }
@@ -45,6 +47,11 @@ export class ImageUploadComponent implements ControlValueAccessor {
 
   readonly label = input('Imagem');
   readonly srcOf = input<(value: string | null) => string | null>(imageSrc);
+  readonly uploader = input<ImageUploader | null>(null);
+  /** Why the image cannot be sent yet; empty when it can. */
+  readonly blocked = input('');
+  /** For white drawings such as circuit layouts, shown whole on a dark background. */
+  readonly dark = input(false);
   readonly value = signal<string | null>(null);
   readonly uploading = signal(false);
   readonly disabled = signal(false);
@@ -93,7 +100,8 @@ export class ImageUploadComponent implements ControlValueAccessor {
   private upload(file: File): void {
     this.error.set('');
     this.uploading.set(true);
-    this.api.uploadImage(file)
+    const send = this.uploader() ?? (f => this.api.uploadImage(f));
+    send(file)
       .pipe(finalize(() => this.uploading.set(false)))
       .subscribe({
         next: res => this.set(res.url),

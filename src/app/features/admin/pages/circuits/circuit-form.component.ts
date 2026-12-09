@@ -1,13 +1,24 @@
-import { Component, inject, input, OnInit, output } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Component, computed, inject, input, OnInit, output } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
+import { map, Observable, tap } from 'rxjs';
 import { InputTextModule } from 'primeng/inputtext';
 import { TextareaModule } from 'primeng/textarea';
 import { ImageUploadComponent } from '../../components/image-upload/image-upload.component';
-import { AdminCircuit, CircuitRequest } from '../../models/admin.model';
-import { emptyToNull, notFutureDate, todayInBrazil, webUrlValidator } from '../../models/admin-format';
-import { circuitImageUrl } from '../../../../utils/circuit-image.utils';
+import { AdminCircuit, CircuitImageKind, CircuitRequest, PhotoCreditRequest } from '../../models/admin.model';
+import { emptyToNull, httpsUrlValidator, notFutureDate, todayInBrazil, webUrlValidator } from '../../models/admin-format';
+import { AdminApiService } from '../../services/admin-api.service';
 
 const LAP_TIME = /^$|^(\d{1,2}:){0,2}\d{1,2}(\.\d{1,4})?$/;
+
+const SAVE_FIRST = 'Salve o circuito antes de enviar imagens.';
+const CREDIT_FIRST = 'Preencha autor e licença antes de enviar a foto.';
+
+/** The API refuses a photo without its author and licence. */
+function photoAttributed(group: AbstractControl): ValidationErrors | null {
+  const { photoUrl, photoCredit, photoLicense } = group.value;
+  return !photoUrl || (photoCredit?.trim() && photoLicense?.trim()) ? null : { photoCredit: true };
+}
 
 @Component({
   selector: 'app-circuit-form',
@@ -50,14 +61,33 @@ const LAP_TIME = /^$|^(\d{1,2}:){0,2}\d{1,2}(\.\d{1,4})?$/;
         <span>Inauguração (ano)</span>
         <input pInputText type="number" min="1900" max="2100" formControlName="yearInauguration" />
       </label>
-      <div class="field full">
-        <span>Imagem do traçado</span>
-        <app-image-upload formControlName="pathImage" label="Imagem do traçado" [srcOf]="imageUrl" />
-      </div>
       <label class="field full">
         <span>Descrição</span>
         <textarea pTextarea formControlName="description" rows="3"></textarea>
       </label>
+      <h3 class="section">Traçado e foto</h3>
+      <div class="field full">
+        <span>Traçado</span>
+        <app-image-upload formControlName="layoutImageUrl" label="Traçado do circuito" [uploader]="layoutUploader" [blocked]="layoutBlocked()" [dark]="true" />
+      </div>
+      <label class="field">
+        <span>Autor da foto</span>
+        <input pInputText formControlName="photoCredit" placeholder="Jane Doe" />
+      </label>
+      <label class="field">
+        <span>Licença da foto</span>
+        <input pInputText formControlName="photoLicense" placeholder="CC BY-SA 4.0" />
+      </label>
+      <label class="field full">
+        <span>Página da foto</span>
+        <input pInputText type="url" formControlName="photoSourceUrl" placeholder="https://commons.wikimedia.org/wiki/File:..." />
+        @if (form.controls.photoSourceUrl.invalid) { <small class="err">Use um endereço https.</small> }
+      </label>
+      <div class="field full">
+        <span>Foto</span>
+        <app-image-upload formControlName="photoUrl" label="Foto do circuito" [uploader]="photoUploader" [blocked]="photoBlocked()" />
+        @if (form.hasError('photoCredit')) { <small class="err">A foto precisa de autor e licença.</small> }
+      </div>
       <h3 class="section">Recorde da volta</h3>
       <label class="field">
         <span>Tempo</span>
@@ -107,8 +137,9 @@ export class CircuitFormComponent implements OnInit {
   readonly saving = input(false);
   readonly save = output<CircuitRequest>();
   readonly cancel = output<void>();
+  readonly imageSaved = output<AdminCircuit>();
 
-  readonly imageUrl = circuitImageUrl;
+  private readonly api = inject(AdminApiService);
   readonly today = todayInBrazil();
 
   readonly form = inject(FormBuilder).group({
@@ -129,7 +160,21 @@ export class CircuitFormComponent implements OnInit {
     infoSourceName: ['', Validators.maxLength(200)],
     infoSourceUrl: ['', [Validators.maxLength(500), webUrlValidator]],
     infoUpdatedAt: ['', notFutureDate],
-  });
+    layoutImageUrl: [null as string | null],
+    photoUrl: [null as string | null],
+    photoCredit: ['', Validators.maxLength(200)],
+    photoLicense: ['', Validators.maxLength(100)],
+    photoSourceUrl: ['', [Validators.maxLength(500), httpsUrlValidator]],
+  }, { validators: photoAttributed });
+
+  private readonly values = toSignal(this.form.valueChanges, { initialValue: this.form.value });
+  readonly layoutBlocked = computed(() => (this.value()?.id ? '' : SAVE_FIRST));
+  readonly photoBlocked = computed(() => this.layoutBlocked() || (this.typedCredit(this.values()) ? '' : CREDIT_FIRST));
+
+  readonly layoutUploader = (file: File) =>
+    this.uploadImage('layout', file).pipe(map(c => ({ url: c.layoutImageUrl ?? null })));
+  readonly photoUploader = (file: File) =>
+    this.uploadImage('photo', file, this.typedCredit(this.form.value)!).pipe(map(c => ({ url: c.photoUrl ?? null })));
 
   ngOnInit(): void {
     const c = this.value();
@@ -152,6 +197,11 @@ export class CircuitFormComponent implements OnInit {
       qtdCurves: v.qtdCurves,
       yearInauguration: v.yearInauguration,
       pathImage: v.pathImage,
+      layoutImageUrl: v.layoutImageUrl ?? '',
+      photoUrl: v.photoUrl ?? '',
+      photoCredit: emptyToNull(v.photoCredit),
+      photoLicense: emptyToNull(v.photoLicense),
+      photoSourceUrl: emptyToNull(v.photoSourceUrl),
       description: emptyToNull(v.description),
       lapRecordTime: emptyToNull(v.lapRecordTime),
       lapRecordDriver: emptyToNull(v.lapRecordDriver),
@@ -161,5 +211,17 @@ export class CircuitFormComponent implements OnInit {
       infoSourceUrl: emptyToNull(v.infoSourceUrl),
       infoUpdatedAt: emptyToNull(v.infoUpdatedAt),
     });
+  }
+
+  private uploadImage(kind: CircuitImageKind, file: File, credit?: PhotoCreditRequest): Observable<AdminCircuit> {
+    return this.api.uploadCircuitImage(this.value()!.id, kind, file, credit).pipe(tap(c => this.imageSaved.emit(c)));
+  }
+
+  /** The credit as typed, or null while it is not enough to send a photo. */
+  private typedCredit(v: typeof this.form.value): PhotoCreditRequest | null {
+    const photoCredit = v.photoCredit?.trim();
+    const photoLicense = v.photoLicense?.trim();
+    if (!photoCredit || !photoLicense || this.form.controls.photoSourceUrl.invalid) return null;
+    return { photoCredit, photoLicense, photoSourceUrl: emptyToNull(v.photoSourceUrl) };
   }
 }

@@ -1,5 +1,5 @@
 import { environment } from '../../environments/environment';
-import { circuitImageUrl } from './circuit-image.utils';
+import { circuitImageUrl, circuitPhoto, layoutImageSources } from './circuit-image.utils';
 
 describe('circuitImageUrl', () => {
   it('uses a web address as it is', () => {
@@ -22,5 +22,48 @@ describe('circuitImageUrl', () => {
     expect(circuitImageUrl('  ')).toBeNull();
     expect(circuitImageUrl('https://')).toBeNull();
     expect(circuitImageUrl('javascript:alert(1)')).toMatch(/^assets\//);
+  });
+});
+
+describe('layoutImageSources', () => {
+  it('tries the stored layout before the local asset', () => {
+    expect(layoutImageSources({ layoutImageUrl: 'https://cdn.example.com/l.webp', pathImage: '/circuits/a.png' }))
+      .toEqual(['https://cdn.example.com/l.webp', 'assets/circuits/a.png']);
+  });
+
+  it('falls back to pathImage and skips layouts that are not https', () => {
+    expect(layoutImageSources({ layoutImageUrl: null, pathImage: '/circuits/a.png' })).toEqual(['assets/circuits/a.png']);
+    expect(layoutImageSources({ layoutImageUrl: 'http://cdn.example.com/l.webp', pathImage: '' })).toEqual([]);
+  });
+
+  it('lists the same address once', () => {
+    const url = 'https://cdn.example.com/l.webp';
+    expect(layoutImageSources({ layoutImageUrl: url, pathImage: url })).toEqual([url]);
+  });
+});
+
+describe('circuitPhoto', () => {
+  const photo = {
+    photoUrl: 'https://cdn.example.com/p.webp',
+    photoCredit: ' Jane Doe ',
+    photoLicense: 'CC BY-SA 4.0',
+    photoSourceUrl: 'https://commons.wikimedia.org/wiki/File:P.jpg',
+  };
+
+  it('needs the photo, the author and the licence', () => {
+    expect(circuitPhoto(photo)).toEqual({
+      src: 'https://cdn.example.com/p.webp',
+      author: 'Jane Doe',
+      license: 'CC BY-SA 4.0',
+      authorUrl: 'https://commons.wikimedia.org/wiki/File:P.jpg',
+    });
+    expect(circuitPhoto({ ...photo, photoCredit: ' ' })).toBeNull();
+    expect(circuitPhoto({ ...photo, photoLicense: null })).toBeNull();
+    expect(circuitPhoto({ ...photo, photoUrl: 'http://cdn.example.com/p.webp' })).toBeNull();
+  });
+
+  it('links the author only to an https page', () => {
+    expect(circuitPhoto({ ...photo, photoSourceUrl: 'javascript:alert(1)' })?.authorUrl).toBeNull();
+    expect(circuitPhoto({ ...photo, photoSourceUrl: 'http://example.com' })?.authorUrl).toBeNull();
   });
 });

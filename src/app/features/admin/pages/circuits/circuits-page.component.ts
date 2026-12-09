@@ -14,14 +14,15 @@ import { CircuitFormComponent } from './circuit-form.component';
   imports: [CrudPageShellComponent, FormDialogComponent, RecordListComponent, CircuitFormComponent],
   template: `
     <app-crud-page-shell title="Circuitos" newLabel="Novo circuito" [showDeleted]="showDeleted()"
-      text="Pistas usadas nos eventos: país, extensão, curvas e a imagem do traçado."
+      text="Pistas usadas nos eventos: país, extensão, curvas, traçado e foto."
       (create)="openNew()" (showDeletedChange)="toggleDeleted($event)">
       <app-record-list [rows]="rows()" [loading]="loading()" emptyTitle="Nenhum circuito" (act)="act($event)" />
     </app-crud-page-shell>
 
     <app-form-dialog [header]="editing() ? 'Editar circuito' : 'Novo circuito'" [(visible)]="formOpen">
       @if (formOpen()) {
-        <app-circuit-form [value]="editing()" [saving]="saving()" (save)="save($event)" (cancel)="formOpen.set(false)" />
+        <app-circuit-form [value]="editing()" [saving]="saving()" (save)="save($event)" (cancel)="formOpen.set(false)"
+          (imageSaved)="replace($event)" />
       }
     </app-form-dialog>
   `,

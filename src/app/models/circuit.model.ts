@@ -17,4 +17,9 @@ export interface Circuit {
   infoSourceName?: string | null;
   infoSourceUrl?: string | null;
   infoUpdatedAt?: string | null;
+  layoutImageUrl?: string | null;
+  photoUrl?: string | null;
+  photoCredit?: string | null;
+  photoLicense?: string | null;
+  photoSourceUrl?: string | null;
 }
