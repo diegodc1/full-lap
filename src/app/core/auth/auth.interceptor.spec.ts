@@ -5,6 +5,8 @@ import { provideRouter, Router } from '@angular/router';
 import { environment } from '../../../environments/environment';
 import { authInterceptor } from './auth.interceptor';
 import { AuthService } from './auth.service';
+import { fakeTabLocks, restoreTabLocks } from './testing/fake-tab-locks';
+import { SESSION_KEY } from './session-store';
 
 describe('authInterceptor', () => {
   let http: HttpClient;
@@ -28,6 +30,8 @@ describe('authInterceptor', () => {
   }
 
   beforeEach(() => {
+    localStorage.removeItem(SESSION_KEY);
+    fakeTabLocks();
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
@@ -44,6 +48,7 @@ describe('authInterceptor', () => {
   afterEach(() => {
     auth.endSession();
     backend.verify();
+    restoreTabLocks();
   });
 
   it('sends no token before login', () => {
@@ -83,6 +88,7 @@ describe('authInterceptor', () => {
     backend.expectOne(api('/admin/categories')).flush(null, unauthorized);
     backend.expectOne(api('/auth/refresh')).flush(null, unauthorized);
     expect(auth.isLoggedIn()).toBeFalse();
+    expect(localStorage.getItem(SESSION_KEY)).toBeNull();
     expect(navigate).toHaveBeenCalledWith(['/admin/login']);
   });
 
@@ -93,6 +99,7 @@ describe('authInterceptor', () => {
     backend.expectOne(api('/auth/refresh')).flush(tokens(2));
     backend.expectOne(api('/admin/categories')).flush(null, unauthorized);
     expect(auth.isLoggedIn()).toBeFalse();
+    expect(localStorage.getItem(SESSION_KEY)).toBeNull();
   });
 
   it('does not renew on 403 (no 2FA or no admin role)', () => {
