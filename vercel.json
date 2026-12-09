@@ -6,7 +6,8 @@
     }
   },
   "rewrites": [
-    { "source": "/gemini/v1beta/models/:target", "destination": "/api/gemini" }
+    { "source": "/gemini/v1beta/models", "destination": "/api/gemini" },
+    { "source": "/gemini/v1beta/models/:target", "destination": "/api/gemini?target=:target" }
   ],
   "headers": [
     {
