@@ -1,3 +1,5 @@
+import { finalize, Observable } from 'rxjs';
+
 export interface StoredSession {
   accessToken: string;
   refreshToken: string;
@@ -6,6 +8,7 @@ export interface StoredSession {
 }
 
 export const SESSION_KEY = 'fl-admin-session';
+export const REFRESH_LOCK = 'fl-admin-refresh';
 
 export function readSession(): StoredSession | null {
   try {
@@ -37,4 +40,18 @@ export function jwtExpiry(token: string): number {
   } catch {
     return 0;
   }
+}
+
+/**
+ * Runs `work` holding a lock shared by every tab of the site, so two tabs never send the same
+ * refresh token: the API treats that as theft and revokes the session.
+ */
+export function withRefreshLock<T>(work: () => Observable<T>): Observable<T> {
+  const locks = navigator.locks;
+  if (!locks) return work();
+  return new Observable<T>(subscriber => {
+    locks.request(REFRESH_LOCK, () => new Promise<void>(release => {
+      work().pipe(finalize(release)).subscribe(subscriber);
+    }));
+  });
 }

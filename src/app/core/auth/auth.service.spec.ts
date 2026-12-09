@@ -1,11 +1,12 @@
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting, TestRequest } from '@angular/common/http/testing';
 import { provideRouter, Router } from '@angular/router';
 import { environment } from '../../../environments/environment';
 import { AuthTokens, LoginChallenge } from './auth.model';
 import { AuthService } from './auth.service';
-import { readSession, SESSION_KEY, writeSession } from './session-store';
+import { readSession, REFRESH_LOCK, SESSION_KEY, writeSession } from './session-store';
+import { fakeTabLocks, restoreTabLocks } from './testing/fake-tab-locks';
 
 const api = (path: string) => `${environment.apiUrl}${path}`;
 
@@ -17,6 +18,10 @@ const challenge = (totpConfigured = true): LoginChallenge => ({
 });
 
 const HOUR = 3_600_000;
+
+async function until(done: () => boolean): Promise<void> {
+  for (let i = 0; i < 200 && !done(); i++) await new Promise(r => setTimeout(r, 5));
+}
 
 /** An unsigned JWT is enough: the site only reads its `exp`. */
 const jwt = (expMs: number) => `h.${btoa(JSON.stringify({ exp: Math.floor(expMs / 1000) }))}.s`;
@@ -53,6 +58,7 @@ describe('AuthService', () => {
 
   beforeEach(() => {
     localStorage.removeItem(SESSION_KEY);
+    fakeTabLocks();
     TestBed.configureTestingModule({ providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()] });
     auth = TestBed.inject(AuthService);
     backend = TestBed.inject(HttpTestingController);
@@ -62,6 +68,7 @@ describe('AuthService', () => {
   afterEach(() => {
     auth.endSession();
     backend.verify();
+    restoreTabLocks();
   });
 
   it('the password alone gives no access, only a 2FA challenge', () => {
@@ -220,5 +227,73 @@ describe('AuthService', () => {
     localStorage.removeItem(SESSION_KEY);
     window.dispatchEvent(new StorageEvent('storage', { key: SESSION_KEY }));
     expect(auth.isLoggedIn()).toBeFalse();
+    expect(navigate).not.toHaveBeenCalled();
   });
+
+  it('renews holding the lock shared by the tabs', () => {
+    signIn();
+    auth.refresh().subscribe();
+    backend.expectOne(api('/auth/refresh')).flush(tokens(2));
+    expect(navigator.locks.request as jasmine.Spy).toHaveBeenCalledWith(REFRESH_LOCK, jasmine.any(Function));
+  });
+
+  it('adopts the token another tab already renewed instead of sending the used one', () => {
+    signIn();
+    writeSession({ ...readSession()!, accessToken: 'access-2', refreshToken: 'refresh-2' });
+    let token = '';
+    auth.refresh().subscribe(t => (token = t));
+    backend.expectNone(api('/auth/refresh'));
+    expect(token).toBe('access-2');
+    expect(auth.currentToken()).toBe('access-2');
+  });
+
+  it('fails the renewal when another tab already logged out', () => {
+    signIn();
+    localStorage.removeItem(SESSION_KEY);
+    let failed = false;
+    auth.refresh().subscribe({ error: () => (failed = true) });
+    backend.expectNone(api('/auth/refresh'));
+    expect(failed).toBeTrue();
+  });
+
+  it('without navigator.locks, still reads the saved session before renewing', () => {
+    fakeTabLocks(null);
+    signIn();
+    writeSession({ ...readSession()!, accessToken: 'access-2', refreshToken: 'refresh-2' });
+    auth.refresh().subscribe();
+    backend.expectNone(api('/auth/refresh'));
+    expect(auth.currentToken()).toBe('access-2');
+
+    auth.refresh().subscribe();
+    expect(backend.expectOne(api('/auth/refresh')).request.body).toEqual({ refreshToken: 'refresh-2' });
+  });
+
+  it('two tabs renewing at the same time send one refresh and share its token', async () => {
+    restoreTabLocks();
+    signIn();
+    const otherTab = reload();
+    const got: string[] = [];
+    auth.refresh().subscribe(t => got.push(t));
+    otherTab.refresh().subscribe(t => got.push(t));
+
+    const sent: TestRequest[] = [];
+    await until(() => sent.push(...backend.match(api('/auth/refresh'))) > 0);
+    expect(sent.length).toBe(1);
+    const renewed = jwt(Date.now() + 900_000);
+    sent[0].flush(tokens(2, { accessToken: renewed }));
+    await until(() => got.length === 2);
+
+    backend.expectNone(api('/auth/refresh'));
+    expect(got).toEqual([renewed, renewed]);
+    otherTab.endSession();
+  });
+
+  it('a hidden tab renews too, since the lock keeps the tabs apart', fakeAsync(() => {
+    spyOnProperty(document, 'visibilityState').and.returnValue('hidden');
+    signIn();
+    tick(840_000);
+    backend.expectOne(api('/auth/refresh')).flush(tokens(2));
+    expect(auth.currentToken()).toBe('access-2');
+    auth.endSession();
+  }));
 });
