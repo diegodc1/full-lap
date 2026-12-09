@@ -29,6 +29,7 @@ export interface Circuit {
   wikidataId?: string | null;
   curiosities?: CircuitCuriosity[] | null;
   recentWinners?: RecentWinner[] | null;
+  lapRecords?: LapRecord[] | null;
 }
 
 export interface CircuitCuriosity {
@@ -39,5 +40,15 @@ export interface CircuitCuriosity {
 export interface RecentWinner {
   year: number;
   category: string;
+  categoryShort?: string | null;
   driver: string;
+}
+
+export interface LapRecord {
+  category: string;
+  categoryShort?: string | null;
+  time: string;
+  driver?: string | null;
+  year?: number | null;
+  sourceUrl?: string | null;
 }

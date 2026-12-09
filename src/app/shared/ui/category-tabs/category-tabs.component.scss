@@ -1,0 +1,34 @@
+@use 'theme' as fl;
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.tab {
+  padding: 0.4rem 0.8rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: fl.$text-soft;
+  background: fl.$raised;
+  @include fl.edge;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+
+  &:hover {
+    color: fl.$text;
+    @include fl.edge(fl.$accent);
+  }
+
+  &[aria-selected='true'] {
+    color: var(--fl-on-fill);
+    background: fl.$accent;
+    box-shadow: none;
+  }
+
+  &:focus-visible {
+    @include fl.focus-ring;
+  }
+}

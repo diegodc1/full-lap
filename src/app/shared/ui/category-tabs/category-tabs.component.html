@@ -1,0 +1,9 @@
+<div class="tabs" role="tablist" [attr.aria-label]="label()">
+  @for (tab of tabs(); track tab.key; let i = $index) {
+    <button type="button" role="tab" class="tab" [id]="tabId(tab.key)"
+      [attr.aria-selected]="tab.key === selected()" [attr.aria-controls]="panelId()"
+      [tabIndex]="tab.key === selected() ? 0 : -1" (click)="select(tab.key)" (keydown)="move($event, i)">
+      {{ tab.label }}
+    </button>
+  }
+</div>
