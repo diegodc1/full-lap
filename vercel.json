@@ -1,4 +1,13 @@
 {
+  "functions": {
+    "api/gemini.ts": {
+      "maxDuration": 60,
+      "regions": ["iad1"]
+    }
+  },
+  "rewrites": [
+    { "source": "/gemini/v1beta/models/:target", "destination": "/api/gemini" }
+  ],
   "headers": [
     {
       "source": "/(.*)",

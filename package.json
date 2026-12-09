@@ -6,7 +6,8 @@
     "start": "ng serve",
     "build": "ng build --configuration production",
     "watch": "ng build --watch --configuration development",
-    "test": "ng test"
+    "test": "ng test",
+    "test:api": "node --experimental-strip-types --test \"api-tests/*.test.ts\""
   },
   "private": true,
   "dependencies": {
