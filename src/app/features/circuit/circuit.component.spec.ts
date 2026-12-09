@@ -1,0 +1,166 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
+import { Meta, Title } from '@angular/platform-browser';
+import { of } from 'rxjs';
+import { environment } from '../../../environments/environment';
+import { Circuit } from '../../models/circuit.model';
+import { RaceWeekEventRes } from '../../models/event.model';
+import { CircuitComponent, upcomingRaceOf } from './circuit.component';
+
+const API = `${environment.apiUrl}/circuits`;
+
+const CIRCUIT: Circuit = {
+  id: 'c1',
+  name: 'Interlagos',
+  slug: 'interlagos',
+  description: 'Autódromo José Carlos Pace',
+  length: 4.309,
+  yearInauguration: 1940,
+  qtdCurves: 15,
+  country: 'Brasil',
+  city: 'São Paulo',
+  pathImage: '/circuits/interlagos.png',
+  latitude: -23.7036,
+  longitude: -46.6997,
+  photoUrl: 'https://cdn.example.com/photo.webp',
+  photoCredit: 'Jane Doe',
+  photoLicense: 'CC BY-SA 4.0',
+  photoSourceUrl: 'https://commons.wikimedia.org/wiki/File:Interlagos.jpg',
+};
+
+const race = (over: Partial<RaceWeekEventRes> = {}): RaceWeekEventRes => ({
+  id: 'e1',
+  name: 'GP de São Paulo',
+  slug: 'gp-sao-paulo-2027',
+  dateInitial: '2027-11-05',
+  dateFinal: '2027-11-07',
+  country: 'Brasil',
+  countryFlagCode: 'br',
+  circuitName: 'Interlagos',
+  circuitDescription: 'Autódromo José Carlos Pace',
+  category: { name: 'Fórmula 1', categoryShort: 'f1' },
+  sessions: [{ sessionType: 'RACE', datetime: '2027-11-07T14:00:00' }],
+  ...over,
+} as unknown as RaceWeekEventRes);
+
+describe('CircuitComponent', () => {
+  let fixture: ComponentFixture<CircuitComponent>;
+  let http: HttpTestingController;
+  const el = (): HTMLElement => fixture.nativeElement;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [CircuitComponent],
+      providers: [
+        provideRouter([]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: ActivatedRoute, useValue: { paramMap: of(convertToParamMap({ slug: 'interlagos' })) } },
+      ],
+    });
+    http = TestBed.inject(HttpTestingController);
+    fixture = TestBed.createComponent(CircuitComponent);
+    fixture.detectChanges();
+  });
+
+  afterEach(() => http.verify());
+
+  const answer = (circuit: Circuit | null, races: RaceWeekEventRes[] = [], status = 200) => {
+    const req = http.expectOne(`${API}/slug/interlagos`);
+    if (status === 200) {
+      req.flush(circuit);
+      http.expectOne(r => r.url === `${API}/c1/events/upcoming` && r.params.get('limit') === '5').flush(races);
+    } else {
+      req.flush('', { status, statusText: 'x' });
+    }
+    fixture.detectChanges();
+  };
+
+  it('shows a skeleton while loading', () => {
+    expect(el().querySelector('.fl-skeleton')).not.toBeNull();
+    answer(CIRCUIT);
+  });
+
+  it('shows the photo with its credit, the place and a map link', () => {
+    answer(CIRCUIT);
+    expect(el().querySelector('h1')?.textContent).toBe('Autódromo José Carlos Pace');
+    expect(el().querySelector('.hero-photo')?.getAttribute('src')).toBe(CIRCUIT.photoUrl!);
+    expect(el().querySelector('.cover figcaption')?.textContent?.replace(/\s+/g, ' ').trim()).toBe('Foto: Jane Doe · CC BY-SA 4.0');
+    expect(el().querySelector('.place')?.textContent).toContain('São Paulo, Brasil');
+    const map = el().querySelector<HTMLAnchorElement>('.map-link');
+    expect(map?.href).toBe('https://www.openstreetmap.org/?mlat=-23.7036&mlon=-46.6997#map=14/-23.7036/-46.6997');
+    expect(map?.rel).toBe('noopener');
+    expect(map?.target).toBe('_blank');
+    expect(el().querySelector('app-circuit-panel .circuit-name')).toBeNull();
+    expect(el().querySelector('app-circuit-panel .track img')).not.toBeNull();
+  });
+
+  it('sets the title and description for search engines', () => {
+    answer(CIRCUIT);
+    expect(TestBed.inject(Title).getTitle()).toBe('Autódromo José Carlos Pace - São Paulo, Brasil | FullLap');
+    expect(TestBed.inject(Meta).getTag('name="description"')?.content)
+      .toBe('Autódromo José Carlos Pace em São Paulo, Brasil: 4.309 km, 15 curvas. Traçado, recorde da volta e próximas corridas no circuito.');
+  });
+
+  it('keeps no hole when the circuit only has a name', () => {
+    answer({ id: 'c1', name: 'Interlagos', slug: 'interlagos' } as Circuit);
+    expect(el().querySelector('h1')?.textContent).toBe('Interlagos');
+    expect(el().querySelector('.hero-photo')).toBeNull();
+    expect(el().querySelector('figcaption')).toBeNull();
+    expect(el().querySelector('.hero-tags')).toBeNull();
+    expect(el().querySelector('app-circuit-panel .panel')).toBeNull();
+    expect(el().querySelector('.races')).toBeNull();
+  });
+
+  it('drops the photo when it fails to load', () => {
+    answer(CIRCUIT);
+    el().querySelector('.hero-photo')!.dispatchEvent(new Event('error'));
+    fixture.detectChanges();
+    expect(el().querySelector('.hero-photo')).toBeNull();
+    expect(el().querySelector('.cover figcaption')).toBeNull();
+  });
+
+  it('lists the upcoming races with a link to each one', () => {
+    answer(CIRCUIT, [race(), race({ id: 'e2', slug: null as unknown as string })]);
+    const cards = el().querySelectorAll<HTMLAnchorElement>('.races a.race-card');
+    expect(cards.length).toBe(1);
+    expect(cards[0].getAttribute('href')).toBe('/race/gp-sao-paulo-2027');
+    expect(cards[0].textContent).toContain('GP de São Paulo');
+  });
+
+  it('hides the upcoming races when there are none or they fail', () => {
+    answer(CIRCUIT, []);
+    expect(el().querySelector('.races')).toBeNull();
+    expect(el().querySelector('.layout.with-races')).toBeNull();
+  });
+
+  it('shows a friendly page when the circuit does not exist', () => {
+    answer(null, [], 404);
+    expect(el().querySelector('.fl-empty')?.textContent).toContain('Circuito não encontrado');
+    expect(el().querySelector('.fl-empty a')?.getAttribute('href')).toBe('/calendar');
+    expect(TestBed.inject(Title).getTitle()).toBe('Circuito não encontrado | FullLap');
+  });
+
+  it('tells apart a server error from a missing circuit', () => {
+    answer(null, [], 500);
+    expect(el().querySelector('.fl-empty')?.textContent).toContain('Não foi possível carregar o circuito');
+  });
+});
+
+describe('upcomingRaceOf', () => {
+  it('dates a race by its main session, with the time', () => {
+    const r = upcomingRaceOf(race())!;
+    expect([r.day, r.time]).toEqual(['07', '14:00']);
+  });
+
+  it('falls back to the first day without a race session, and shows no time', () => {
+    const r = upcomingRaceOf(race({ sessions: [] }))!;
+    expect([r.day, r.time]).toEqual(['05', '']);
+  });
+
+  it('skips a race it cannot link to', () => {
+    expect(upcomingRaceOf(race({ slug: '' }))).toBeNull();
+  });
+});

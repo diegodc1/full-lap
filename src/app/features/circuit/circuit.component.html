@@ -1,0 +1,77 @@
+@switch (state()) {
+  @case ('loading') {
+    <div class="fl-skeleton hero-skeleton" aria-busy="true"></div>
+  }
+  @case ('not-found') {
+    <div class="fl-empty" role="alert">
+      <span class="material-symbols-rounded" aria-hidden="true">search_off</span>
+      <strong>Circuito não encontrado</strong>
+      O endereço pode ter mudado ou o circuito não está mais no site.
+      <a class="fl-btn" routerLink="/calendar">Ver o calendário</a>
+    </div>
+  }
+  @case ('error') {
+    <div class="fl-empty" role="alert">
+      <span class="material-symbols-rounded" aria-hidden="true">cloud_off</span>
+      <strong>Não foi possível carregar o circuito</strong>
+      Tente de novo em alguns instantes.
+      <a class="fl-btn" routerLink="/">Voltar ao início</a>
+    </div>
+  }
+  @case ('ready') {
+    <article class="circuit">
+      <figure class="cover">
+        <header class="hero fl-dark" [class.with-photo]="photo()">
+          @if (photo(); as p) {
+            <img class="hero-photo" [src]="p.src" alt="Foto do circuito {{ title() }}" (error)="hidePhoto()" />
+          }
+          <div class="hero-text">
+            <span class="eyebrow">Circuito</span>
+            <h1 class="title">{{ title() }}</h1>
+            @if (place() || map()) {
+              <div class="hero-tags">
+                @if (place()) {
+                  <span class="place"><span class="material-symbols-rounded" aria-hidden="true">location_on</span>{{ place() }}</span>
+                }
+                @if (map(); as url) {
+                  <a class="map-link" [href]="url" target="_blank" rel="noopener">
+                    <span class="material-symbols-rounded" aria-hidden="true">map</span>Ver no mapa
+                  </a>
+                }
+              </div>
+            }
+          </div>
+        </header>
+        @if (photo(); as p) {
+          <figcaption><app-image-credit [credit]="p" label="Foto" /></figcaption>
+        }
+      </figure>
+
+      <div class="layout" [class.with-races]="races().length">
+        <app-circuit-panel [circuit]="circuit()!" [onCircuitPage]="true" />
+
+        @if (races().length) {
+          <section class="races">
+            <app-section-header heading="Próximas corridas" subtitle="Neste circuito" />
+            @for (race of races(); track race.slug) {
+              <app-card-race-week
+                [cardRaceId]="race.slug"
+                [cardTitle]="race.category"
+                [cardRaceName]="race.name"
+                [cardCircuit]="race.circuit"
+                [cardCountry]="race.country"
+                [cardCountryFlagCode]="race.flagCode"
+                [cardTime]="race.time"
+                [cardRaceDay]="race.day"
+                [cardRaceMonth]="race.month"
+                [cardRaceWeekDay]="race.weekday"
+                [cardImagePath]="race.categoryKey"
+                [cardCategoryImageUrl]="race.categoryImageUrl"
+              />
+            }
+          </section>
+        }
+      </div>
+    </article>
+  }
+}

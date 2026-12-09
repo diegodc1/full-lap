@@ -1,6 +1,7 @@
 export interface Circuit {
   id?: string;
   name: string;
+  slug?: string | null;
   description: string;
   length: number;
   yearInauguration: number;

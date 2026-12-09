@@ -16,6 +16,35 @@
   color: fl.$muted;
 }
 
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.page-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: fl.$accent;
+  text-decoration: none;
+
+  .material-symbols-rounded {
+    font-size: 1.1rem;
+  }
+
+  &:hover {
+    text-decoration: underline;
+  }
+
+  &:focus-visible {
+    @include fl.focus-ring;
+  }
+}
+
 .heading {
   display: flex;
   flex-direction: column;
@@ -55,25 +84,6 @@
   object-fit: cover;
   border-radius: fl.$radius-md;
   background: fl.$raised;
-}
-
-.credit {
-  font-size: 0.75rem;
-  color: fl.$muted;
-
-  a {
-    color: fl.$accent;
-    font-weight: 700;
-    text-decoration: none;
-
-    &:hover {
-      text-decoration: underline;
-    }
-
-    &:focus-visible {
-      @include fl.focus-ring;
-    }
-  }
 }
 
 .track {

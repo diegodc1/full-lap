@@ -122,21 +122,25 @@ export class SeoService {
     });
   }
 
-  updateCircuitPageMeta(circuitData: {
-    name: string;
-    country: string;
-    length: string;
-    turns: number;
+  updateCircuitPageMeta(circuit: {
+    title: string;
+    place: string;
+    length?: number | null;
+    turns?: number | null;
+    image?: string | null;
   }): void {
-    const title = `${circuitData.name} - ${circuitData.country}`;
-    const description = `Circuito ${circuitData.name}, ${circuitData.country} - ${circuitData.length} de extensão com ${circuitData.turns} curvas. Layout detalhado, características técnicas, recordes de volta, história das corridas e análise das principais zonas de ultrapassagem.`;
-    const keywords = `${circuitData.name}, ${circuitData.country}, circuito, pista, automobilismo, motorsport, Stock Car, NASCAR Brasil, Porsche Cup, Fórmula 1, ${circuitData.turns} curvas`;
-    
+    const facts = [
+      circuit.length ? `${circuit.length} km` : '',
+      circuit.turns ? `${circuit.turns} curvas` : '',
+    ].filter(Boolean).join(', ');
+    const where = circuit.place ? ` em ${circuit.place}` : '';
+    const description = `${circuit.title}${where}${facts ? `: ${facts}` : ''}. Traçado, recorde da volta e próximas corridas no circuito.`;
+
     this.updateMetaTags({
-      title,
+      title: circuit.place ? `${circuit.title} - ${circuit.place}` : circuit.title,
       description,
-      keywords,
-      type: 'place',
+      image: circuit.image ?? undefined,
+      type: 'website',
       url: `https://fulllap.com${this.router.url}`
     });
   }

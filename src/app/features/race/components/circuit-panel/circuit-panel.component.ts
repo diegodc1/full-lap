@@ -1,9 +1,11 @@
 import { Component, computed, input, linkedSignal } from '@angular/core';
 import { Circuit } from '../../../../models/circuit.model';
-import { NgTemplateOutlet } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { circuitPhoto, layoutCredit, layoutImageSources } from '../../../../utils/circuit-image.utils';
-import { httpsUrl, Source, webUrl } from '../../../../utils/source.utils';
+import { circuitPlace, circuitTitle } from '../../../../utils/circuit.utils';
+import { httpsUrl, Source } from '../../../../utils/source.utils';
 import { SourceCreditComponent } from '../../../../shared/ui/source-credit/source-credit.component';
+import { ImageCreditComponent } from '../../../../shared/ui/image-credit/image-credit.component';
 
 interface Stat {
   value: string;
@@ -27,22 +29,27 @@ function statsOf(c: Circuit): Stat[] {
 }
 
 function sourceOf(c: Circuit): Source | null {
-  const url = webUrl(c.infoSourceUrl);
+  const url = httpsUrl(c.infoSourceUrl);
   const name = c.infoSourceName?.trim();
-  return name && url ? { name, url: url.href } : null;
+  return name && url ? { name, url } : null;
 }
 
 @Component({
   selector: 'app-circuit-panel',
   standalone: true,
-  imports: [NgTemplateOutlet, SourceCreditComponent],
+  imports: [RouterLink, SourceCreditComponent, ImageCreditComponent],
   templateUrl: './circuit-panel.component.html',
   styleUrl: './circuit-panel.component.scss',
 })
 export class CircuitPanelComponent {
   readonly circuit = input.required<Circuit>();
+  /** On the circuit's own page the name and photo are already above, and a link to itself is pointless. */
+  readonly onCircuitPage = input(false);
 
-  readonly place = computed(() => filled(this.circuit().city, this.circuit().country).join(', '));
+  readonly title = computed(() => circuitTitle(this.circuit()));
+  readonly pageSlug = computed(() => (this.onCircuitPage() ? null : this.circuit().slug?.trim() || null));
+
+  readonly place = computed(() => circuitPlace(this.circuit()));
   private readonly layoutSources = computed(() => layoutImageSources(this.circuit()));
   private readonly layoutAttempt = linkedSignal({ source: this.layoutSources, computation: () => 0 });
   readonly imageUrl = computed(() => this.layoutSources()[this.layoutAttempt()] ?? null);
@@ -52,7 +59,7 @@ export class CircuitPanelComponent {
     return src && src === httpsUrl(this.circuit().layoutImageUrl) ? layoutCredit(this.circuit()) : null;
   });
   private readonly photoFailed = linkedSignal({ source: this.circuit, computation: () => false });
-  readonly photo = computed(() => (this.photoFailed() ? null : circuitPhoto(this.circuit())));
+  readonly photo = computed(() => (this.photoFailed() || this.onCircuitPage() ? null : circuitPhoto(this.circuit())));
   readonly stats = computed(() => statsOf(this.circuit()));
   readonly recordTime = computed(() => this.circuit().lapRecordTime?.trim() || null);
   readonly recordDetail = computed(() => {
@@ -61,6 +68,8 @@ export class CircuitPanelComponent {
   });
   readonly source = computed(() => sourceOf(this.circuit()));
   readonly updatedAt = computed(() => brDate(this.circuit().infoUpdatedAt));
+  readonly hasContent = computed(() => !this.onCircuitPage() || !!(this.imageUrl() || this.stats().length
+    || this.recordTime() || this.source() || this.updatedAt()));
 
   layoutFailed(): void {
     this.layoutAttempt.update(i => i + 1);
