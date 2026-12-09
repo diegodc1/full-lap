@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Circuit } from '../models/circuit.model';
+import { RaceWeekEventRes } from '../models/event.model';
 import {environment} from '../../environments/environment';
 
 @Injectable({
@@ -18,6 +19,14 @@ constructor(private http: HttpClient) { }
 
   getCircuitById(id: string): Observable<Circuit> {
     return this.http.get<Circuit>(`${this.apiUrl}/${id}`);
+  }
+
+  getCircuitBySlug(slug: string): Observable<Circuit> {
+    return this.http.get<Circuit>(`${this.apiUrl}/slug/${encodeURIComponent(slug)}`);
+  }
+
+  getUpcomingEvents(id: string, limit = 5): Observable<RaceWeekEventRes[]> {
+    return this.http.get<RaceWeekEventRes[]>(`${this.apiUrl}/${encodeURIComponent(id)}/events/upcoming`, { params: { limit } });
   }
 
   createCircuit(event: Event): Observable<Circuit> {

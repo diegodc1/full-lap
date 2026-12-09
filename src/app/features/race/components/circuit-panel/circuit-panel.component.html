@@ -1,65 +1,66 @@
-<ng-template #credit let-c let-label="label">
-  {{ label }}:
-  @if (c.authorUrl) {
-    <a [href]="c.authorUrl" target="_blank" rel="noopener">{{ c.author }}</a>
-  } @else {
-    {{ c.author }}
-  }
-  · {{ c.license }}
-</ng-template>
-
-<section class="panel circuit">
-  <span class="fact-label">Circuito</span>
-  <div class="heading">
-    <h2 class="circuit-name">{{ circuit().description }}</h2>
-    @if (place()) {
-      <p class="place"><span class="material-symbols-rounded" aria-hidden="true">location_on</span>{{ place() }}</p>
-    }
-  </div>
-
-  @if (photo(); as p) {
-    <figure class="photo">
-      <img [src]="p.src" alt="Foto do circuito {{ circuit().description }}" loading="lazy" (error)="hidePhoto()" />
-      <figcaption class="credit"><ng-container *ngTemplateOutlet="credit; context: { $implicit: p, label: 'Foto' }" /></figcaption>
-    </figure>
-  }
-
-  @if (imageUrl(); as src) {
-    <figure class="layout">
-      <div class="track">
-        <img [src]="src" alt="Traçado do circuito {{ circuit().description }}" loading="lazy" (error)="layoutFailed()" />
+@if (hasContent()) {
+  <section class="panel circuit">
+    @if (!onCircuitPage()) {
+      <div class="top">
+        <span class="fact-label">Circuito</span>
+        @if (pageSlug(); as slug) {
+          <a class="page-link" [routerLink]="['/circuits', slug]">
+            Ver circuito<span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span>
+          </a>
+        }
       </div>
-      @if (layoutCredit(); as c) {
-        <figcaption class="credit"><ng-container *ngTemplateOutlet="credit; context: { $implicit: c, label: 'Traçado' }" /></figcaption>
-      }
-    </figure>
-  }
+      <div class="heading">
+        <h2 class="circuit-name">{{ title() }}</h2>
+        @if (place()) {
+          <p class="place"><span class="material-symbols-rounded" aria-hidden="true">location_on</span>{{ place() }}</p>
+        }
+      </div>
+    }
 
-  @if (stats().length) {
-    <span class="fact-label">Informações do Circuito</span>
-    <div class="stats">
-      @for (stat of stats(); track stat.label) {
-        <div><strong>{{ stat.value }}</strong><span>{{ stat.label }}</span></div>
-      }
-    </div>
-  }
+    @if (photo(); as p) {
+      <figure class="photo">
+        <img [src]="p.src" alt="Foto do circuito {{ title() }}" loading="lazy" (error)="hidePhoto()" />
+        <figcaption><app-image-credit [credit]="p" label="Foto" /></figcaption>
+      </figure>
+    }
 
-  @if (recordTime(); as time) {
-    <div class="record">
-      <span class="fact-label">Recorde da volta</span>
-      <strong class="record-time">{{ time }}</strong>
-      @if (recordDetail()) {
-        <span class="record-detail">{{ recordDetail() }}</span>
-      }
-    </div>
-  }
+    @if (imageUrl(); as src) {
+      <figure class="layout">
+        <div class="track">
+          <img [src]="src" alt="Traçado do circuito {{ title() }}" loading="lazy" (error)="layoutFailed()" />
+        </div>
+        @if (layoutCredit(); as c) {
+          <figcaption><app-image-credit [credit]="c" label="Traçado" /></figcaption>
+        }
+      </figure>
+    }
 
-  @if (source() || updatedAt()) {
-    <footer class="foot">
-      <app-source-credit [source]="source()" />
-      @if (updatedAt(); as date) {
-        <span class="updated">Atualizado em {{ date }}</span>
-      }
-    </footer>
-  }
-</section>
+    @if (stats().length) {
+      <span class="fact-label">Informações do Circuito</span>
+      <div class="stats">
+        @for (stat of stats(); track stat.label) {
+          <div><strong>{{ stat.value }}</strong><span>{{ stat.label }}</span></div>
+        }
+      </div>
+    }
+
+    @if (recordTime(); as time) {
+      <div class="record">
+        <span class="fact-label">Recorde da volta</span>
+        <strong class="record-time">{{ time }}</strong>
+        @if (recordDetail()) {
+          <span class="record-detail">{{ recordDetail() }}</span>
+        }
+      </div>
+    }
+
+    @if (source() || updatedAt()) {
+      <footer class="foot">
+        <app-source-credit [source]="source()" />
+        @if (updatedAt(); as date) {
+          <span class="updated">Atualizado em {{ date }}</span>
+        }
+      </footer>
+    }
+  </section>
+}

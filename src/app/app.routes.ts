@@ -23,6 +23,12 @@ export const routes: Routes = [
   // },
 
   {
+    path: 'circuits/:slug',
+    loadComponent: () =>
+      import('./features/circuit/circuit.component').then(m => m.CircuitComponent)
+  },
+
+  {
     path: 'calendar',
     loadComponent: () =>
       import('./features/calendar/calendar.component').then(m => m.CalendarComponent)

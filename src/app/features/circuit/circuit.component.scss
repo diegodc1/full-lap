@@ -1,0 +1,135 @@
+@use 'theme' as fl;
+
+.circuit {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  padding-top: 0.5rem;
+}
+
+.cover {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin: 0;
+}
+
+.hero {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-height: 11rem;
+  padding: 1.75rem;
+  overflow: hidden;
+  border-radius: fl.$radius-lg;
+  isolation: isolate;
+
+  &.with-photo {
+    min-height: clamp(16rem, 38vw, 28rem);
+  }
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(0deg, fl.$bg 0%, fl.fade(fl.$bg, 70%) 35%, fl.fade(fl.$bg, 0%) 70%);
+    box-shadow: inset 0 0 0 1px fl.$border;
+    border-radius: inherit;
+  }
+}
+
+.hero-photo {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.hero-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.eyebrow {
+  @include fl.label;
+  color: fl.$accent;
+}
+
+.title {
+  margin: 0;
+  font-size: clamp(1.7rem, 1.2rem + 2vw, 2.8rem);
+  line-height: 1.05;
+}
+
+.hero-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+
+.place,
+.map-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  @include fl.label;
+
+  .material-symbols-rounded {
+    font-size: 1.1rem;
+    color: fl.$accent;
+  }
+}
+
+.map-link {
+  color: fl.$text;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+
+  &:focus-visible {
+    @include fl.focus-ring;
+  }
+}
+
+.layout {
+  display: grid;
+  gap: 1.25rem;
+  align-items: start;
+
+  &.with-races {
+    grid-template-columns: minmax(0, 1fr) 24rem;
+  }
+}
+
+.races {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.hero-skeleton {
+  height: 16rem;
+}
+
+@media (max-width: 991px) {
+  .layout.with-races {
+    grid-template-columns: 1fr;
+  }
+}
+
+@include fl.phone {
+  .hero {
+    padding: 1.1rem;
+
+    &.with-photo {
+      min-height: 15rem;
+    }
+  }
+}

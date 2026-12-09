@@ -7,14 +7,18 @@
   <span class="tags">
     <span class="fl-tag gold">{{ cardRaceWeekDay }}</span>
     <span class="label">{{ cardRaceDay }} {{ cardRaceMonth }}</span>
-    <img class="flag" [src]="'https://flagcdn.com/w40/' + cardCountryFlagCode + '.png'" width="24" height="18" alt="" loading="lazy" />
+    @if (cardCountryFlagCode) {
+      <img class="flag" [src]="'https://flagcdn.com/w40/' + cardCountryFlagCode + '.png'" width="24" height="18" alt="" loading="lazy" />
+    }
     @if (cardCountry) {
       <span class="label">{{ cardCountry }}</span>
     }
   </span>
   <span class="meta">
-    {{ cardCircuit }}<br>
-    {{ cardTime }} (horário de Brasília)
+    {{ cardCircuit }}
+    @if (cardTime) {
+      <br>{{ cardTime }} (horário de Brasília)
+    }
   </span>
   <span class="arrow material-symbols-rounded" aria-hidden="true">arrow_forward</span>
 </a>

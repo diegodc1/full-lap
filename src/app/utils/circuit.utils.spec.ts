@@ -1,0 +1,26 @@
+import { circuitPlace, circuitTitle, mapUrl } from './circuit.utils';
+
+describe('circuit utils', () => {
+  it('names the circuit by its full name, else by its short name', () => {
+    expect(circuitTitle({ name: 'Interlagos', description: 'Autódromo José Carlos Pace' })).toBe('Autódromo José Carlos Pace');
+    expect(circuitTitle({ name: 'Interlagos', description: null as unknown as string })).toBe('Interlagos');
+    expect(circuitTitle({ name: 'Interlagos', description: '  ' })).toBe('Interlagos');
+  });
+
+  it('joins city and country, skipping the missing one', () => {
+    expect(circuitPlace({ city: 'São Paulo', country: 'Brasil' })).toBe('São Paulo, Brasil');
+    expect(circuitPlace({ city: null, country: 'Brasil' })).toBe('Brasil');
+    expect(circuitPlace({ city: ' ', country: null as unknown as string })).toBe('');
+  });
+
+  it('links to OpenStreetMap only with valid coordinates', () => {
+    expect(mapUrl({ latitude: -23.7036, longitude: -46.6997 }))
+      .toBe('https://www.openstreetmap.org/?mlat=-23.7036&mlon=-46.6997#map=14/-23.7036/-46.6997');
+    expect(mapUrl({ latitude: 0, longitude: 0 })).toContain('mlat=0&mlon=0');
+    expect(mapUrl({ latitude: null, longitude: -46.6 })).toBeNull();
+    expect(mapUrl({ latitude: 91, longitude: 10 })).toBeNull();
+    expect(mapUrl({ latitude: 10, longitude: -181 })).toBeNull();
+    expect(mapUrl({ latitude: NaN, longitude: 10 })).toBeNull();
+    expect(mapUrl({ latitude: '10' as unknown as number, longitude: 10 })).toBeNull();
+  });
+});

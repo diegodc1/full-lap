@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { Circuit } from '../../../../models/circuit.model';
 import { CircuitPanelComponent } from './circuit-panel.component';
 
@@ -34,7 +35,7 @@ describe('CircuitPanelComponent', () => {
   };
 
   beforeEach(() => {
-    TestBed.configureTestingModule({ imports: [CircuitPanelComponent] });
+    TestBed.configureTestingModule({ imports: [CircuitPanelComponent], providers: [provideRouter([])] });
     fixture = TestBed.createComponent(CircuitPanelComponent);
   });
 
@@ -70,9 +71,52 @@ describe('CircuitPanelComponent', () => {
     expect(el.querySelector('.updated')).not.toBeNull();
   });
 
-  it('never links to a source that is not a web address', () => {
-    const el = render({ ...FULL, infoSourceUrl: 'javascript:alert(1)', infoUpdatedAt: 'ontem' });
-    expect(el.querySelector('.foot')).toBeNull();
+  it('never links to a source that is not https', () => {
+    expect(render({ ...FULL, infoSourceUrl: 'javascript:alert(1)', infoUpdatedAt: 'ontem' }).querySelector('.foot')).toBeNull();
+    expect(render({ ...FULL, infoSourceUrl: 'http://pt.wikipedia.org/x', infoUpdatedAt: 'ontem' }).querySelector('.foot')).toBeNull();
+  });
+
+  it('names the circuit by its short name when there is no full name', () => {
+    const el = render({ ...BASE, description: null as unknown as string });
+    expect(el.querySelector('.circuit-name')?.textContent).toBe('Interlagos');
+  });
+
+  describe('link to the circuit page', () => {
+    const link = (el: HTMLElement) => el.querySelector<HTMLAnchorElement>('.page-link');
+
+    it('shows "Ver circuito" when the circuit has a slug', () => {
+      const el = render({ ...BASE, slug: 'interlagos' });
+      expect(link(el)?.textContent).toContain('Ver circuito');
+      expect(link(el)?.getAttribute('href')).toBe('/circuits/interlagos');
+    });
+
+    it('has no link without a slug', () => {
+      expect(link(render({ ...BASE, slug: null }))).toBeNull();
+      expect(link(render({ ...BASE, slug: ' ' }))).toBeNull();
+    });
+  });
+
+  describe('on the circuit page', () => {
+    const renderOnPage = (circuit: Circuit): HTMLElement => {
+      fixture.componentRef.setInput('onCircuitPage', true);
+      return render(circuit);
+    };
+
+    it('leaves the name, the photo and the link to the page above it', () => {
+      const el = renderOnPage({
+        ...FULL, slug: 'interlagos', photoUrl: 'https://cdn.example.com/p.webp', photoCredit: 'Jane', photoLicense: 'CC BY 4.0',
+      });
+      expect(el.querySelector('.circuit-name')).toBeNull();
+      expect(el.querySelector('.photo')).toBeNull();
+      expect(el.querySelector('.page-link')).toBeNull();
+      expect(el.querySelector('.track img')).not.toBeNull();
+      expect(el.querySelector('.record')).not.toBeNull();
+    });
+
+    it('renders nothing when there is nothing to show', () => {
+      const el = renderOnPage({ name: 'Interlagos', slug: 'interlagos' } as Circuit);
+      expect(el.querySelector('.panel')).toBeNull();
+    });
   });
 
   it('uses an uploaded image as it is', () => {
