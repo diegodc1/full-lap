@@ -6,7 +6,7 @@ import { Component, input, model } from '@angular/core';
   template: `
     <label class="search">
       <span class="material-symbols-rounded" aria-hidden="true">search</span>
-      <input type="search" [placeholder]="label()" [attr.aria-label]="label()" [value]="value()"
+      <input type="search" [placeholder]="placeholder() ?? label()" [attr.aria-label]="label()" [value]="value()"
         (input)="value.set($any($event.target).value)" autocomplete="off" />
     </label>
   `,
@@ -15,4 +15,6 @@ import { Component, input, model } from '@angular/core';
 export class SearchFieldComponent {
   readonly value = model('');
   readonly label = input.required<string>();
+  /** A shorter visible hint when the label would be cut on small screens. */
+  readonly placeholder = input<string>();
 }

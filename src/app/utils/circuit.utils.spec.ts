@@ -1,5 +1,5 @@
 import {
-  categoryTabsOf, circuitMatches, circuitPlace, circuitTitle, curiositiesOf, lapRecordFor, lapRecordsOf, mapUrl, recentWinnersOf,
+  categoryKey, categoryTabsOf, circuitMatches, circuitPlace, circuitTitle, curiositiesOf, lapRecordFor, lapRecordsOf, mapUrl, recentWinnersOf,
 } from './circuit.utils';
 
 describe('circuit utils', () => {
@@ -69,10 +69,35 @@ describe('circuit utils', () => {
       expect(lapRecordsOf({})).toEqual([]);
     });
 
-    it('picks the record of the race category, else the first one', () => {
+    it('picks the record of the race category, none when that category has no record', () => {
       expect(lapRecordFor({ lapRecords: records }, 'formula 1')?.driver).toBe('Valtteri Bottas');
-      expect(lapRecordFor({ lapRecords: records }, 'Porsche Cup')?.category).toBe('Stock Car Pro Series');
+      expect(lapRecordFor({ lapRecords: records }, 'F1')?.driver).toBe('Valtteri Bottas');
+      expect(lapRecordFor({ lapRecords: records }, 'Stock Car')?.category).toBe('Stock Car Pro Series');
+      expect(lapRecordFor({ lapRecords: records }, 'Porsche Cup')).toBeNull();
+      expect(lapRecordFor({ lapRecords: records }, null)?.category).toBe('Stock Car Pro Series');
       expect(lapRecordFor({}, 'F1')).toBeNull();
+    });
+
+    it('gives the same key to common spellings of a category', () => {
+      const same = (names: string[]) => new Set(names.map(categoryKey)).size === 1;
+      expect(same(['F1', 'Fórmula 1', 'Formula One', 'FORMULA1', 'formula-1'])).toBeTrue();
+      expect(same(['MotoGP', 'Moto GP', 'MOTOGP'])).toBeTrue();
+      expect(same(['IndyCar', 'Indy', 'Indy Car', 'NTT IndyCar Series'])).toBeTrue();
+      expect(same(['Stock Car', 'STOCK_CAR', 'Stock Car Pro Series', 'SCPS'])).toBeTrue();
+      expect(categoryKey('Porsche Cup')).not.toBe(categoryKey('Stock Car'));
+    });
+
+    it('joins F1 and Fórmula 1 into one tab named with the fullest name', () => {
+      const circuit = {
+        lapRecords: [{ category: 'F1', time: '1:10.540' }],
+        recentWinners: [
+          { year: 2024, category: 'Fórmula 1', driver: 'Max' },
+          { year: 2023, category: 'F1', driver: 'Lewis' },
+          { year: 2024, category: 'Porsche Cup', categoryShort: 'PORSCHE_CUP', driver: 'D' },
+          { year: 2023, category: 'Porsche Carrera Cup', categoryShort: 'PORSCHE_CUP', driver: 'E' },
+        ],
+      };
+      expect(categoryTabsOf(circuit).map(t => t.label)).toEqual(['Fórmula 1', 'Porsche Carrera Cup']);
     });
 
     it('lists only categories with data, F1 first, without repeats', () => {
@@ -87,7 +112,7 @@ describe('circuit utils', () => {
     });
 
     it('names a legacy record without category', () => {
-      expect(categoryTabsOf({ lapRecordTime: '1:00.000' })).toEqual([{ key: '', label: 'Geral' }]);
+      expect(categoryTabsOf({ lapRecordTime: '1:00.000' })).toEqual([{ key: '', label: 'Geral', aliases: [''] }]);
       expect(categoryTabsOf({})).toEqual([]);
     });
   });

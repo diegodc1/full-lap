@@ -1,6 +1,6 @@
 import { Component, computed, input, linkedSignal } from '@angular/core';
 import { Circuit } from '../../../../models/circuit.model';
-import { categoryKey, categoryTabsOf, lapRecordsOf, recentWinnersOf } from '../../../../utils/circuit.utils';
+import { categoryTabsOf, inCategory, lapRecordsOf, recentWinnersOf } from '../../../../utils/circuit.utils';
 import { CategoryTabsComponent, categoryTabId } from '../../../../shared/ui/category-tabs/category-tabs.component';
 import { LapRecordComponent } from '../../../components/lap-record/lap-record.component';
 
@@ -21,8 +21,14 @@ export class CircuitResultsComponent {
   readonly selectedTabId = computed(() =>
     categoryTabId(this.panelId, Math.max(0, this.tabs().findIndex(t => t.key === this.selected()))));
 
-  readonly record = computed(() =>
-    lapRecordsOf(this.circuit()).find(r => categoryKey(r.category) === this.selected()) ?? null);
-  readonly winners = computed(() =>
-    recentWinnersOf(this.circuit()).filter(w => categoryKey(w.category) === this.selected()));
+  private readonly selectedTab = computed(() => this.tabs().find(t => t.key === this.selected()));
+
+  readonly record = computed(() => {
+    const tab = this.selectedTab();
+    return (tab && lapRecordsOf(this.circuit()).find(r => inCategory(tab, r))) || null;
+  });
+  readonly winners = computed(() => {
+    const tab = this.selectedTab();
+    return tab ? recentWinnersOf(this.circuit()).filter(w => inCategory(tab, w)) : [];
+  });
 }

@@ -16,7 +16,8 @@
     }
     @default {
       @if (total()) {
-        <app-search-field [(value)]="query" label="Buscar circuito por nome, cidade ou país" />
+        <app-search-field [(value)]="query" label="Buscar circuito por nome, cidade ou país"
+          placeholder="Buscar circuito" />
         <p class="count" role="status">
           @if (visible().length) {
             {{ visible().length }} de {{ total() }} circuitos

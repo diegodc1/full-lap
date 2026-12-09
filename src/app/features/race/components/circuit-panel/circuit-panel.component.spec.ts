@@ -93,6 +93,18 @@ describe('CircuitPanelComponent', () => {
     expect(el.querySelector('app-lap-record .detail')?.textContent).toBe('Gabriel · 2024 · Stock Car');
   });
 
+  it('shows no lap record when the race category has none at this circuit', () => {
+    fixture.componentRef.setInput('category', 'Porsche Cup');
+    const el = render({ ...FULL, lapRecords: [{ category: 'Stock Car', time: '1:19.002' }] });
+    expect(el.querySelector('app-lap-record')).toBeNull();
+  });
+
+  it('matches the race category to a record written another way', () => {
+    fixture.componentRef.setInput('category', 'Fórmula 1');
+    const el = render({ ...FULL, lapRecords: [{ category: 'F1', time: '1:10.540' }] });
+    expect(el.querySelector('app-lap-record .time')?.textContent).toBe('1:10.540');
+  });
+
   it('names the circuit by its short name when there is no full name', () => {
     const el = render({ ...BASE, description: null as unknown as string });
     expect(el.querySelector('.circuit-name')?.textContent).toBe('Interlagos');

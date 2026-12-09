@@ -17,4 +17,13 @@ describe('SearchFieldComponent', () => {
     input.dispatchEvent(new Event('input'));
     expect(fixture.componentInstance.value()).toBe('monza');
   });
+
+  it('shows a shorter placeholder while the accessible name keeps the full hint', () => {
+    fixture.componentRef.setInput('label', 'Buscar circuito por nome, cidade ou país');
+    fixture.componentRef.setInput('placeholder', 'Buscar circuito');
+    fixture.detectChanges();
+    const input: HTMLInputElement = fixture.nativeElement.querySelector('input');
+    expect(input.placeholder).toBe('Buscar circuito');
+    expect(input.getAttribute('aria-label')).toBe('Buscar circuito por nome, cidade ou país');
+  });
 });

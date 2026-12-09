@@ -40,6 +40,16 @@ describe('CircuitResultsComponent', () => {
     expect(el().querySelector('[role="tabpanel"]')?.getAttribute('aria-labelledby')).toBe(tabs()[1].id);
   });
 
+  it('shows one tab when the record and a winner say F1 and another winner says Fórmula 1', () => {
+    render({
+      lapRecords: [{ category: 'F1', time: '1:10.540' }],
+      recentWinners: [{ year: 2024, category: 'Fórmula 1', driver: 'Max' }, { year: 2023, category: 'F1', driver: 'Lewis' }],
+    });
+    expect(tabs().map(t => t.textContent?.trim())).toEqual(['Fórmula 1']);
+    expect(el().querySelector('.time')?.textContent).toBe('1:10.540');
+    expect(drivers()).toEqual(['Max', 'Lewis']);
+  });
+
   it('works with only the old fields', () => {
     render({ lapRecordTime: '1:10.540', lapRecordCategory: 'Fórmula 1', recentWinners: [{ year: 2024, category: 'Fórmula 1', driver: 'Max' }] });
     expect(tabs().length).toBe(1);

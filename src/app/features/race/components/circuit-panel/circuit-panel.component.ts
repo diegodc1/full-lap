@@ -46,7 +46,7 @@ export class CircuitPanelComponent {
   readonly circuit = input.required<Circuit>();
   /** On the circuit's own page the name and photo are already above, and a link to itself is pointless. */
   readonly onCircuitPage = input(false);
-  /** The race's category, whose lap record is preferred over the circuit's main one. */
+  /** The race's category; the panel shows only that category's lap record. */
   readonly category = input<string | null | undefined>(null);
 
   readonly headingId = `circuit-panel-${nextId++}`;
