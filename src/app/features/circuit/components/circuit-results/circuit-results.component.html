@@ -1,0 +1,24 @@
+<section class="panel results" aria-labelledby="results-title">
+  <h2 class="section-title" id="results-title">Recorde e últimos vencedores</h2>
+  <app-category-tabs [tabs]="tabs()" [(selected)]="selected" label="Categoria" [panelId]="panelId" />
+
+  <div class="tab-panel" [id]="panelId" role="tabpanel" [attr.aria-labelledby]="selectedTabId()">
+    @if (record(); as r) {
+      <app-lap-record [record]="r" [showCategory]="false" />
+    }
+
+    @if (winners().length) {
+      <table class="winners">
+        <caption>Últimos vencedores</caption>
+        <thead>
+          <tr><th scope="col">Ano</th><th scope="col">Piloto</th></tr>
+        </thead>
+        <tbody>
+          @for (w of winners(); track $index) {
+            <tr><td class="year">{{ w.year }}</td><td class="driver">{{ w.driver }}</td></tr>
+          }
+        </tbody>
+      </table>
+    }
+  </div>
+</section>

@@ -8,12 +8,13 @@ import { RaceWeekEventRes } from '../../models/event.model';
 import { CircuitService } from '../../services/circuit.service';
 import { SeoService } from '../../core/services/seo.service';
 import { circuitPhoto } from '../../utils/circuit-image.utils';
-import { circuitPlace, circuitTitle, curiositiesOf, mapUrl, recentWinnersOf } from '../../utils/circuit.utils';
+import { categoryTabsOf, circuitPlace, circuitTitle, curiositiesOf, mapUrl } from '../../utils/circuit.utils';
 import { formatDateInfo, formatTime } from '../../utils/date.utils';
 import { CircuitPanelComponent } from '../race/components/circuit-panel/circuit-panel.component';
 import { CardRaceWeekComponent } from '../home/components/card-race-week/card-race-week.component';
 import { ImageCreditComponent } from '../../shared/ui/image-credit/image-credit.component';
 import { SectionHeaderComponent } from '../../shared/ui/section-header/section-header.component';
+import { CircuitResultsComponent } from './components/circuit-results/circuit-results.component';
 
 type LoadState = 'loading' | 'ready' | 'not-found' | 'error';
 
@@ -56,7 +57,9 @@ export function upcomingRaceOf(e: RaceWeekEventRes): UpcomingRace | null {
 @Component({
   selector: 'app-circuit',
   standalone: true,
-  imports: [RouterLink, CircuitPanelComponent, CardRaceWeekComponent, ImageCreditComponent, SectionHeaderComponent],
+  imports: [
+    RouterLink, CircuitPanelComponent, CircuitResultsComponent, CardRaceWeekComponent, ImageCreditComponent, SectionHeaderComponent,
+  ],
   templateUrl: './circuit.component.html',
   styleUrl: './circuit.component.scss',
 })
@@ -76,7 +79,7 @@ export class CircuitComponent implements OnInit {
   readonly place = this.fromCircuit(circuitPlace, '');
   readonly map = this.fromCircuit(mapUrl, null);
   readonly curiosities = this.fromCircuit(curiositiesOf, []);
-  readonly winners = this.fromCircuit(recentWinnersOf, []);
+  readonly hasResults = this.fromCircuit(c => categoryTabsOf(c).length > 0, false);
   readonly photo = computed(() => {
     const c = this.circuit();
     return c && !this.photoFailed() ? circuitPhoto(c) : null;

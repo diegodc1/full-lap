@@ -120,9 +120,6 @@
             </div>
           </section>
         }
-        @if (race.circuit; as circuit) {
-          <app-circuit-panel [circuit]="circuit" />
-        }
       </div>
 
       <section class="schedule">
@@ -150,6 +147,10 @@
         }
       </section>
     </div>
+
+    @if (race.circuit; as circuit) {
+      <app-circuit-panel [circuit]="circuit" [category]="race.category?.name" />
+    }
   </div>
 } @else {
   <div class="fl-skeleton" aria-busy="true"></div>

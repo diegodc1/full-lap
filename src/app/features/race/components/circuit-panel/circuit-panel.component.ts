@@ -2,10 +2,11 @@ import { Component, computed, input, linkedSignal } from '@angular/core';
 import { Circuit } from '../../../../models/circuit.model';
 import { RouterLink } from '@angular/router';
 import { circuitPhoto, layoutCredit, layoutImageSources } from '../../../../utils/circuit-image.utils';
-import { circuitPlace, circuitTitle } from '../../../../utils/circuit.utils';
+import { circuitPlace, circuitTitle, lapRecordFor } from '../../../../utils/circuit.utils';
 import { httpsUrl, Source } from '../../../../utils/source.utils';
 import { SourceCreditComponent } from '../../../../shared/ui/source-credit/source-credit.component';
 import { ImageCreditComponent } from '../../../../shared/ui/image-credit/image-credit.component';
+import { LapRecordComponent } from '../../../components/lap-record/lap-record.component';
 
 interface Stat {
   value: string;
@@ -13,8 +14,6 @@ interface Stat {
 }
 
 const present = (value: unknown): boolean => value != null && String(value).trim() !== '';
-
-const filled = (...parts: unknown[]): string[] => parts.filter(present).map(p => String(p).trim());
 
 const brDate = (iso: string | null | undefined): string | null =>
   iso && /^\d{4}-\d{2}-\d{2}$/.test(iso) ? iso.split('-').reverse().join('/') : null;
@@ -34,10 +33,12 @@ function sourceOf(c: Circuit): Source | null {
   return name && url ? { name, url } : null;
 }
 
+let nextId = 0;
+
 @Component({
   selector: 'app-circuit-panel',
   standalone: true,
-  imports: [RouterLink, SourceCreditComponent, ImageCreditComponent],
+  imports: [RouterLink, SourceCreditComponent, ImageCreditComponent, LapRecordComponent],
   templateUrl: './circuit-panel.component.html',
   styleUrl: './circuit-panel.component.scss',
 })
@@ -45,7 +46,10 @@ export class CircuitPanelComponent {
   readonly circuit = input.required<Circuit>();
   /** On the circuit's own page the name and photo are already above, and a link to itself is pointless. */
   readonly onCircuitPage = input(false);
+  /** The race's category, whose lap record is preferred over the circuit's main one. */
+  readonly category = input<string | null | undefined>(null);
 
+  readonly headingId = `circuit-panel-${nextId++}`;
   readonly title = computed(() => circuitTitle(this.circuit()));
   readonly pageSlug = computed(() => (this.onCircuitPage() ? null : this.circuit().slug?.trim() || null));
 
@@ -61,15 +65,12 @@ export class CircuitPanelComponent {
   private readonly photoFailed = linkedSignal({ source: this.circuit, computation: () => false });
   readonly photo = computed(() => (this.photoFailed() || this.onCircuitPage() ? null : circuitPhoto(this.circuit())));
   readonly stats = computed(() => statsOf(this.circuit()));
-  readonly recordTime = computed(() => this.circuit().lapRecordTime?.trim() || null);
-  readonly recordDetail = computed(() => {
-    const c = this.circuit();
-    return filled(c.lapRecordDriver, c.lapRecordYear, c.lapRecordCategory).join(' · ');
-  });
+  /** On the circuit page the records sit beside the winners, per category. */
+  readonly record = computed(() => (this.onCircuitPage() ? null : lapRecordFor(this.circuit(), this.category())));
   readonly source = computed(() => sourceOf(this.circuit()));
   readonly updatedAt = computed(() => brDate(this.circuit().infoUpdatedAt));
   readonly hasContent = computed(() => !this.onCircuitPage() || !!(this.imageUrl() || this.stats().length
-    || this.recordTime() || this.source() || this.updatedAt()));
+    || this.source() || this.updatedAt()));
 
   layoutFailed(): void {
     this.layoutAttempt.update(i => i + 1);
