@@ -1,0 +1,14 @@
+@use 'admin' as fl;
+
+.page { display: flex; flex-direction: column; gap: 1.5rem; width: 100%; margin: 0 auto; color: fl.$text; }
+.page.with-bar { padding-bottom: 7rem; }
+
+.search-btn { @include fl.pill(fl.$ink, true); color: #fff; min-height: 3rem; padding: 0 1.5rem; }
+
+.run { display: flex; flex-direction: column; gap: 0.5rem; padding: 1rem 1.25rem; @include fl.card; font-weight: 700; }
+.bar { height: 0.5rem; border-radius: 999px; background: fl.$quiet; overflow: hidden; }
+.bar span { display: block; height: 100%; border-radius: inherit; background: fl.$accent; transition: width 0.3s; }
+
+@media (max-width: 576px) {
+  .search-btn { width: 100%; }
+}

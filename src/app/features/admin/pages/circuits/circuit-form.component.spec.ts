@@ -64,6 +64,26 @@ describe('CircuitFormComponent', () => {
     expect(sent).toEqual(jasmine.objectContaining({ layoutImageUrl: '', photoUrl: '', photoCredit: null }));
   });
 
+  it('takes a Wikidata item only as Q and digits, and sends it', () => {
+    let sent: CircuitRequest | undefined;
+    fixture.componentInstance.save.subscribe(value => (sent = value));
+    for (const bad of ['171387', 'Q', 'Q12a', 'https://www.wikidata.org/wiki/Q171387']) {
+      form.patchValue({ wikidataId: bad });
+      expect(form.controls.wikidataId.invalid).withContext(bad).toBeTrue();
+    }
+    form.patchValue({ wikidataId: 'Q171387' });
+    fixture.componentInstance.submit();
+    expect(sent?.wikidataId).toBe('Q171387');
+  });
+
+  it('sends a cleared Wikidata item as blank, so the API removes it', () => {
+    let sent: CircuitRequest | undefined;
+    fixture.componentInstance.save.subscribe(value => (sent = value));
+    form.patchValue({ wikidataId: '' });
+    fixture.componentInstance.submit();
+    expect(sent?.wikidataId).toBe('');
+  });
+
   it('only takes https for the photo page', () => {
     form.patchValue({ photoSourceUrl: 'http://example.com' });
     expect(form.controls.photoSourceUrl.invalid).toBeTrue();
@@ -98,7 +118,7 @@ describe('CircuitFormComponent editing a saved circuit', () => {
     c.form.patchValue({ photoCredit: 'Jane Doe', photoLicense: 'CC BY-SA 4.0' });
     expect(c.photoBlocked()).toBe('');
     c.form.patchValue({ photoSourceUrl: 'javascript:alert(1)' });
-    expect(c.photoBlocked()).toContain('autor e licença');
+    expect(c.photoBlocked()).toContain('página da foto');
   });
 
   it('uploads the photo with its credit, keeps the address and reports the saved circuit', () => {

@@ -16,6 +16,7 @@ export const ADMIN_MENU: MenuGroup[] = [
     items: [
       { label: 'Importações', icon: 'pi pi-cloud-download', path: 'importacoes' },
       { label: 'Classificações', icon: 'pi pi-trophy', path: 'classificacoes' },
+      { label: 'Propostas de circuito', icon: 'pi pi-map-marker', path: 'propostas-circuitos' },
     ],
   },
   {

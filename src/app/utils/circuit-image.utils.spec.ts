@@ -1,10 +1,10 @@
 import { environment } from '../../environments/environment';
-import { circuitImageUrl, circuitPhoto, layoutImageSources } from './circuit-image.utils';
+import { circuitImageUrl, circuitPhoto, layoutCredit, layoutImageSources } from './circuit-image.utils';
 
 describe('circuitImageUrl', () => {
-  it('uses a web address as it is', () => {
+  it('uses an https address as it is and drops plain http, like the stored layout', () => {
     expect(circuitImageUrl('https://cdn.example.com/a.png')).toBe('https://cdn.example.com/a.png');
-    expect(circuitImageUrl('http://cdn.example.com/a.png')).toBe('http://cdn.example.com/a.png');
+    expect(circuitImageUrl('http://cdn.example.com/a.png')).toBeNull();
   });
 
   it('serves uploads from the API host', () => {
@@ -65,5 +65,19 @@ describe('circuitPhoto', () => {
   it('links the author only to an https page', () => {
     expect(circuitPhoto({ ...photo, photoSourceUrl: 'javascript:alert(1)' })?.authorUrl).toBeNull();
     expect(circuitPhoto({ ...photo, photoSourceUrl: 'http://example.com' })?.authorUrl).toBeNull();
+  });
+});
+
+describe('layoutCredit', () => {
+  const layout = { layoutCredit: ' Will Pittenger ', layoutLicense: 'CC BY-SA 3.0', layoutSourceUrl: 'https://commons.wikimedia.org/wiki/File:Interlagos.svg' };
+
+  it('needs the author and the licence', () => {
+    expect(layoutCredit(layout)).toEqual({ author: 'Will Pittenger', license: 'CC BY-SA 3.0', authorUrl: layout.layoutSourceUrl });
+    expect(layoutCredit({ ...layout, layoutLicense: ' ' })).toBeNull();
+    expect(layoutCredit({})).toBeNull();
+  });
+
+  it('links only to an https page', () => {
+    expect(layoutCredit({ ...layout, layoutSourceUrl: 'javascript:alert(1)' })?.authorUrl).toBeNull();
   });
 });

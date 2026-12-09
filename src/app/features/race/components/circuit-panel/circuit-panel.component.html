@@ -1,3 +1,13 @@
+<ng-template #credit let-c let-label="label">
+  {{ label }}:
+  @if (c.authorUrl) {
+    <a [href]="c.authorUrl" target="_blank" rel="noopener">{{ c.author }}</a>
+  } @else {
+    {{ c.author }}
+  }
+  · {{ c.license }}
+</ng-template>
+
 <section class="panel circuit">
   <span class="fact-label">Circuito</span>
   <div class="heading">
@@ -10,22 +20,19 @@
   @if (photo(); as p) {
     <figure class="photo">
       <img [src]="p.src" alt="Foto do circuito {{ circuit().description }}" loading="lazy" (error)="hidePhoto()" />
-      <figcaption>
-        Foto:
-        @if (p.authorUrl) {
-          <a [href]="p.authorUrl" target="_blank" rel="noopener">{{ p.author }}</a>
-        } @else {
-          {{ p.author }}
-        }
-        · {{ p.license }}
-      </figcaption>
+      <figcaption class="credit"><ng-container *ngTemplateOutlet="credit; context: { $implicit: p, label: 'Foto' }" /></figcaption>
     </figure>
   }
 
   @if (imageUrl(); as src) {
-    <div class="track">
-      <img [src]="src" alt="Traçado do circuito {{ circuit().description }}" loading="lazy" (error)="layoutFailed()" />
-    </div>
+    <figure class="layout">
+      <div class="track">
+        <img [src]="src" alt="Traçado do circuito {{ circuit().description }}" loading="lazy" (error)="layoutFailed()" />
+      </div>
+      @if (layoutCredit(); as c) {
+        <figcaption class="credit"><ng-container *ngTemplateOutlet="credit; context: { $implicit: c, label: 'Traçado' }" /></figcaption>
+      }
+    </figure>
   }
 
   @if (stats().length) {

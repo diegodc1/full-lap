@@ -4,8 +4,10 @@ import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Va
 import { map, Observable, tap } from 'rxjs';
 import { InputTextModule } from 'primeng/inputtext';
 import { TextareaModule } from 'primeng/textarea';
+import { CircuitWikidataComponent } from '../../components/circuit-wikidata/circuit-wikidata.component';
 import { ImageUploadComponent } from '../../components/image-upload/image-upload.component';
 import { AdminCircuit, CircuitImageKind, CircuitRequest, PhotoCreditRequest } from '../../models/admin.model';
+import { WIKIDATA_ID } from '../../models/circuit-info.model';
 import { emptyToNull, httpsUrlValidator, notFutureDate, todayInBrazil, webUrlValidator } from '../../models/admin-format';
 import { AdminApiService } from '../../services/admin-api.service';
 
@@ -13,6 +15,7 @@ const LAP_TIME = /^$|^(\d{1,2}:){0,2}\d{1,2}(\.\d{1,4})?$/;
 
 const SAVE_FIRST = 'Salve o circuito antes de enviar imagens.';
 const CREDIT_FIRST = 'Preencha autor e licença antes de enviar a foto.';
+const LINK_FIRST = 'Corrija a página da foto: use um endereço https.';
 
 /** The API refuses a photo without its author and licence. */
 function photoAttributed(group: AbstractControl): ValidationErrors | null {
@@ -23,7 +26,7 @@ function photoAttributed(group: AbstractControl): ValidationErrors | null {
 @Component({
   selector: 'app-circuit-form',
   standalone: true,
-  imports: [ReactiveFormsModule, InputTextModule, TextareaModule, ImageUploadComponent],
+  imports: [ReactiveFormsModule, InputTextModule, TextareaModule, CircuitWikidataComponent, ImageUploadComponent],
   template: `
     <form class="form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
       <label class="field full">
@@ -61,6 +64,9 @@ function photoAttributed(group: AbstractControl): ValidationErrors | null {
         <span>Inauguração (ano)</span>
         <input pInputText type="number" min="1900" max="2100" formControlName="yearInauguration" />
       </label>
+      <div class="field full">
+        <app-circuit-wikidata [control]="form.controls.wikidataId" [circuitId]="value()?.id ?? null" [savedId]="value()?.wikidataId ?? null" />
+      </div>
       <label class="field full">
         <span>Descrição</span>
         <textarea pTextarea formControlName="description" rows="3"></textarea>
@@ -165,11 +171,12 @@ export class CircuitFormComponent implements OnInit {
     photoCredit: ['', Validators.maxLength(200)],
     photoLicense: ['', Validators.maxLength(100)],
     photoSourceUrl: ['', [Validators.maxLength(500), httpsUrlValidator]],
+    wikidataId: ['', [Validators.maxLength(20), Validators.pattern(WIKIDATA_ID)]],
   }, { validators: photoAttributed });
 
   private readonly values = toSignal(this.form.valueChanges, { initialValue: this.form.value });
   readonly layoutBlocked = computed(() => (this.value()?.id ? '' : SAVE_FIRST));
-  readonly photoBlocked = computed(() => this.layoutBlocked() || (this.typedCredit(this.values()) ? '' : CREDIT_FIRST));
+  readonly photoBlocked = computed(() => this.layoutBlocked() || this.creditProblem(this.values()));
 
   readonly layoutUploader = (file: File) =>
     this.uploadImage('layout', file).pipe(map(c => ({ url: c.layoutImageUrl ?? null })));
@@ -210,11 +217,17 @@ export class CircuitFormComponent implements OnInit {
       infoSourceName: emptyToNull(v.infoSourceName),
       infoSourceUrl: emptyToNull(v.infoSourceUrl),
       infoUpdatedAt: emptyToNull(v.infoUpdatedAt),
+      wikidataId: v.wikidataId?.trim() ?? '',
     });
   }
 
   private uploadImage(kind: CircuitImageKind, file: File, credit?: PhotoCreditRequest): Observable<AdminCircuit> {
     return this.api.uploadCircuitImage(this.value()!.id, kind, file, credit).pipe(tap(c => this.imageSaved.emit(c)));
+  }
+
+  private creditProblem(v: typeof this.form.value): string {
+    if (this.typedCredit(v)) return '';
+    return v.photoCredit?.trim() && v.photoLicense?.trim() ? LINK_FIRST : CREDIT_FIRST;
   }
 
   /** The credit as typed, or null while it is not enough to send a photo. */
