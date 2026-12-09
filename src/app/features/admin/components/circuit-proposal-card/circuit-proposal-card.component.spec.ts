@@ -71,4 +71,26 @@ describe('CircuitProposalCardComponent', () => {
     fixture.detectChanges();
     expect(el().querySelector('.stamp')?.textContent).toContain('Vai aprovar 1 de 2 campos');
   });
+
+  it('shows the verifier warnings and the winners as two lists', () => {
+    fixture.componentRef.setInput('proposal', {
+      ...CIRCUIT_PROPOSAL,
+      warnings: ['Extensão difere do artigo da Wikipedia'],
+      changes: [{
+        field: 'WINNERS', before: null, sourceName: 'Wikidata', sourceUrl: 'https://www.wikidata.org/wiki/Q171387', image: null,
+        after: '2024|Fórmula 1|Max Verstappen|https://www.wikidata.org/wiki/Q1',
+      }],
+    });
+    fixture.detectChanges();
+    const warnings = el().querySelector('app-run-warnings')!;
+    expect(warnings.textContent).toContain('Aviso do verificador');
+    expect(warnings.textContent).toContain('Extensão difere do artigo da Wikipedia');
+    expect(el().querySelector('.keep span')?.textContent).toBe('Vencedores');
+    expect(el().querySelector('.lists ol.now')?.textContent).toContain('2024 · Fórmula 1 · Max Verstappen');
+    expect(el().querySelector('.lists')?.textContent).toContain('nenhum');
+  });
+
+  it('shows no warning block when the proposal has none', () => {
+    expect(el().querySelector('.warning-panel')).toBeNull();
+  });
 });

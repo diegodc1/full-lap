@@ -27,4 +27,17 @@ export interface Circuit {
   layoutLicense?: string | null;
   layoutSourceUrl?: string | null;
   wikidataId?: string | null;
+  curiosities?: CircuitCuriosity[] | null;
+  recentWinners?: RecentWinner[] | null;
+}
+
+export interface CircuitCuriosity {
+  text: string;
+  sourceUrl: string;
+}
+
+export interface RecentWinner {
+  year: number;
+  category: string;
+  driver: string;
 }

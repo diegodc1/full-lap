@@ -1,4 +1,4 @@
-import { circuitPlace, circuitTitle, mapUrl } from './circuit.utils';
+import { circuitPlace, circuitTitle, curiositiesOf, mapUrl, recentWinnersOf } from './circuit.utils';
 
 describe('circuit utils', () => {
   it('names the circuit by its full name, else by its short name', () => {
@@ -22,5 +22,28 @@ describe('circuit utils', () => {
     expect(mapUrl({ latitude: 10, longitude: -181 })).toBeNull();
     expect(mapUrl({ latitude: NaN, longitude: 10 })).toBeNull();
     expect(mapUrl({ latitude: '10' as unknown as number, longitude: 10 })).toBeNull();
+  });
+
+  it('keeps only curiosities with text and an https source', () => {
+    expect(curiositiesOf({
+      curiosities: [
+        { text: ' Fato ', sourceUrl: 'https://www.wikipedia.org/x' },
+        { text: 'Sem https', sourceUrl: 'http://example.com' },
+        { text: ' ', sourceUrl: 'https://example.com' },
+      ],
+    })).toEqual([{ text: 'Fato', sourceUrl: 'https://www.wikipedia.org/x', sourceHost: 'wikipedia.org' }]);
+    expect(curiositiesOf({})).toEqual([]);
+  });
+
+  it('orders the winners from the newest year and drops incomplete rows', () => {
+    const winners = recentWinnersOf({
+      recentWinners: [
+        { year: 2022, category: 'MotoGP', driver: 'A' },
+        { year: 2024, category: 'Fórmula 1', driver: 'B' },
+        { year: 2024, category: 'Fórmula 1', driver: ' ' },
+      ],
+    });
+    expect(winners.map(w => w.year)).toEqual([2024, 2022]);
+    expect(recentWinnersOf({ recentWinners: null })).toEqual([]);
   });
 });

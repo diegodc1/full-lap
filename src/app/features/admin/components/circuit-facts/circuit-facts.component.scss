@@ -1,0 +1,7 @@
+@use 'admin' as fl;
+
+.suggestions { display: flex; flex-direction: column; gap: 0.5rem; padding: 0.75rem; border-radius: fl.$radius-md; background: fl.fade(fl.$accent, 8%); @include fl.edge(fl.fade(fl.$accent, 35%)); }
+.suggestions .hint { margin: 0; }
+.suggestion { background: fl.$card; }
+.quote { margin: 0.15rem 0; padding: 0.35rem 0.6rem; border-radius: fl.$radius-sm; background: fl.$quiet; color: fl.$text-soft; font-size: 0.85rem; font-style: italic; box-shadow: inset 3px 0 0 fl.$amber; }
+.hint { margin: 0; }

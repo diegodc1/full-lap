@@ -48,7 +48,41 @@
       </figure>
 
       <div class="layout" [class.with-races]="races().length">
-        <app-circuit-panel [circuit]="circuit()!" [onCircuitPage]="true" />
+        <div class="main">
+          <app-circuit-panel [circuit]="circuit()!" [onCircuitPage]="true" />
+
+          @if (curiosities().length) {
+            <section class="extra" aria-labelledby="curiosities-title">
+              <h2 class="extra-title" id="curiosities-title">Curiosidades</h2>
+              <ul class="curiosities">
+                @for (c of curiosities(); track $index) {
+                  <li>
+                    <p>{{ c.text }}</p>
+                    <a class="source" [href]="c.sourceUrl" target="_blank" rel="noopener noreferrer">
+                      Fonte: {{ c.sourceHost }}<span class="material-symbols-rounded" aria-hidden="true">open_in_new</span>
+                    </a>
+                  </li>
+                }
+              </ul>
+            </section>
+          }
+
+          @if (winners().length) {
+            <section class="extra" aria-labelledby="winners-title">
+              <h2 class="extra-title" id="winners-title">Últimos vencedores</h2>
+              <table class="winners">
+                <thead>
+                  <tr><th scope="col">Ano</th><th scope="col">Categoria</th><th scope="col">Piloto</th></tr>
+                </thead>
+                <tbody>
+                  @for (w of winners(); track $index) {
+                    <tr><td class="year">{{ w.year }}</td><td>{{ w.category }}</td><td class="driver">{{ w.driver }}</td></tr>
+                  }
+                </tbody>
+              </table>
+            </section>
+          }
+        </div>
 
         @if (races().length) {
           <section class="races">

@@ -1,0 +1,32 @@
+@use 'admin' as fl;
+
+:host { display: flex; flex-direction: column; gap: 0.75rem; }
+.buttons { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.ghost { @include fl.pill(fl.$accent); border: 0; cursor: pointer; }
+.ghost:disabled { opacity: 0.6; cursor: default; }
+.danger { @include fl.pill(fl.$danger); border: 0; cursor: pointer; }
+.save { @include fl.pill(fl.$ink, true); color: #fff; border: 0; cursor: pointer; }
+
+.items { display: flex; flex-direction: column; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
+.item { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0.5rem 0.75rem; padding: 0.6rem 0.75rem; border-radius: fl.$radius-md; background: fl.$raised; @include fl.edge; }
+.body { display: flex; flex-direction: column; gap: 0.25rem; flex: 1 1 14rem; min-width: 0; color: fl.$text; overflow-wrap: anywhere; }
+.body p { margin: 0; line-height: 1.4; }
+.body a, .link { color: fl.$accent; font-size: 0.8rem; font-weight: 700; overflow-wrap: anywhere; }
+.tools { display: flex; flex-wrap: wrap; gap: 0.25rem; }
+.icon { display: grid; place-items: center; width: 2rem; height: 2rem; padding: 0; border: 0; border-radius: fl.$radius-sm; background: fl.$quiet; color: fl.$text-soft; cursor: pointer; }
+.icon:hover:not(:disabled), .icon:focus-visible { color: fl.$accent; }
+.icon:disabled { opacity: 0.35; cursor: default; }
+.icon.del:hover:not(:disabled) { color: fl.$danger; }
+.confirm { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; font-size: 0.85rem; color: fl.$text-soft; }
+
+.editor { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; width: 100%; padding: 0.75rem; border-radius: fl.$radius-md; background: fl.$raised; @include fl.edge(fl.fade(fl.$accent, 45%)); }
+.editor .actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.5rem; }
+.count { align-self: flex-end; }
+
+.tag { @include fl.pill(fl.$muted); }
+
+@media (max-width: 640px) {
+  .editor { grid-template-columns: minmax(0, 1fr); }
+}
+
+i { color: inherit; }

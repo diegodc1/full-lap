@@ -9,10 +9,10 @@ import { sourceLabel } from '../../models/search-options';
   standalone: true,
   template: `
     @if (items().length > 0) {
-      <div class="warning-panel" role="status" aria-label="Avisos da busca">
+      <div class="warning-panel" role="status" [attr.aria-label]="'Avisos ' + subject()">
         <div class="warning-head">
           <i class="pi pi-exclamation-triangle" aria-hidden="true"></i>
-          <span>{{ items().length === 1 ? 'Aviso da busca' : items().length + ' avisos da busca' }}</span>
+          <span>{{ items().length === 1 ? 'Aviso ' + subject() : items().length + ' avisos ' + subject() }}</span>
         </div>
         <ul class="warning-list">
           @for (item of items(); track $index) {
@@ -116,6 +116,7 @@ import { sourceLabel } from '../../models/search-options';
 })
 export class RunWarningsComponent {
   readonly warnings = input<ImportRunWarning[] | null | undefined>(null);
+  readonly subject = input('da busca');
   readonly items = computed(() => (this.warnings() ?? []).filter(w => Boolean(w?.message?.trim())));
   readonly categoryName = (code: string) => categoryLabel(code);
   readonly sourceName = (key: string) => sourceLabel(key);

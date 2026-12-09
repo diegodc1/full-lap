@@ -93,6 +93,14 @@ describe('CircuitFormComponent', () => {
     expect(fixture.componentInstance.layoutBlocked()).toContain('Salve');
     expect(fixture.componentInstance.photoBlocked()).toContain('Salve');
   });
+
+  it('asks to save the circuit before curiosities and winners', () => {
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('app-circuit-facts')).toBeNull();
+    expect(el.querySelector('app-circuit-winners')).toBeNull();
+    expect(el.textContent).toContain('Salve o circuito antes de adicionar curiosidades.');
+    expect(el.textContent).toContain('Salve o circuito antes de adicionar vencedores.');
+  });
 });
 
 describe('CircuitFormComponent editing a saved circuit', () => {
@@ -109,6 +117,15 @@ describe('CircuitFormComponent editing a saved circuit', () => {
     fixture.componentRef.setInput('value', CIRCUIT);
     fixture.detectChanges();
     backend = TestBed.inject(HttpTestingController);
+  });
+
+  it('loads the curiosities and winners of the saved circuit', () => {
+    const api = `${environment.apiUrl}/admin/circuits/c1`;
+    backend.expectOne(`${api}/facts`).flush([]);
+    backend.expectOne(`${api}/winners`).flush([]);
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('app-circuit-facts')).not.toBeNull();
+    expect(el.querySelector('app-circuit-winners')).not.toBeNull();
   });
 
   it('asks for author and licence before a photo can be sent', () => {
