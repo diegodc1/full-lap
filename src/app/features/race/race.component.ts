@@ -29,6 +29,8 @@ import {
 } from '../../shared/pipes/category-image.pipe';
 import { SectionHeaderComponent } from '../../shared/ui/section-header/section-header.component';
 import { GroupHeaderComponent } from '../../shared/ui/group-header/group-header.component';
+import { CountryFlagComponent } from '../../shared/ui/country-flag/country-flag.component';
+import { circuitPlace } from '../../utils/circuit.utils';
 
 
 
@@ -36,7 +38,7 @@ import { GroupHeaderComponent } from '../../shared/ui/group-header/group-header.
 @Component({
   selector: 'app-race',
   standalone: true,
-  imports: [CommonModule, CardWatchComponent, ProgressSpinnerModule, ReactiveFormsModule, ToastModule, ButtonModule, CategoryImagePipe, SectionHeaderComponent, GroupHeaderComponent, SessionRowComponent, CircuitPanelComponent],
+  imports: [CommonModule, CardWatchComponent, ProgressSpinnerModule, ReactiveFormsModule, ToastModule, ButtonModule, CategoryImagePipe, SectionHeaderComponent, GroupHeaderComponent, SessionRowComponent, CircuitPanelComponent, CountryFlagComponent],
   templateUrl: './race.component.html',
   styleUrl: './race.component.scss',
   providers: [MessageService],
@@ -69,6 +71,14 @@ export class RaceComponent implements OnInit, OnDestroy {
   ];
   readonly genericImage = GENERIC_CATEGORY_IMAGE;
   race: RaceEvent | undefined;
+
+  get racePlace(): string {
+    const race = this.race;
+    return circuitPlace({
+      city: race?.city || race?.circuit?.city,
+      country: race?.country || race?.circuit?.country,
+    });
+  }
 
   onPhotoError(event: Event): void {
     fallbackCategoryImage(event, this.race?.category?.categoryShort);

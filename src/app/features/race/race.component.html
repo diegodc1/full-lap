@@ -8,11 +8,13 @@
       }
       <div class="hero-text">
         <span class="eyebrow">{{race.category?.name}}</span>
-        <h1 class="title">{{race.description}} <img class="flag" [src]="'https://flagcdn.com/w40/' + race.countryFlagCode + '.png'" width="32" height="24" alt="" /></h1>
+        <h1 class="title">{{race.description || race.name}} <app-country-flag class="flag" [code]="race.countryFlagCode" [width]="32" [height]="24" /></h1>
         <div class="hero-tags">
           <span class="status" [class.past]="isRacePast">{{ isRacePast ? 'Realizada' : 'Em breve' }}</span>
           <span>{{eventDayInitial}} - {{eventDayFinal}} {{eventMonth}} {{eventYear}}</span>
-          <span>{{race.country}}</span>
+          @if (race.country) {
+            <span>{{race.country}}</span>
+          }
         </div>
       </div>
     </header>
@@ -26,7 +28,7 @@
           </div>
           <div class="fact">
             <span class="fl-icon-tile material-symbols-rounded" aria-hidden="true">location_on</span>
-            <div><span class="fact-label">Local</span>{{race.city}}, {{race.country}}</div>
+            <div><span class="fact-label">Local</span>{{racePlace}}</div>
           </div>
           @if (race.curiosity) {
             <div class="fact">

@@ -5,11 +5,12 @@ import {
   fallbackCategoryImage,
   GENERIC_CATEGORY_IMAGE,
 } from '../../../../shared/pipes/category-image.pipe';
+import { CountryFlagComponent } from '../../../../shared/ui/country-flag/country-flag.component';
 
 @Component({
   selector: 'app-card-race-week',
   standalone: true,
-  imports: [RouterLink, CategoryImagePipe],
+  imports: [RouterLink, CategoryImagePipe, CountryFlagComponent],
   templateUrl: './card-race-week.component.html',
   styleUrl: './card-race-week.component.scss'
 })

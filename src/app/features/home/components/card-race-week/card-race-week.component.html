@@ -7,9 +7,7 @@
   <span class="tags">
     <span class="fl-tag gold">{{ cardRaceWeekDay }}</span>
     <span class="label">{{ cardRaceDay }} {{ cardRaceMonth }}</span>
-    @if (cardCountryFlagCode) {
-      <img class="flag" [src]="'https://flagcdn.com/w40/' + cardCountryFlagCode + '.png'" width="24" height="18" alt="" loading="lazy" />
-    }
+    <app-country-flag [code]="cardCountryFlagCode" />
     @if (cardCountry) {
       <span class="label">{{ cardCountry }}</span>
     }

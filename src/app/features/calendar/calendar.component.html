@@ -35,7 +35,7 @@
             <div class="text">
               <span class="eyebrow">{{ evento.categoryName }}</span>
               <span class="name">{{ evento.name }}</span>
-              <span class="meta">{{formatDateInfo(evento.dateInitial, 'dayMonthLong')}} a {{formatDateInfo(evento.dateFinal, 'dayMonthLong')}} · {{ evento.city }}, {{ evento.country }}</span>
+              <span class="meta">{{formatDateInfo(evento.dateInitial, 'dayMonthLong')}} a {{formatDateInfo(evento.dateFinal, 'dayMonthLong')}}@if (place(evento); as where) { · {{ where }}}</span>
             </div>
             <span class="material-symbols-rounded arrow" aria-hidden="true">chevron_right</span>
           </a>

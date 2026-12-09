@@ -8,11 +8,12 @@ import { RaceEvent } from '../../../models/event.model';
 import { EventService } from '../../../services/event.service';
 import { formatDateInfo, formatTime } from '../../../utils/date.utils';
 import { buildSeasonOptions, currentSeasonYear } from '../season-years';
+import { CountryFlagComponent } from '../../../shared/ui/country-flag/country-flag.component';
 
 @Component({
   selector: 'app-category-content',
   standalone: true,
-  imports: [CommonModule, RouterModule],
+  imports: [CommonModule, RouterModule, CountryFlagComponent],
   templateUrl: './category-content.component.html',
   styleUrl: './category-content.component.scss',
 })

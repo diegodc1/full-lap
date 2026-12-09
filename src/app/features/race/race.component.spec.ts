@@ -5,6 +5,7 @@ import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 
 import { RaceComponent } from './race.component';
+import { RaceEvent } from '../../models/event.model';
 
 describe('RaceComponent', () => {
   let component: RaceComponent;
@@ -24,5 +25,34 @@ describe('RaceComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  const imported = (overrides: Partial<RaceEvent> = {}): RaceEvent => ({
+    id: '1', name: 'Grand Prix of Argentina', description: null as unknown as string,
+    dateInitial: '2027-04-09', dateFinal: '2027-04-11', city: 'Buenos Aires',
+    country: null as unknown as string, countryFlagCode: null as unknown as string, ...overrides,
+  });
+
+  const render = (race: RaceEvent): HTMLElement => {
+    component.race = race;
+    fixture.detectChanges();
+    return fixture.nativeElement;
+  };
+
+  it('shows the event name and no broken flag when an imported event has no description or flag', () => {
+    const page = render(imported());
+    expect(page.querySelector('h1')?.textContent?.trim()).toBe('Grand Prix of Argentina');
+    expect(page.querySelector('h1 img')).toBeNull();
+  });
+
+  it('builds the place without a dangling comma', () => {
+    expect(component.racePlace).toBe('');
+    render(imported());
+    expect(component.racePlace).toBe('Buenos Aires');
+  });
+
+  it('completes the place with the circuit country', () => {
+    render(imported({ city: 'Austin', circuit: { country: 'Estados Unidos' } as RaceEvent['circuit'] }));
+    expect(component.racePlace).toBe('Austin, Estados Unidos');
   });
 });

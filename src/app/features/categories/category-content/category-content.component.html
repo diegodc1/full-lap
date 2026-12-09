@@ -47,7 +47,7 @@
         } @else if (isFutureRace(race.dateFinal)) {
           <span class="fl-tag success"><span class="material-symbols-rounded" aria-hidden="true">flag</span>Concluída</span>
         }
-        <span class="name">{{race.description}} <img class="flag" [src]="'https://flagcdn.com/w20/' + race.countryFlagCode + '.png'" width="20" height="15" alt="" /></span>
+        <span class="name">{{race.description || race.name}} <app-country-flag class="flag" [code]="race.countryFlagCode" [width]="20" [height]="15" /></span>
         <span class="meta">{{race.circuit?.name}}</span>
         <span class="meta">{{formatDateInfo(race.dateInitial, 'dayMonthLong')}} a {{formatDateInfo(race.dateFinal, 'dayMonthLong')}}</span>
       </div>

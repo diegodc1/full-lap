@@ -15,7 +15,7 @@ export function mapUrl(c: Pick<Circuit, 'latitude' | 'longitude'>): string | nul
   return `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=14/${lat}/${lon}`;
 }
 
-export const circuitPlace = (c: Pick<Circuit, 'city' | 'country'>): string =>
+export const circuitPlace = (c: { city?: string | null; country?: string | null }): string =>
   [c.city, c.country].map(part => part?.trim()).filter(Boolean).join(', ');
 
 export interface Curiosity {
