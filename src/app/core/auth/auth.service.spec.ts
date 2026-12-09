@@ -184,11 +184,11 @@ describe('AuthService', () => {
     expect(localStorage.getItem(SESSION_KEY)).toBeNull();
   });
 
-  it('ends the session 12 hours after the login, even while renewing', fakeAsync(() => {
+  it('ends the session 1 hour after the login, even while renewing', fakeAsync(() => {
     passPassword();
     auth.verifyTwoFactor({ code: '123456' }).subscribe();
-    backend.expectOne(api('/auth/2fa/verify')).flush(tokens(1, { expiresInSeconds: 13 * 3600 }));
-    tick(12 * HOUR - 1);
+    backend.expectOne(api('/auth/2fa/verify')).flush(tokens(1, { expiresInSeconds: 2 * 3600 }));
+    tick(HOUR - 1);
     expect(auth.isLoggedIn()).toBeTrue();
     tick(1);
     expect(auth.isLoggedIn()).toBeFalse();
@@ -204,11 +204,11 @@ describe('AuthService', () => {
     auth.endSession();
   }));
 
-  it('ends sooner when the refresh token expires before 12 hours', () => {
+  it('ends sooner when the refresh token expires before 1 hour', () => {
     passPassword();
     auth.verifyTwoFactor({ code: '123456' }).subscribe();
-    backend.expectOne(api('/auth/2fa/verify')).flush(tokens(1, { refreshExpiresInSeconds: 3600 }));
-    expect(readSession()!.expiresAt).toBeLessThanOrEqual(Date.now() + HOUR);
+    backend.expectOne(api('/auth/2fa/verify')).flush(tokens(1, { refreshExpiresInSeconds: 1800 }));
+    expect(readSession()!.expiresAt).toBeLessThanOrEqual(Date.now() + HOUR / 2);
   });
 
   it('follows a logout or a renewal made in another tab', () => {

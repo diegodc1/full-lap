@@ -13,11 +13,11 @@ interface Challenge {
 
 /** Renews the access token this long before it expires. */
 const REFRESH_MARGIN_MS = 60_000;
-const MAX_SESSION_MS = 12 * 60 * 60 * 1000;
+const MAX_SESSION_MS = 60 * 60 * 1000;
 
 /**
  * Password first, then the 2FA code. The session is kept in localStorage, shared by every tab,
- * for 12 hours or until the refresh token expires, whichever comes first.
+ * for 1 hour or until the refresh token expires, whichever comes first.
  */
 @Injectable({ providedIn: 'root' })
 export class AuthService {
