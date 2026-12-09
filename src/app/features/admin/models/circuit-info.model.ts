@@ -7,7 +7,7 @@ export const WIKIDATA_ID = /^Q\d+$/;
 
 export type CircuitInfoField =
   | 'CITY' | 'LATITUDE' | 'LONGITUDE' | 'LENGTH' | 'YEAR_INAUGURATION' | 'QTD_CURVES'
-  | 'LAP_RECORD_TIME' | 'LAP_RECORD_DRIVER' | 'LAP_RECORD_YEAR' | 'LAP_RECORD_CATEGORY' | 'PHOTO' | 'LAYOUT';
+  | 'LAP_RECORD_TIME' | 'LAP_RECORD_DRIVER' | 'LAP_RECORD_YEAR' | 'LAP_RECORD_CATEGORY' | 'WINNERS' | 'PHOTO' | 'LAYOUT';
 
 export const FIELD_LABELS: Record<CircuitInfoField, string> = {
   CITY: 'Cidade',
@@ -20,6 +20,7 @@ export const FIELD_LABELS: Record<CircuitInfoField, string> = {
   LAP_RECORD_DRIVER: 'Recorde: piloto',
   LAP_RECORD_YEAR: 'Recorde: ano',
   LAP_RECORD_CATEGORY: 'Recorde: categoria',
+  WINNERS: 'Vencedores',
   PHOTO: 'Foto',
   LAYOUT: 'Traçado',
 };
@@ -55,6 +56,7 @@ export interface CircuitProposal {
   createdAt: string;
   decidedAt: string | null;
   changes: CircuitFieldChange[];
+  warnings?: string[] | null;
 }
 
 export interface CircuitInfoRun {
@@ -122,6 +124,8 @@ export interface ChangeRow {
   beforeImage: string | null;
   beforePage: string | null;
   afterImage: ProposedImage | null;
+  beforeList: string[] | null;
+  afterList: string[] | null;
 }
 
 export type CurrentImages = Pick<Circuit, 'photoUrl' | 'layoutImageUrl'>;
@@ -143,18 +147,31 @@ function changeSource(c: CircuitFieldChange): Source | null {
   return url ? { name: c.sourceName?.trim() || new URL(url).hostname, url } : null;
 }
 
+/** A WINNERS value is one "year|category|driver|url" line per winner; the card shows it without the URL. */
+export function winnerLines(value: string | null): string[] {
+  return (value ?? '').split(/\r?\n/)
+    .map(line => line.split('|').slice(0, 3).map(part => part.trim()).filter(Boolean).join(' · '))
+    .filter(Boolean);
+}
+
+export const verifierWarnings = (p: CircuitProposal): string[] =>
+  (p.warnings ?? []).map(w => w?.trim()).filter((w): w is string => !!w);
+
 export function changeRows(changes: CircuitFieldChange[], circuit: CurrentImages | null = null): ChangeRow[] {
   return changes.map(c => {
     const image = IMAGE_FIELDS.has(c.field);
+    const list = c.field === 'WINNERS';
     return {
       field: c.field,
       label: FIELD_LABELS[c.field] ?? c.field,
-      before: image ? null : c.before,
-      after: image ? null : c.after,
+      before: image || list ? null : c.before,
+      after: image || list ? null : c.after,
       source: changeSource(c),
       beforeImage: image ? currentImage(c.field, circuit) : null,
       beforePage: image ? httpsUrl(c.before) : null,
       afterImage: image ? proposedImage(c.image) : null,
+      beforeList: list ? winnerLines(c.before) : null,
+      afterList: list ? winnerLines(c.after) : null,
     };
   });
 }

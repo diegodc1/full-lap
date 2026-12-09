@@ -136,6 +136,37 @@ describe('CircuitComponent', () => {
     expect(el().querySelector('.layout.with-races')).toBeNull();
   });
 
+  it('shows each curiosity with its https source and the recent winners, newest first', () => {
+    answer({
+      ...CIRCUIT,
+      curiosities: [
+        { text: 'Recebe a F1 desde 1973.', sourceUrl: 'https://pt.wikipedia.org/wiki/Interlagos' },
+        { text: 'Link inseguro.', sourceUrl: 'javascript:alert(1)' },
+      ],
+      recentWinners: [
+        { year: 2023, category: 'Fórmula 1', driver: 'Max Verstappen' },
+        { year: 2024, category: 'Fórmula 1', driver: 'Max Verstappen' },
+      ],
+    });
+    const items = el().querySelectorAll('.curiosities li');
+    expect(items.length).toBe(1);
+    const source = items[0].querySelector<HTMLAnchorElement>('a.source')!;
+    expect(items[0].textContent).toContain('Recebe a F1 desde 1973.');
+    expect(source.href).toBe('https://pt.wikipedia.org/wiki/Interlagos');
+    expect(source.textContent).toContain('Fonte: pt.wikipedia.org');
+    expect(source.rel).toBe('noopener noreferrer');
+    const years = [...el().querySelectorAll('.winners tbody .year')].map(td => td.textContent);
+    expect(years).toEqual(['2024', '2023']);
+    expect(el().querySelector('.winners tbody')?.textContent).toContain('Max Verstappen');
+  });
+
+  it('shows no curiosities or winners section when the API sends none', () => {
+    answer({ ...CIRCUIT, curiosities: [], recentWinners: undefined });
+    expect(el().querySelector('.curiosities')).toBeNull();
+    expect(el().querySelector('.winners')).toBeNull();
+    expect(el().querySelector('.extra')).toBeNull();
+  });
+
   it('shows a friendly page when the circuit does not exist', () => {
     answer(null, [], 404);
     expect(el().querySelector('.fl-empty')?.textContent).toContain('Circuito não encontrado');

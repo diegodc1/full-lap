@@ -8,7 +8,7 @@ import { RaceWeekEventRes } from '../../models/event.model';
 import { CircuitService } from '../../services/circuit.service';
 import { SeoService } from '../../core/services/seo.service';
 import { circuitPhoto } from '../../utils/circuit-image.utils';
-import { circuitPlace, circuitTitle, mapUrl } from '../../utils/circuit.utils';
+import { circuitPlace, circuitTitle, curiositiesOf, mapUrl, recentWinnersOf } from '../../utils/circuit.utils';
 import { formatDateInfo, formatTime } from '../../utils/date.utils';
 import { CircuitPanelComponent } from '../race/components/circuit-panel/circuit-panel.component';
 import { CardRaceWeekComponent } from '../home/components/card-race-week/card-race-week.component';
@@ -75,6 +75,8 @@ export class CircuitComponent implements OnInit {
   readonly title = this.fromCircuit(circuitTitle, '');
   readonly place = this.fromCircuit(circuitPlace, '');
   readonly map = this.fromCircuit(mapUrl, null);
+  readonly curiosities = this.fromCircuit(curiositiesOf, []);
+  readonly winners = this.fromCircuit(recentWinnersOf, []);
   readonly photo = computed(() => {
     const c = this.circuit();
     return c && !this.photoFailed() ? circuitPhoto(c) : null;

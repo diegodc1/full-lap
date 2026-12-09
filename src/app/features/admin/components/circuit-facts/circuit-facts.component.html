@@ -1,0 +1,103 @@
+<ng-template #editorTpl>
+  <div class="editor" [formGroup]="editor">
+    <label class="field full">
+      <span>Curiosidade</span>
+      <textarea pTextarea formControlName="text" rows="3" [maxlength]="max"></textarea>
+      <small class="hint count">{{ editor.controls.text.value.length }}/{{ max }}</small>
+      @if (editor.controls.text.invalid && editor.controls.text.touched) { <small class="err">Escreva a curiosidade (até {{ max }} caracteres).</small> }
+    </label>
+    <label class="field full">
+      <span>Fonte</span>
+      <input pInputText type="url" formControlName="sourceUrl" placeholder="https://pt.wikipedia.org/wiki/..." maxlength="500" />
+      @if (editor.controls.sourceUrl.invalid && editor.controls.sourceUrl.touched) { <small class="err">Informe o link https da fonte.</small> }
+    </label>
+    <div class="actions">
+      <button type="button" class="cancel" (click)="close()">Cancelar</button>
+      <button type="button" class="save" [disabled]="busy()" (click)="save()">
+        <i [class]="busy() ? 'pi pi-spin pi-spinner' : 'pi pi-check'" aria-hidden="true"></i>Salvar curiosidade
+      </button>
+    </div>
+  </div>
+</ng-template>
+
+<p class="hint">Frases curtas, cada uma com o link https da fonte. Cada mudança é salva na hora.</p>
+
+<div class="buttons">
+  <button type="button" class="ghost" [disabled]="editing() === NEW" (click)="startNew()">
+    <i class="pi pi-plus" aria-hidden="true"></i>Nova curiosidade
+  </button>
+  <button type="button" class="ghost" [disabled]="suggesting()" (click)="suggest()">
+    <i [class]="suggesting() ? 'pi pi-spin pi-spinner' : 'pi pi-sparkles'" aria-hidden="true"></i>Sugerir com IA
+  </button>
+</div>
+
+@if (loading()) {
+  <small class="hint">Carregando curiosidades…</small>
+} @else if (facts().length) {
+  <ol class="items" aria-label="Curiosidades">
+    @for (f of facts(); track f.id; let i = $index, first = $first, last = $last) {
+      <li class="item">
+        @if (editing() === f.id) {
+          <ng-container [ngTemplateOutlet]="editorTpl" />
+        } @else {
+          <div class="body">
+            <p>{{ f.text }}</p>
+            @if (link(f.sourceUrl); as href) { <a [href]="href" target="_blank" rel="noopener noreferrer">{{ linkText(href) }}</a> }
+          </div>
+          @if (confirming() === f.id) {
+            <div class="confirm" role="group" aria-label="Confirmar exclusão">
+              Apagar esta curiosidade?
+              <button type="button" class="danger" [disabled]="busy()" (click)="remove(f)">Apagar</button>
+              <button type="button" class="cancel" (click)="confirming.set(null)">Manter</button>
+            </div>
+          } @else {
+            <div class="tools">
+              <button type="button" class="icon" [disabled]="first || busy()" (click)="move(i, -1)" aria-label="Subir"><i class="pi pi-arrow-up" aria-hidden="true"></i></button>
+              <button type="button" class="icon" [disabled]="last || busy()" (click)="move(i, 1)" aria-label="Descer"><i class="pi pi-arrow-down" aria-hidden="true"></i></button>
+              <button type="button" class="icon" (click)="edit(f)" aria-label="Editar"><i class="pi pi-pencil" aria-hidden="true"></i></button>
+              <button type="button" class="icon del" (click)="confirming.set(f.id)" aria-label="Apagar"><i class="pi pi-trash" aria-hidden="true"></i></button>
+            </div>
+          }
+        }
+      </li>
+    }
+  </ol>
+} @else if (editing() !== NEW) {
+  <small class="hint">Nenhuma curiosidade ainda. Sem curiosidades, a seção não aparece no site.</small>
+}
+
+@if (editing() === NEW) {
+  <ng-container [ngTemplateOutlet]="editorTpl" />
+}
+
+@if (found(); as f) {
+  @if (f.suggestions.length) {
+    <div class="suggestions" role="region" aria-label="Sugestões da IA">
+      <p class="hint">
+        Sugestões do Gemini, lidas de
+        @if (link(f.sourceUrl); as href) { <a class="link" [href]="href" target="_blank" rel="noopener noreferrer">{{ linkText(href) }}</a> } @else { um artigo }.
+        Confira o trecho antes de aceitar.
+        @if (f.discarded) { {{ f.discarded }} {{ f.discarded === 1 ? 'sugestão foi descartada' : 'sugestões foram descartadas' }} por não aparecer no texto. }
+      </p>
+      <ul class="items">
+        @for (s of f.suggestions; track $index) {
+          <li class="item suggestion">
+            <div class="body">
+              <p>{{ s.text }}</p>
+              <blockquote class="quote"><span class="visually-hidden">Trecho do artigo: </span>“{{ s.quote }}”</blockquote>
+              @if (link(s.sourceUrl); as href) { <a [href]="href" target="_blank" rel="noopener noreferrer">{{ linkText(href) }}</a> }
+            </div>
+            <div class="tools">
+              <button type="button" class="ghost" [disabled]="editing() === NEW" (click)="accept(s)"><i class="pi pi-check" aria-hidden="true"></i>Aceitar</button>
+              <button type="button" class="cancel" (click)="discard(s)"><i class="pi pi-times" aria-hidden="true"></i>Descartar</button>
+            </div>
+          </li>
+        }
+      </ul>
+    </div>
+  }
+}
+
+@if (status(); as s) {
+  <small [class]="s.ok ? 'hint' : 'err'" role="status">{{ s.text }}</small>
+}

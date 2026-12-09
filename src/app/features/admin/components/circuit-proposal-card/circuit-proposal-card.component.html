@@ -18,10 +18,12 @@
     }
   </header>
 
+  <app-run-warnings [warnings]="warnings()" subject="do verificador" />
+
   @if (!decision()) {
     <ul class="changes">
       @for (r of rows(); track r.field) {
-        <li class="change" [class.off]="!keptFields().has(r.field)">
+        <li class="change" [class.off]="!keptFields().has(r.field)" [class.wide]="r.afterList">
           <label class="keep">
             <input type="checkbox" [checked]="keptFields().has(r.field)" [disabled]="disabled()" (change)="toggle(r.field)" />
             <span>{{ r.label }}</span>
@@ -49,6 +51,21 @@
                   <span class="none">imagem fora do Commons</span>
                 }
               </figure>
+            </div>
+          } @else if (r.afterList) {
+            <div class="lists">
+              <div>
+                <span class="list-head">Atual</span>
+                @if (r.beforeList!.length) {
+                  <ol class="old">@for (line of r.beforeList; track $index) { <li>{{ line }}</li> }</ol>
+                } @else { <span class="none-text">nenhum</span> }
+              </div>
+              <div>
+                <span class="list-head">Proposto</span>
+                @if (r.afterList.length) {
+                  <ol class="now">@for (line of r.afterList; track $index) { <li>{{ line }}</li> }</ol>
+                } @else { <span class="none-text">nenhum</span> }
+              </div>
             </div>
           } @else {
             <p class="value">

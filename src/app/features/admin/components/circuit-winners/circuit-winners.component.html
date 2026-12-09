@@ -1,0 +1,82 @@
+<ng-template #editorTpl>
+  <div class="editor" [formGroup]="editor">
+    <label class="field">
+      <span>Ano</span>
+      <input pInputText type="number" min="1900" max="2100" formControlName="year" placeholder="2025" />
+      @if (editor.controls.year.invalid && editor.controls.year.touched) { <small class="err">Ano entre 1900 e 2100.</small> }
+    </label>
+    <label class="field">
+      <span>Categoria</span>
+      <input pInputText formControlName="category" placeholder="Stock Car Pro Series" maxlength="60" />
+      @if (editor.controls.category.invalid && editor.controls.category.touched) { <small class="err">Informe a categoria.</small> }
+    </label>
+    <label class="field">
+      <span>Piloto</span>
+      <input pInputText formControlName="driver" placeholder="Gabriel Casagrande" maxlength="120" />
+      @if (editor.controls.driver.invalid && editor.controls.driver.touched) { <small class="err">Informe o piloto.</small> }
+    </label>
+    <label class="field">
+      <span>Fonte (opcional)</span>
+      <input pInputText type="url" formControlName="sourceUrl" placeholder="https://..." maxlength="500" />
+      @if (editor.controls.sourceUrl.invalid) { <small class="err">Use um endereço https.</small> }
+    </label>
+    <div class="actions">
+      <button type="button" class="cancel" (click)="close()">Cancelar</button>
+      <button type="button" class="save" [disabled]="busy()" (click)="save()">
+        <i [class]="busy() ? 'pi pi-spin pi-spinner' : 'pi pi-check'" aria-hidden="true"></i>Salvar vencedor
+      </button>
+    </div>
+  </div>
+</ng-template>
+
+<p class="hint">Fórmula 1, MotoGP e IndyCar vêm da Wikidata ao aprovar uma proposta. Aqui entram as categorias nacionais.</p>
+
+<div class="buttons">
+  <button type="button" class="ghost" [disabled]="editing() === NEW" (click)="startNew()">
+    <i class="pi pi-plus" aria-hidden="true"></i>Novo vencedor
+  </button>
+</div>
+
+@if (editing() === NEW) {
+  <ng-container [ngTemplateOutlet]="editorTpl" />
+}
+
+@if (loading()) {
+  <small class="hint">Carregando vencedores…</small>
+} @else if (winners().length) {
+  <ul class="items" aria-label="Vencedores">
+    @for (w of winners(); track w.id) {
+      <li class="item">
+        @if (editing() === w.id) {
+          <ng-container [ngTemplateOutlet]="editorTpl" />
+        } @else {
+          <div class="body">
+            <p><strong>{{ w.year }}</strong> · {{ w.category }} · {{ w.driver }}</p>
+            @if (link(w.sourceUrl); as href) { <a [href]="href" target="_blank" rel="noopener noreferrer">{{ linkText(href) }}</a> }
+          </div>
+          @if (w.automatic) {
+            <span class="tag" title="Vem da Wikidata; muda só por proposta">Automático</span>
+          } @else if (confirming() === w.id) {
+            <div class="confirm" role="group" aria-label="Confirmar exclusão">
+              Apagar este vencedor?
+              <button type="button" class="danger" [disabled]="busy()" (click)="remove(w)">Apagar</button>
+              <button type="button" class="cancel" (click)="confirming.set(null)">Manter</button>
+            </div>
+          } @else {
+            <div class="tools">
+              <button type="button" class="icon" (click)="edit(w)" aria-label="Editar"><i class="pi pi-pencil" aria-hidden="true"></i></button>
+              <button type="button" class="icon del" (click)="confirming.set(w.id)" aria-label="Apagar"><i class="pi pi-trash" aria-hidden="true"></i></button>
+            </div>
+          }
+        }
+      </li>
+    }
+  </ul>
+  @if (hasAutomatic()) { <small class="hint">Os automáticos só mudam pela aba Propostas de circuito.</small> }
+} @else if (editing() !== NEW) {
+  <small class="hint">Nenhum vencedor ainda. Sem vencedores, a seção não aparece no site.</small>
+}
+
+@if (status(); as s) {
+  <small [class]="s.ok ? 'hint' : 'err'" role="status">{{ s.text }}</small>
+}

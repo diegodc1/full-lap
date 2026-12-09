@@ -6,6 +6,8 @@ import { InputTextModule } from 'primeng/inputtext';
 import { TextareaModule } from 'primeng/textarea';
 import { CircuitWikidataComponent } from '../../components/circuit-wikidata/circuit-wikidata.component';
 import { ImageUploadComponent } from '../../components/image-upload/image-upload.component';
+import { CircuitFactsComponent } from '../../components/circuit-facts/circuit-facts.component';
+import { CircuitWinnersComponent } from '../../components/circuit-winners/circuit-winners.component';
 import { AdminCircuit, CircuitImageKind, CircuitRequest, PhotoCreditRequest } from '../../models/admin.model';
 import { WIKIDATA_ID } from '../../models/circuit-info.model';
 import { emptyToNull, httpsUrlValidator, notFutureDate, todayInBrazil, webUrlValidator } from '../../models/admin-format';
@@ -26,7 +28,10 @@ function photoAttributed(group: AbstractControl): ValidationErrors | null {
 @Component({
   selector: 'app-circuit-form',
   standalone: true,
-  imports: [ReactiveFormsModule, InputTextModule, TextareaModule, CircuitWikidataComponent, ImageUploadComponent],
+  imports: [
+    ReactiveFormsModule, InputTextModule, TextareaModule, CircuitWikidataComponent, ImageUploadComponent, CircuitFactsComponent,
+    CircuitWinnersComponent,
+  ],
   template: `
     <form class="form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
       <label class="field full">
@@ -127,6 +132,16 @@ function photoAttributed(group: AbstractControl): ValidationErrors | null {
         <input pInputText type="url" formControlName="infoSourceUrl" placeholder="https://..." />
         @if (form.controls.infoSourceUrl.invalid) { <small class="err">Use um endereço http ou https.</small> }
       </label>
+      <h3 class="section">Curiosidades</h3>
+      <div class="field full">
+        @if (value()?.id; as id) { <app-circuit-facts [circuitId]="id" /> }
+        @else { <small class="hint">{{ saveFirst('curiosidades') }}</small> }
+      </div>
+      <h3 class="section">Últimos vencedores</h3>
+      <div class="field full">
+        @if (value()?.id; as id) { <app-circuit-winners [circuitId]="id" /> }
+        @else { <small class="hint">{{ saveFirst('vencedores') }}</small> }
+      </div>
       @if (form.invalid && form.touched) { <small class="err full">Confira os campos: extensão positiva, 1 a 200 curvas, anos entre 1900 e 2100, coordenadas, tempo, data e link.</small> }
       <div class="foot">
         <button type="button" class="cancel" (click)="cancel.emit()">Cancelar</button>
@@ -147,6 +162,7 @@ export class CircuitFormComponent implements OnInit {
 
   private readonly api = inject(AdminApiService);
   readonly today = todayInBrazil();
+  readonly saveFirst = (what: string) => `Salve o circuito antes de adicionar ${what}.`;
 
   readonly form = inject(FormBuilder).group({
     name: ['', [Validators.required, Validators.maxLength(200)]],

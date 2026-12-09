@@ -1,5 +1,8 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { apiMessage, approvedFields, changeRows, CircuitFieldChange, CircuitInfoRun, runSummary, wikidataPage } from './circuit-info.model';
+import {
+  apiMessage, approvedFields, changeRows, CircuitFieldChange, CircuitInfoRun, CircuitProposal, runSummary, verifierWarnings, wikidataPage,
+  winnerLines,
+} from './circuit-info.model';
 
 const change = (over: Partial<CircuitFieldChange>): CircuitFieldChange =>
   ({ field: 'CITY', before: null, after: null, sourceName: null, sourceUrl: null, image: null, ...over });
@@ -71,5 +74,26 @@ describe('circuit info', () => {
       const [row] = changeRows([change({ field: 'PHOTO', before: 'https://commons.wikimedia.org/wiki/File:Old.jpg' })]);
       expect(row.beforeImage).toBeNull();
     });
+  });
+
+  it('shows each winner line as year, category and driver, without the Wikidata link', () => {
+    expect(winnerLines('2024|Fórmula 1|Max Verstappen|https://www.wikidata.org/wiki/Q1\n2023|MotoGP|Pecco Bagnaia|https://www.wikidata.org/wiki/Q2'))
+      .toEqual(['2024 · Fórmula 1 · Max Verstappen', '2023 · MotoGP · Pecco Bagnaia']);
+    expect(winnerLines(null)).toEqual([]);
+  });
+
+  it('turns a WINNERS change into two lists instead of before and after text', () => {
+    const [row] = changeRows([change({ field: 'WINNERS', before: null, after: '2024|Fórmula 1|Max Verstappen|https://www.wikidata.org/wiki/Q1' })]);
+    expect(row.label).toBe('Vencedores');
+    expect([row.before, row.after]).toEqual([null, null]);
+    expect(row.beforeList).toEqual([]);
+    expect(row.afterList).toEqual(['2024 · Fórmula 1 · Max Verstappen']);
+    expect(changeRows([change({ after: 'São Paulo' })])[0].afterList).toBeNull();
+  });
+
+  it('keeps only verifier warnings with text, and none from an older API', () => {
+    const p = { warnings: [' Extensão difere do artigo ', ''] } as CircuitProposal;
+    expect(verifierWarnings(p)).toEqual(['Extensão difere do artigo']);
+    expect(verifierWarnings({} as CircuitProposal)).toEqual([]);
   });
 });

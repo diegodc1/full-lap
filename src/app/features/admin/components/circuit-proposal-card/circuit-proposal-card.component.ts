@@ -1,14 +1,15 @@
 import { Component, computed, input, output, signal } from '@angular/core';
 import { ActionTagComponent } from '../action-tag/action-tag.component';
+import { RunWarningsComponent } from '../run-warnings/run-warnings.component';
 import {
-  approvedFields, changeRows, CircuitDecision, CircuitInfoField, CircuitProposal, CurrentImages, wikidataPage,
+  approvedFields, changeRows, CircuitDecision, CircuitInfoField, CircuitProposal, CurrentImages, verifierWarnings, wikidataPage,
 } from '../../models/circuit-info.model';
 
-/** One circuit read from Wikidata: before and after per field, the fields to keep, and the pick to approve or reject. */
+/** One circuit read from Wikidata: the verifier's warnings, before and after per field, the fields to keep, and the pick. */
 @Component({
   selector: 'app-circuit-proposal-card',
   standalone: true,
-  imports: [ActionTagComponent],
+  imports: [ActionTagComponent, RunWarningsComponent],
   templateUrl: './circuit-proposal-card.component.html',
   styleUrls: ['../proposal-card/proposal-card.component.scss', './circuit-proposal-card.component.scss'],
 })
@@ -21,6 +22,7 @@ export class CircuitProposalCardComponent {
 
   readonly rows = computed(() => changeRows(this.proposal().changes, this.circuit()));
   readonly wikidata = computed(() => wikidataPage(this.proposal().wikidataId));
+  readonly warnings = computed(() => verifierWarnings(this.proposal()).map(message => ({ category: '', source: '', message })));
   readonly kept = signal<ReadonlySet<CircuitInfoField> | null>(null);
   readonly keptFields = computed(() => this.kept() ?? new Set(this.rows().map(r => r.field)));
   readonly stamp = computed(() => stampOf(this.decision(), this.rows().length));
