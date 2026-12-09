@@ -26,9 +26,9 @@ describe('HeaderComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('lists the four sections as text links', () => {
+  it('lists the five sections as text links', () => {
     const labels = Array.from<HTMLElement>(fixture.nativeElement.querySelectorAll('.menu a .label')).map(el => el.textContent?.trim());
-    expect(labels).toEqual(['Início', 'Calendário', 'Categorias', 'Corridas']);
+    expect(labels).toEqual(['Início', 'Calendário', 'Categorias', 'Circuitos', 'Corridas']);
   });
 
   it('names the search and theme buttons for screen readers', () => {

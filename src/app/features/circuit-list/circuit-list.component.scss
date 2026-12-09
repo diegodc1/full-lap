@@ -1,0 +1,24 @@
+@use 'theme' as fl;
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding-top: 0.5rem;
+}
+
+.count {
+  margin: -0.5rem 0 0;
+  font-size: 0.85rem;
+  color: fl.$muted;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  gap: 1rem;
+}
+
+.tile-skeleton {
+  height: 15rem;
+}
