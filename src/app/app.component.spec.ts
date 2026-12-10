@@ -17,7 +17,7 @@ describe('AppComponent', () => {
     fixture.detectChanges();
     const page = fixture.nativeElement as HTMLElement;
     const menu = [...page.querySelectorAll('nav[aria-label="Menu principal"] .label')].map(a => a.textContent);
-    expect(menu).toEqual(['Início', 'Calendário', 'Categorias', 'Circuitos', 'Corridas']);
+    expect(menu).toEqual(['Início', 'Calendário', 'Categorias', 'Corridas', 'Circuitos']);
     expect(page.querySelector('button[aria-label="Ativar modo escuro"]')).toBeTruthy();
     expect(page.querySelector('nav[aria-label="Categorias"]')).toBeTruthy();
     expect(page.querySelector('footer')?.textContent).toContain(`© ${new Date().getFullYear()} Fullap`);

@@ -9,7 +9,8 @@ import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { RaceEvent } from '../../models/event.model';
 import { EventService } from '../../services/event.service';
 import { ProgressSpinnerModule } from 'primeng/progressspinner';
-import { formatDateInfo, formatTime, formatCountdown } from '../../utils/date.utils';
+import { formatDateInfo, formatTime, formatCountdown, isPastDay } from '../../utils/date.utils';
+import { firstSessionTime, ScheduleDay, scheduleDaysOf } from '../../utils/schedule.utils';
 import { SessionRes } from '../../models/session.model';
 import { SessionService } from '../../services/session.service';
 import { Transmission } from '../../models/transmission.model';
@@ -85,8 +86,7 @@ export class RaceComponent implements OnInit, OnDestroy {
     fallbackCategoryImage(event, this.race?.category?.categoryShort);
   }
   listSessions: SessionRes[] | undefined;
-  mapSession: Map<string, SessionRes[]> = new Map();
-  mapSessionArray: { date: string, sessions: SessionRes[] }[] = [];
+  scheduleDays: ScheduleDay[] = [];
   mapTransmission: Map<string, Transmission> = new Map();
   mapTransmissionArray: { name: string, transmission: Transmission }[] = [];
   sessionsLoaded: boolean = false;
@@ -155,6 +155,7 @@ export class RaceComponent implements OnInit, OnDestroy {
       next: (value) => {
         this.id = value.id;
         this.race = value;
+        this.isRacePast = isPastDay(value.dateFinal);
         this.eventDayInitial = formatDateInfo(value.dateInitial, 'day')
         this.eventDayFinal = formatDateInfo(value.dateFinal, 'day')
         this.eventMonth = formatDateInfo(value.dateFinal, 'monthLong').toLowerCase()
@@ -183,7 +184,7 @@ export class RaceComponent implements OnInit, OnDestroy {
     this.sessionService.getAllSessionsByEventId(this.id).subscribe({
         next: (value) => {
           this.listSessions = value;
-          this.createMapDateSession(this.listSessions)
+          this.scheduleDays = scheduleDaysOf(value);
           this.createMapTransmissions(this.listSessions);
           this.setupCountdown();
           this.sessionsLoaded = true;
@@ -193,33 +194,6 @@ export class RaceComponent implements OnInit, OnDestroy {
           this.sessionsLoaded = true;
         }
     })
-  }
-
-  createMapDateSession(sessions: SessionRes[]) {
-    const tempMap = new Map<string, { iso: string, sessions: SessionRes[] }>();
-
-    sessions.forEach(ses => {
-      const key = formatDateInfo(ses.datetime, 'full');
-      const isoDate = ses.datetime.split('T')[0];
-      const entry = tempMap.get(key);
-
-      if (entry) {
-        entry.sessions.push(ses);
-      } else {
-        tempMap.set(key, {
-          iso: isoDate,
-          sessions: [ses]
-        });
-      }
-    });
-
-    this.mapSessionArray = Array.from(tempMap.entries())
-      .map(([date, { iso, sessions }]) => ({
-        date,
-        iso,
-        sessions
-      }))
-      .sort((a, b) => new Date(a.iso).getTime() - new Date(b.iso).getTime());
   }
 
   createMapTransmissions(sessions: SessionRes[]) {
@@ -264,13 +238,10 @@ export class RaceComponent implements OnInit, OnDestroy {
   }
 
   private getCountdownTargetDate(): Date | null {
-    if (this.listSessions && this.listSessions.length > 0) {
-      const sortedSessions = this.listSessions.sort((a, b) => 
-        new Date(a.datetime).getTime() - new Date(b.datetime).getTime()
-      );
-      return new Date(sortedSessions[0].datetime);
+    const first = firstSessionTime(this.listSessions);
+    if (first) {
+      return new Date(first);
     }
-  
 
     if (this.race?.dateInitial) {
       return new Date(this.race.dateInitial);
@@ -313,16 +284,6 @@ export class RaceComponent implements OnInit, OnDestroy {
       return;
     }
 
-    // Verificar se a corrida ainda não aconteceu
-     const raceDate = new Date(this.race.dateFinal);
-     const currentDate = new Date();
-     
-     // Comparar apenas as datas (sem horário)
-     const raceDateOnly = new Date(raceDate.getFullYear(), raceDate.getMonth(), raceDate.getDate());
-     const currentDateOnly = new Date(currentDate.getFullYear(), currentDate.getMonth(), currentDate.getDate());
-     
-     this.isRacePast = raceDateOnly < currentDateOnly;
-     
      if (this.isRacePast) {
        console.log('Race has already happened, skipping weather data');
        this.showWeather = false;
@@ -332,8 +293,7 @@ export class RaceComponent implements OnInit, OnDestroy {
     this.weatherLoading = true;
     this.showWeather = true;
 
-    // Usar a data final do evento (último dia da corrida)
-    const dateString = raceDate.toISOString().split('T')[0]; // YYYY-MM-DD format
+    const dateString = this.race.dateFinal.slice(0, 10);
 
     console.log('Weather request params:', { city: this.race.city, country: this.race.country, date: dateString });
 
