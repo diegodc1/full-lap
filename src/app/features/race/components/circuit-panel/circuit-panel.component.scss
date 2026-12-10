@@ -186,6 +186,7 @@ $race-media-height: clamp(8rem, 11vw, 10rem);
     flex: 3 1 0;
     display: flex;
     flex-direction: column;
+    align-items: stretch;
     min-width: 0;
   }
 
