@@ -16,6 +16,7 @@ import { CategoryService } from '../../services/category.service';
 import { ProgressSpinnerModule } from 'primeng/progressspinner';
 import { SectionHeaderComponent } from '../../shared/ui/section-header/section-header.component';
 import { GroupHeaderComponent } from '../../shared/ui/group-header/group-header.component';
+import { circuitPlace } from '../../utils/circuit.utils';
 
 interface Evento {
   id: number;
@@ -52,6 +53,7 @@ export class CalendarComponent implements OnInit{
   currentMonthSelected: string = '';
   isLoading: boolean = true;
   formatDateInfo = formatDateInfo;
+  place = circuitPlace;
   formatTime = formatTime;
 
   currentMonthDate!: Date;

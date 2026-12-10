@@ -33,7 +33,7 @@ describe('CardRaceWeekComponent', () => {
     fixture.componentRef.changeDetectorRef.markForCheck();
     fixture.detectChanges();
     const el: HTMLElement = fixture.nativeElement;
-    expect(el.querySelector('.flag')).toBeNull();
+    expect(el.querySelector('app-country-flag img')).toBeNull();
     expect(el.querySelector('.meta')?.textContent).not.toContain('Brasília');
   });
 
@@ -42,7 +42,7 @@ describe('CardRaceWeekComponent', () => {
     fixture.componentRef.setInput('cardCountryFlagCode', 'br');
     fixture.detectChanges();
     const el: HTMLElement = fixture.nativeElement;
-    expect(el.querySelector('.flag')?.getAttribute('src')).toBe('https://flagcdn.com/w40/br.png');
+    expect(el.querySelector('app-country-flag img')?.getAttribute('src')).toBe('https://flagcdn.com/w40/br.png');
     expect(el.querySelector('.meta')?.textContent).toContain('14:00 (horário de Brasília)');
   });
 });
