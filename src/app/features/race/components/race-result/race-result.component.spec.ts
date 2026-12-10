@@ -25,7 +25,7 @@ describe('RaceResultComponent', () => {
     fastestLap: { driver: 'Max Verstappen', time: '1:12.400' },
     laps: 71,
     winnerTime: '1:32:01.596',
-    source: { name: 'Jolpica F1', url: 'https://api.jolpi.ca/ergast/f1/2025/21/results.json' },
+    source: { name: 'Wikidata', url: 'https://www.wikidata.org/wiki/Q115480543' },
   };
 
   it('highlights the winner and lists second and third, pole, fastest lap, laps, time and source', () => {
@@ -38,8 +38,8 @@ describe('RaceResultComponent', () => {
     expect(text(page, '.stat dt')).toEqual(['Pole position', 'Volta mais rápida', 'Voltas', 'Tempo total']);
     expect(text(page, '.stat dd')).toEqual(['Lando Norris McLaren', 'Max Verstappen 1:12.400', '71', '1:32:01.596']);
     const source = page.querySelector<HTMLAnchorElement>('app-source-credit a');
-    expect(source?.textContent).toBe('Jolpica F1');
-    expect(source?.href).toBe('https://api.jolpi.ca/ergast/f1/2025/21/results.json');
+    expect(source?.textContent).toBe('Wikidata');
+    expect(source?.href).toBe('https://www.wikidata.org/wiki/Q115480543');
   });
 
   it('shows only what is known', () => {
