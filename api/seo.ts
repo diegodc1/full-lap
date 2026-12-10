@@ -1,14 +1,17 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { SITE_URL } from '../src/site-url.mjs';
 
-const DEFAULT_SITE_URL = 'https://fullap.site';
 const DEFAULT_API_URL = 'https://visual-klarrisa-fullap-76a3b552.koyeb.app/api';
 const INDEX_FILE = 'dist/full_lap/browser/index.html';
-const API_TIMEOUT_MS = 8_000;
+const API_TIMEOUT_MS = 2_500;
 const SITEMAP_TIMEOUT_MS = 20_000;
 const PAGE_CACHE = 'public, max-age=0, s-maxage=3600, stale-while-revalidate=86400';
 const SITEMAP_CACHE = 'public, max-age=0, s-maxage=21600, stale-while-revalidate=86400';
 const FALLBACK_CACHE = 'public, max-age=0, s-maxage=60';
+const NOT_FOUND_CACHE = 'public, max-age=0, s-maxage=600';
+const API_CACHE_TTL_MS = { found: 60 * 60_000, notFound: 10 * 60_000, failed: 60_000 };
+const API_CACHE_MAX_ENTRIES = 500;
 const SLUG_PATTERN = /^[a-z0-9-]{1,200}$/;
 const CATEGORY_KEY_PATTERN = /^[A-Za-z0-9_]{1,60}$/;
 const WIKIDATA_PATTERN = /^Q[0-9]{1,12}$/;
@@ -102,12 +105,12 @@ export const LIST_PAGES = {
 } as const;
 
 export function createSeoHandler(config: SeoConfig = {}) {
-  const siteUrl = trimSlash(config.siteUrl || DEFAULT_SITE_URL);
+  const siteUrl = trimSlash(config.siteUrl || SITE_URL);
   const apiUrl = trimSlash(config.apiUrl || DEFAULT_API_URL);
   const fetchImpl = config.fetchImpl ?? fetch;
   const readIndex = config.readIndex ?? readBuiltIndex;
   const now = config.now ?? (() => new Date());
-  const getJson = (path: string, timeoutMs: number) => fetchJson(fetchImpl, `${apiUrl}${path}`, timeoutMs);
+  const getJson = cachedGetJson((path, timeoutMs) => fetchJson(fetchImpl, `${apiUrl}${path}`, timeoutMs), () => now().getTime());
 
   return async function handle(request: Request): Promise<Response> {
     if (request.method !== 'GET' && request.method !== 'HEAD') {
@@ -137,7 +140,7 @@ export function parseRoute(params: URLSearchParams): Route | null {
   if (route === 'race' && SLUG_PATTERN.test(slug)) return { kind: 'race', slug };
   if (route === 'circuit' && SLUG_PATTERN.test(slug)) return { kind: 'circuit', slug };
   if (route === 'category' && CATEGORY_KEY_PATTERN.test(slug)) return { kind: 'category', key: slug };
-  if (route && route in LIST_PAGES) return { kind: 'list', name: route as ListName };
+  if (route && Object.hasOwn(LIST_PAGES, route)) return { kind: 'list', name: route as ListName };
   return null;
 }
 
@@ -152,6 +155,36 @@ async function fetchJson(fetchImpl: typeof fetch, url: string, timeoutMs: number
   } catch {
     return { ok: false, notFound: false };
   }
+}
+
+interface CachedResult {
+  expiresAt: number;
+  result: Promise<ApiResult>;
+}
+
+// The key is the API path, built only from the route and slug, so extra query strings and repeated
+// unknown slugs reuse one API call per instance instead of reaching the API on every request.
+function cachedGetJson(load: GetJson, clock: () => number): GetJson {
+  const cache = new Map<string, CachedResult>();
+  return (path, timeoutMs) => {
+    const hit = cache.get(path);
+    if (hit && hit.expiresAt > clock()) return hit.result;
+    const entry: CachedResult = { expiresAt: Infinity, result: load(path, timeoutMs) };
+    remember(cache, path, entry);
+    entry.result.then(result => { entry.expiresAt = clock() + cacheTtl(result); });
+    return entry.result;
+  };
+}
+
+function remember(cache: Map<string, CachedResult>, key: string, entry: CachedResult): void {
+  cache.delete(key);
+  if (cache.size >= API_CACHE_MAX_ENTRIES) cache.delete(cache.keys().next().value!);
+  cache.set(key, entry);
+}
+
+function cacheTtl(result: ApiResult): number {
+  if (result.ok) return API_CACHE_TTL_MS.found;
+  return result.notFound ? API_CACHE_TTL_MS.notFound : API_CACHE_TTL_MS.failed;
 }
 
 async function sitemapResponse(siteUrl: string, getJson: GetJson, today: Date): Promise<Response> {
@@ -236,7 +269,7 @@ async function pageResponse(siteUrl: string, route: Route | null, getJson: GetJs
 
   const result = await metaFor(route, siteUrl, getJson);
   if (result === 'not-found') {
-    return htmlResponse(injectMeta(index, siteUrl, notFoundMeta()), 404, FALLBACK_CACHE);
+    return htmlResponse(injectMeta(index, siteUrl, notFoundMeta()), 404, NOT_FOUND_CACHE);
   }
   if (!result) return htmlResponse(index, 200, FALLBACK_CACHE);
   return htmlResponse(injectMeta(index, siteUrl, result), 200, PAGE_CACHE);
@@ -572,8 +605,11 @@ function htmlResponse(body: string, status: number, cache: string): Response {
   return new Response(body, { status, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': cache } });
 }
 
+let handler: ((request: Request) => Promise<Response>) | undefined;
+
 export default {
   fetch(request: Request): Promise<Response> {
-    return createSeoHandler({ siteUrl: process.env['SITE_URL'], apiUrl: process.env['SEO_API_URL'] })(request);
+    handler ??= createSeoHandler({ siteUrl: process.env['SITE_URL'], apiUrl: process.env['SEO_API_URL'] });
+    return handler(request);
   },
 };

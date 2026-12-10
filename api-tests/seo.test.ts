@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createSeoHandler, buildSitemap, dateRange, escapeHtml, jsonForHtml, raceTitle } from '../api/seo.ts';
+import { SITE_URL } from '../src/site-url.mjs';
 
 const SITE = 'https://fullap.site';
 const API = 'https://api.test/api';
@@ -149,6 +150,70 @@ test('falls back to the plain index.html with a short cache when the API fails',
   assert.equal(response.status, 200);
   assert.equal(body, INDEX);
   assert.match(response.headers.get('cache-control')!, /s-maxage=60/);
+});
+
+test('route names that exist on every object answer the plain page, never 500', async () => {
+  for (const route of ['constructor', '__proto__', 'toString', 'hasOwnProperty']) {
+    const response = await handler({})(new Request(`${SITE}/api/seo?kind=page&route=${route}`));
+    assert.equal(response.status, 200, route);
+    assert.equal(await response.text(), INDEX, route);
+  }
+});
+
+function clockedHandler(routes: Record<string, unknown>, calls: string[]) {
+  const clock = { now: new Date('2026-12-10T00:00:00Z').getTime() };
+  const handle = createSeoHandler({
+    siteUrl: SITE, apiUrl: API, fetchImpl: fakeApi(routes, calls),
+    readIndex: async () => INDEX, now: () => new Date(clock.now),
+  });
+  return { clock, get: (path: string) => handle(new Request(rewrite(SITE + path))) };
+}
+
+test('a query string does not bypass the cache of API answers', async () => {
+  const calls: string[] = [];
+  const { get } = clockedHandler({ '/circuits/slug/interlagos': INTERLAGOS }, calls);
+
+  for (const query of ['', '?x=1', '?x=2', '?utm_source=a']) {
+    assert.equal((await get(`/circuits/interlagos${query}`)).status, 200);
+  }
+  assert.deepEqual(calls, [`${API}/circuits/slug/interlagos`]);
+});
+
+test('an unknown slug is cached as missing for 10 minutes', async () => {
+  const calls: string[] = [];
+  const { clock, get } = clockedHandler({}, calls);
+
+  const first = await get('/race/nao-existe');
+  await get('/race/nao-existe?x=1');
+  clock.now += 9 * 60_000;
+  await get('/race/nao-existe');
+  assert.equal(calls.length, 1);
+  assert.equal(first.status, 404);
+  assert.match(first.headers.get('cache-control')!, /s-maxage=600/);
+
+  clock.now += 2 * 60_000;
+  await get('/race/nao-existe');
+  assert.equal(calls.length, 2);
+});
+
+test('a failed API call is retried after a minute', async () => {
+  const calls: string[] = [];
+  const { clock, get } = clockedHandler({ '/events/slug/gp': new Error('down') }, calls);
+
+  await get('/race/gp');
+  await get('/race/gp');
+  clock.now += 61_000;
+  await get('/race/gp');
+  assert.equal(calls.length, 2);
+});
+
+test('the static index.html points to the same site URL as the function and the app', () => {
+  const index = readFileSync(new URL('../src/index.html', import.meta.url), 'utf8');
+  const urls = [...index.matchAll(/(?:href|content)="(https:\/\/[^"]*full?ap[^"]*)"/g)].map(m => m[1]);
+
+  assert.ok(urls.length >= 3);
+  for (const url of urls) assert.ok(url.startsWith(`${SITE_URL}/`), url);
+  assert.equal(SITE, SITE_URL);
 });
 
 test('a slug outside the allowed pattern never reaches the API', async () => {
