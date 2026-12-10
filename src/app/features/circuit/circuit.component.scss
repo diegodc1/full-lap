@@ -115,8 +115,7 @@
 
 .extra-title {
   margin: 0;
-  @include fl.label;
-  color: fl.$muted;
+  @include fl.card-title;
 }
 
 .curiosities {

@@ -1,5 +1,5 @@
 import {
-  categoryKey, categoryTabsOf, circuitMatches, circuitPlace, circuitTitle, curiositiesOf, lapRecordFor, lapRecordsOf, mapUrl, recentWinnersOf,
+  categoryKey, categoryTabsOf, circuitMatches, circuitPlace, circuitTitle, curiositiesOf, lapRecordsOf, mapUrl, recentWinnersOf, resultsForCategory,
 } from './circuit.utils';
 
 describe('circuit utils', () => {
@@ -69,13 +69,22 @@ describe('circuit utils', () => {
       expect(lapRecordsOf({})).toEqual([]);
     });
 
-    it('picks the record of the race category, none when that category has no record', () => {
-      expect(lapRecordFor({ lapRecords: records }, 'formula 1')?.driver).toBe('Valtteri Bottas');
-      expect(lapRecordFor({ lapRecords: records }, 'F1')?.driver).toBe('Valtteri Bottas');
-      expect(lapRecordFor({ lapRecords: records }, 'Stock Car')?.category).toBe('Stock Car Pro Series');
-      expect(lapRecordFor({ lapRecords: records }, 'Porsche Cup')).toBeNull();
-      expect(lapRecordFor({ lapRecords: records }, null)?.category).toBe('Stock Car Pro Series');
-      expect(lapRecordFor({}, 'F1')).toBeNull();
+    it('picks the record and the winners of the race category, by name or short key', () => {
+      const circuit = { lapRecords: records, recentWinners: [
+        { year: 2024, category: 'Fórmula 1', driver: 'Max' },
+        { year: 2024, category: 'Stock Car', driver: 'Gabriel' },
+      ] };
+      const f1 = resultsForCategory(circuit, { name: 'Fórmula 1', categoryShort: 'FORMULA1' });
+      expect(f1?.record?.driver).toBe('Valtteri Bottas');
+      expect(f1?.winners.map(w => w.driver)).toEqual(['Max']);
+      expect(resultsForCategory(circuit, { name: 'Outro nome', categoryShort: 'SCPS' })?.record?.category).toBe('Stock Car Pro Series');
+    });
+
+    it('gives nothing for a category the circuit has no data for, or with no category', () => {
+      expect(resultsForCategory({ lapRecords: records }, { name: 'Porsche Cup' })).toBeNull();
+      expect(resultsForCategory({ lapRecordTime: '1:00.000' }, { name: ' ', categoryShort: null })).toBeNull();
+      expect(resultsForCategory({ lapRecords: records }, undefined)).toBeNull();
+      expect(resultsForCategory({}, { name: 'Fórmula 1' })).toBeNull();
     });
 
     it('gives the same key to common spellings of a category', () => {

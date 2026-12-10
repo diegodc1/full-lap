@@ -1,12 +1,14 @@
 import { Component, computed, input, linkedSignal } from '@angular/core';
 import { Circuit } from '../../../../models/circuit.model';
+import { Category } from '../../../../models/category.model';
 import { RouterLink } from '@angular/router';
 import { circuitPhoto, layoutCredit, layoutImageSources } from '../../../../utils/circuit-image.utils';
-import { circuitPlace, circuitTitle, lapRecordFor } from '../../../../utils/circuit.utils';
+import { circuitPlace, circuitTitle, resultsForCategory } from '../../../../utils/circuit.utils';
 import { httpsUrl, Source } from '../../../../utils/source.utils';
 import { SourceCreditComponent } from '../../../../shared/ui/source-credit/source-credit.component';
 import { ImageCreditComponent } from '../../../../shared/ui/image-credit/image-credit.component';
 import { LapRecordComponent } from '../../../components/lap-record/lap-record.component';
+import { RecentWinnersComponent } from '../../../components/recent-winners/recent-winners.component';
 
 interface Stat {
   value: string;
@@ -38,7 +40,7 @@ let nextId = 0;
 @Component({
   selector: 'app-circuit-panel',
   standalone: true,
-  imports: [RouterLink, SourceCreditComponent, ImageCreditComponent, LapRecordComponent],
+  imports: [RouterLink, SourceCreditComponent, ImageCreditComponent, LapRecordComponent, RecentWinnersComponent],
   templateUrl: './circuit-panel.component.html',
   styleUrl: './circuit-panel.component.scss',
 })
@@ -46,8 +48,8 @@ export class CircuitPanelComponent {
   readonly circuit = input.required<Circuit>();
   /** On the circuit's own page the name and photo are already above, and a link to itself is pointless. */
   readonly onCircuitPage = input(false);
-  /** The race's category; the panel shows only that category's lap record. */
-  readonly category = input<string | null | undefined>(null);
+  /** The race's category; the panel shows only that category's lap record and winners. */
+  readonly category = input<Pick<Category, 'name' | 'categoryShort'> | null | undefined>(null);
 
   readonly headingId = `circuit-panel-${nextId++}`;
   readonly title = computed(() => circuitTitle(this.circuit()));
@@ -65,8 +67,8 @@ export class CircuitPanelComponent {
   private readonly photoFailed = linkedSignal({ source: this.circuit, computation: () => false });
   readonly photo = computed(() => (this.photoFailed() || this.onCircuitPage() ? null : circuitPhoto(this.circuit())));
   readonly stats = computed(() => statsOf(this.circuit()));
-  /** On the circuit page the records sit beside the winners, per category. */
-  readonly record = computed(() => (this.onCircuitPage() ? null : lapRecordFor(this.circuit(), this.category())));
+  /** On the circuit page the results have their own card, with every category. */
+  readonly results = computed(() => (this.onCircuitPage() ? null : resultsForCategory(this.circuit(), this.category())));
   readonly source = computed(() => sourceOf(this.circuit()));
   readonly updatedAt = computed(() => brDate(this.circuit().infoUpdatedAt));
   readonly hasContent = computed(() => !this.onCircuitPage() || !!(this.imageUrl() || this.stats().length

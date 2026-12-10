@@ -1,0 +1,40 @@
+@use 'theme' as fl;
+
+:host {
+  display: block;
+}
+
+.winners {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+
+  caption {
+    caption-side: top;
+    padding: 0 0 0.5rem;
+    @include fl.label;
+    color: fl.$muted;
+  }
+
+  th {
+    @include fl.label;
+    padding: 0 0.5rem 0.5rem 0;
+    text-align: left;
+    color: fl.$muted;
+  }
+
+  td {
+    padding: 0.55rem 0.5rem 0.55rem 0;
+    color: fl.$text;
+    box-shadow: inset 0 1px 0 fl.$border;
+  }
+
+  .year {
+    width: 4rem;
+    font-weight: 700;
+  }
+
+  .driver {
+    font-weight: 700;
+  }
+}

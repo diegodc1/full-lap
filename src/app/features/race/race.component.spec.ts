@@ -55,4 +55,18 @@ describe('RaceComponent', () => {
     render(imported({ city: 'Austin', circuit: { country: 'Estados Unidos' } as RaceEvent['circuit'] }));
     expect(component.racePlace).toBe('Austin, Estados Unidos');
   });
+
+  it('offers the race alert only before the race', () => {
+    component.isRacePast = false;
+    expect(render(imported()).querySelector('.reminder')).not.toBeNull();
+    component.isRacePast = true;
+    expect(render(imported()).querySelector('.reminder')).toBeNull();
+  });
+
+  it('says the schedule is not out yet when no session has a time', () => {
+    component.sessionsLoaded = true;
+    component.scheduleDays = [];
+    const empty = render(imported()).querySelector('.no-schedule');
+    expect(empty?.textContent).toContain('Programação ainda não divulgada');
+  });
 });

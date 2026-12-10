@@ -95,14 +95,6 @@ export function lapRecordsOf(c: Pick<Circuit, 'lapRecords' | 'lapRecordTime' | '
   return legacy ? [legacy] : [];
 }
 
-/** The record of the race's category, or null when that category has none; without a known category, the circuit's main record. */
-export function lapRecordFor(c: Parameters<typeof lapRecordsOf>[0], category: string | null | undefined): LapRecord | null {
-  const records = lapRecordsOf(c);
-  const key = categoryKey(category);
-  if (!key) return records[0] ?? null;
-  return records.find(r => aliasesOf(r).includes(key)) ?? null;
-}
-
 const fullerName = (current: string, candidate: string): string =>
   candidate.length > current.length ? candidate : current;
 
@@ -123,6 +115,27 @@ export function categoryTabsOf(c: Parameters<typeof lapRecordsOf>[0] & Pick<Circ
   return tabs
     .map(t => ({ ...t, label: t.label || UNNAMED_CATEGORY }))
     .sort((a, b) => Number(b.aliases.includes(F1)) - Number(a.aliases.includes(F1)));
+}
+
+type CircuitResultsSource = Parameters<typeof categoryTabsOf>[0];
+
+export interface CategoryResults {
+  record: LapRecord | null;
+  winners: RecentWinner[];
+}
+
+export const resultsIn = (c: CircuitResultsSource, tab: CategoryTab): CategoryResults => ({
+  record: lapRecordsOf(c).find(r => inCategory(tab, r)) ?? null,
+  winners: recentWinnersOf(c).filter(w => inCategory(tab, w)),
+});
+
+/** The race category's record and winners, matched by its name or short key; null when the circuit has none for it. */
+export function resultsForCategory(c: CircuitResultsSource,
+  category: { name?: string | null; categoryShort?: string | null } | null | undefined): CategoryResults | null {
+  const race = { category: category?.name ?? '', categoryShort: category?.categoryShort };
+  if (!categoryKey(race.category) && !categoryKey(race.categoryShort)) return null;
+  const tab = categoryTabsOf(c).find(t => inCategory(t, race));
+  return tab ? resultsIn(c, tab) : null;
 }
 
 /** Matches the name, the full name, the city or the country, ignoring accents and case. */

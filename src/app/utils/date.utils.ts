@@ -38,6 +38,14 @@ export function formatDateInfo(
 }
 
 
+const isoDay = (d: Date): string =>
+  [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, '0')).join('-');
+
+/** True once the given day (YYYY-MM-DD, local time) is over. */
+export function isPastDay(isoDate: string | null | undefined, now = new Date()): boolean {
+  return !!isoDate && isoDate.slice(0, 10) < isoDay(now);
+}
+
 export function formatTime(date: string): string {
   const d = new Date(date);
   const hours = d.getHours().toString().padStart(2, '0');

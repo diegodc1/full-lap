@@ -60,47 +60,49 @@
           </div>
         }
 
-        <div class="panel reminder">
-          <button type="button" class="alert-toggle fact" (click)="clickRaceAlert()" [attr.aria-expanded]="showAlertBox">
-            <span class="fl-icon-tile material-symbols-rounded" aria-hidden="true">notification_add</span>
-            <div><span class="fact-label">Configurar Alerta</span>Receba lembretes antes da corrida começar</div>
-            <span class="material-symbols-rounded chevron" [class.open]="showAlertBox" aria-hidden="true">expand_more</span>
-          </button>
+        @if (!isRacePast) {
+          <div class="panel reminder">
+            <button type="button" class="alert-toggle fact" (click)="clickRaceAlert()" [attr.aria-expanded]="showAlertBox">
+              <span class="fl-icon-tile material-symbols-rounded" aria-hidden="true">notification_add</span>
+              <div><span class="fact-label">Configurar Alerta</span>Receba lembretes antes da corrida começar</div>
+              <span class="material-symbols-rounded chevron" [class.open]="showAlertBox" aria-hidden="true">expand_more</span>
+            </button>
 
-          @if (showAlertBox) {
-            <form [formGroup]="alertForm" (ngSubmit)="onSubmit()" class="alert-form" @toggleRaceAlert>
-              <label class="field">
-                <span class="fact-label">Seu e-mail</span>
-                <input class="fl-input" type="email" name="email" formControlName="email" placeholder="Digite seu e-mail" />
-              </label>
+            @if (showAlertBox) {
+              <form [formGroup]="alertForm" (ngSubmit)="onSubmit()" class="alert-form" @toggleRaceAlert>
+                <label class="field">
+                  <span class="fact-label">Seu e-mail</span>
+                  <input class="fl-input" type="email" name="email" formControlName="email" placeholder="Digite seu e-mail" />
+                </label>
 
-              <fieldset>
-                <legend class="fact-label">Quando deseja ser avisado?</legend>
-                <div class="options">
-                  @for (opt of alertTimes; track opt.value) {
-                    <button type="button" class="fl-btn" [class.selected]="alertForm.value.time === opt.value"
-                      [attr.aria-pressed]="alertForm.value.time === opt.value" (click)="selectTime(opt.value)">{{opt.label}}</button>
-                  }
+                <fieldset>
+                  <legend class="fact-label">Quando deseja ser avisado?</legend>
+                  <div class="options">
+                    @for (opt of alertTimes; track opt.value) {
+                      <button type="button" class="fl-btn" [class.selected]="alertForm.value.time === opt.value"
+                        [attr.aria-pressed]="alertForm.value.time === opt.value" (click)="selectTime(opt.value)">{{opt.label}}</button>
+                    }
+                  </div>
+                </fieldset>
+
+                <fieldset>
+                  <legend class="fact-label">Qual tipo de alerta você deseja?</legend>
+                  <div class="options split">
+                    @for (opt of alertTypes; track opt.value) {
+                      <button type="button" class="fl-btn" [class.selected]="alertForm.value.allRaces === opt.value"
+                        [attr.aria-pressed]="alertForm.value.allRaces === opt.value" (click)="selectAllRaces(opt.value)">{{opt.label}}</button>
+                    }
+                  </div>
+                </fieldset>
+
+                <div class="actions">
+                  <button type="button" class="fl-btn" (click)="closeAlert()">Cancelar</button>
+                  <button type="submit" class="fl-btn primary">Salvar Alerta</button>
                 </div>
-              </fieldset>
-
-              <fieldset>
-                <legend class="fact-label">Qual tipo de alerta você deseja?</legend>
-                <div class="options split">
-                  @for (opt of alertTypes; track opt.value) {
-                    <button type="button" class="fl-btn" [class.selected]="alertForm.value.allRaces === opt.value"
-                      [attr.aria-pressed]="alertForm.value.allRaces === opt.value" (click)="selectAllRaces(opt.value)">{{opt.label}}</button>
-                  }
-                </div>
-              </fieldset>
-
-              <div class="actions">
-                <button type="button" class="fl-btn" (click)="closeAlert()">Cancelar</button>
-                <button type="submit" class="fl-btn primary">Salvar Alerta</button>
-              </div>
-            </form>
-          }
-        </div>
+              </form>
+            }
+          </div>
+        }
 
         @if (showCountdown) {
           <div class="panel countdown">
@@ -133,18 +135,18 @@
 
         @if (!sessionsLoaded) {
           <div class="fl-skeleton"></div>
-        } @else if (mapSessionArray.length === 0) {
-          <div class="fl-empty">
+        } @else if (scheduleDays.length === 0) {
+          <div class="fl-empty no-schedule">
             <span class="material-symbols-rounded" aria-hidden="true">event_busy</span>
-            <strong>Informações de Programação Indisponíveis</strong>
-            Não há informações de horários e programação disponíveis para esta corrida no momento.
+            <strong>Programação ainda não divulgada</strong>
+            Os horários das sessões aparecem aqui assim que forem confirmados.
           </div>
         } @else {
           <div class="days">
-            @for (group of mapSessionArray; track group.date) {
+            @for (day of scheduleDays; track day.key) {
               <div class="day">
-                <app-group-header [heading]="formatDateInfo(group.sessions[0].datetime, 'weekday')" [caption]="group.date" />
-                @for (ses of group.sessions; track $index) {
+                <app-group-header [heading]="day.heading" [caption]="day.caption" />
+                @for (ses of day.sessions; track $index) {
                   <app-session-row [name]="ses.name" [datetime]="ses.datetime" [transmissions]="ses.transmissions" />
                 }
               </div>
@@ -155,7 +157,7 @@
     </div>
 
     @if (race.circuit; as circuit) {
-      <app-circuit-panel [circuit]="circuit" [category]="race.category?.name" />
+      <app-circuit-panel [circuit]="circuit" [category]="race.category" />
     }
   </div>
 } @else {
