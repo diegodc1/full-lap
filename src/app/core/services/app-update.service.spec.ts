@@ -47,15 +47,28 @@ describe('AppUpdateService', () => {
     service.start();
   }
 
-  it('activates a new version and reloads the public page at once', fakeAsync(() => {
-    setUp();
-
-    versionUpdates.next(versionReady());
+  function navigate(url: string): void {
+    router.navigateByUrl(url);
     flushMicrotasks();
+  }
 
-    expect(swUpdate.activateUpdate).toHaveBeenCalled();
-    expect(service.reload).toHaveBeenCalled();
-  }));
+  afterEach(() => sessionStorage.clear());
+
+  for (const page of ['/', '/admin/events']) {
+    it(`on ${page} activates the new version but reloads only with the next navigation`, fakeAsync(() => {
+      setUp();
+      navigate(page);
+
+      versionUpdates.next(versionReady());
+      flushMicrotasks();
+      expect(swUpdate.activateUpdate).toHaveBeenCalled();
+      expect(service.reload).not.toHaveBeenCalled();
+      expect(service.reloadAt).not.toHaveBeenCalled();
+
+      navigate('/calendar');
+      expect(service.reloadAt).toHaveBeenCalledOnceWith('/calendar');
+    }));
+  }
 
   it('ignores version events that are not ready to use', fakeAsync(() => {
     setUp();
@@ -67,37 +80,40 @@ describe('AppUpdateService', () => {
     expect(service.reload).not.toHaveBeenCalled();
   }));
 
-  it('on the admin waits for the next navigation and loads that page fresh', fakeAsync(() => {
-    setUp();
-    router.navigateByUrl('/admin/events');
-    flushMicrotasks();
-
-    versionUpdates.next(versionReady());
-    flushMicrotasks();
-    expect(service.reload).not.toHaveBeenCalled();
-
-    router.navigateByUrl('/calendar');
-    flushMicrotasks();
-    expect(service.reloadAt).toHaveBeenCalledOnceWith('/calendar');
-  }));
-
-  it('reloads when the service worker cannot recover the cached version', () => {
-    setUp();
-
-    unrecoverable.next({ type: 'UNRECOVERABLE_STATE', reason: 'cache lost' });
-
-    expect(service.reload).toHaveBeenCalled();
-  });
-
-  it('still reloads when activating the new version fails', fakeAsync(() => {
+  it('reloads at most once for the same version, even when activating it fails', fakeAsync(() => {
     setUp();
     swUpdate.activateUpdate.and.rejectWith(new Error('no worker'));
 
     versionUpdates.next(versionReady());
     flushMicrotasks();
+    navigate('/calendar');
+    versionUpdates.next(versionReady());
+    flushMicrotasks();
+    navigate('/');
 
-    expect(service.reload).toHaveBeenCalled();
+    expect(service.reloadAt).toHaveBeenCalledOnceWith('/calendar');
+    expect(service.reload).not.toHaveBeenCalled();
   }));
+
+  it('reloads for a newer version after one was already loaded', fakeAsync(() => {
+    setUp();
+    sessionStorage.setItem('fl-sw-reloaded-version', 'old');
+
+    versionUpdates.next(versionReady());
+    flushMicrotasks();
+    navigate('/calendar');
+
+    expect(service.reloadAt).toHaveBeenCalledOnceWith('/calendar');
+  }));
+
+  it('reloads only once when the service worker cannot recover the cached version', () => {
+    setUp();
+
+    unrecoverable.next({ type: 'UNRECOVERABLE_STATE', reason: 'cache lost' });
+    unrecoverable.next({ type: 'UNRECOVERABLE_STATE', reason: 'cache lost' });
+
+    expect(service.reload).toHaveBeenCalledTimes(1);
+  });
 
   it('does nothing when the service worker is off', () => {
     setUp(false);
@@ -106,5 +122,6 @@ describe('AppUpdateService', () => {
     unrecoverable.next({ type: 'UNRECOVERABLE_STATE', reason: 'x' });
 
     expect(service.reload).not.toHaveBeenCalled();
+    expect(service.reloadAt).not.toHaveBeenCalled();
   });
 });
