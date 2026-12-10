@@ -19,6 +19,23 @@ export interface RaceEvent {
   youtubeVideoUrls?: string[];
   curiosity?: string;
   slug?: string;
+  result?: RaceResult | null;
+}
+
+export interface RacePlacing {
+  position: number;
+  driver: string;
+  team?: string;
+}
+
+export interface RaceResult {
+  winner?: RacePlacing;
+  podium?: RacePlacing[];
+  pole?: RacePlacing;
+  fastestLap?: { driver: string; time?: string };
+  laps?: number;
+  winnerTime?: string;
+  source?: { name?: string; url?: string };
 }
 
 export interface RaceEventRequest {
