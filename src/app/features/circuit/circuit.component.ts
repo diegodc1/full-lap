@@ -9,7 +9,7 @@ import { CircuitService } from '../../services/circuit.service';
 import { SeoService } from '../../core/services/seo.service';
 import * as seoText from '../../core/services/seo-text';
 import { circuitPhoto } from '../../utils/circuit-image.utils';
-import { categoryTabsOf, circuitPlace, circuitTitle, curiositiesOf, mapUrl } from '../../utils/circuit.utils';
+import { circuitPlace, circuitTitle, curiositiesOf, mapUrl } from '../../utils/circuit.utils';
 import { formatDateInfo, formatTime } from '../../utils/date.utils';
 import { CircuitPanelComponent } from '../race/components/circuit-panel/circuit-panel.component';
 import { CardRaceWeekComponent } from '../home/components/card-race-week/card-race-week.component';
@@ -25,6 +25,7 @@ export interface UpcomingRace {
   category: string;
   categoryKey: string;
   categoryImageUrl: string | null;
+  categoryColor: string | null;
   circuit: string;
   country: string;
   flagCode: string;
@@ -45,6 +46,7 @@ export function upcomingRaceOf(e: RaceWeekEventRes): UpcomingRace | null {
     category: e.category?.name ?? '',
     categoryKey: e.category?.categoryShort ?? '',
     categoryImageUrl: e.category?.imageUrl ?? null,
+    categoryColor: e.category?.color ?? null,
     circuit: e.circuitDescription || e.circuitName || '',
     country: e.country ?? '',
     flagCode: e.countryFlagCode ?? '',
@@ -80,7 +82,6 @@ export class CircuitComponent implements OnInit {
   readonly place = this.fromCircuit(circuitPlace, '');
   readonly map = this.fromCircuit(mapUrl, null);
   readonly curiosities = this.fromCircuit(curiositiesOf, []);
-  readonly hasResults = this.fromCircuit(c => categoryTabsOf(c).length > 0, false);
   readonly photo = computed(() => {
     const c = this.circuit();
     return c && !this.photoFailed() ? circuitPhoto(c) : null;

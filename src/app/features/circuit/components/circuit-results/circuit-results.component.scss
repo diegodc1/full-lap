@@ -1,10 +1,15 @@
 @use 'theme' as fl;
 
+:host {
+  display: contents;
+}
+
 .results {
   @include fl.card;
   display: flex;
   flex-direction: column;
   gap: 0.9rem;
+  height: 100%;
   padding: 1.1rem;
 }
 
@@ -53,4 +58,15 @@
   .driver {
     font-weight: 700;
   }
+}
+
+.no-data {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 1.5rem 0.5rem;
+  text-align: center;
+  font-size: 0.9rem;
+  color: fl.$muted;
 }

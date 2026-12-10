@@ -49,51 +49,48 @@
 
       <div class="columns">
         <app-circuit-panel [circuit]="circuit()!" [onCircuitPage]="true" />
-        @if (hasResults()) {
-          <app-circuit-results [circuit]="circuit()!" />
-        }
+        <app-circuit-results [circuit]="circuit()!" />
       </div>
 
-      @if (curiosities().length || races().length) {
-        <div class="columns">
-          @if (curiosities().length) {
-            <section class="extra" aria-labelledby="curiosities-title">
-              <h2 class="extra-title" id="curiosities-title">Curiosidades</h2>
-              <ul class="curiosities">
-                @for (c of curiosities(); track $index) {
-                  <li>
-                    <p>{{ c.text }}</p>
-                    <a class="source" [href]="c.sourceUrl" target="_blank" rel="noopener noreferrer">
-                      Fonte: {{ c.sourceHost }}<span class="material-symbols-rounded" aria-hidden="true">open_in_new</span>
-                    </a>
-                  </li>
-                }
-              </ul>
-            </section>
-          }
+      @if (races().length) {
+        <section class="races" aria-label="Próximas corridas neste circuito">
+          <app-section-header heading="Próximas corridas" subtitle="Neste circuito" />
+          <div class="race-grid">
+            @for (race of races(); track race.slug) {
+              <app-card-race-week
+                [cardRaceId]="race.slug"
+                [cardTitle]="race.category"
+                [cardRaceName]="race.name"
+                [cardCircuit]="race.circuit"
+                [cardCountry]="race.country"
+                [cardCountryFlagCode]="race.flagCode"
+                [cardTime]="race.time"
+                [cardRaceDay]="race.day"
+                [cardRaceMonth]="race.month"
+                [cardRaceWeekDay]="race.weekday"
+                [cardImagePath]="race.categoryKey"
+                [cardCategoryImageUrl]="race.categoryImageUrl"
+                [cardCategoryColor]="race.categoryColor"
+              />
+            }
+          </div>
+        </section>
+      }
 
-          @if (races().length) {
-            <section class="races">
-              <app-section-header heading="Próximas corridas" subtitle="Neste circuito" />
-              @for (race of races(); track race.slug) {
-                <app-card-race-week
-                  [cardRaceId]="race.slug"
-                  [cardTitle]="race.category"
-                  [cardRaceName]="race.name"
-                  [cardCircuit]="race.circuit"
-                  [cardCountry]="race.country"
-                  [cardCountryFlagCode]="race.flagCode"
-                  [cardTime]="race.time"
-                  [cardRaceDay]="race.day"
-                  [cardRaceMonth]="race.month"
-                  [cardRaceWeekDay]="race.weekday"
-                  [cardImagePath]="race.categoryKey"
-                  [cardCategoryImageUrl]="race.categoryImageUrl"
-                />
-              }
-            </section>
-          }
-        </div>
+      @if (curiosities().length) {
+        <section class="extra" aria-labelledby="curiosities-title">
+          <h2 class="extra-title" id="curiosities-title">Curiosidades</h2>
+          <ul class="curiosities">
+            @for (c of curiosities(); track $index) {
+              <li>
+                <p>{{ c.text }}</p>
+                <a class="source" [href]="c.sourceUrl" target="_blank" rel="noopener noreferrer">
+                  Fonte: {{ c.sourceHost }}<span class="material-symbols-rounded" aria-hidden="true">open_in_new</span>
+                </a>
+              </li>
+            }
+          </ul>
+        </section>
       }
     </article>
   }

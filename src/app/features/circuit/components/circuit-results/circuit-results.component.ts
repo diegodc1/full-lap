@@ -4,7 +4,7 @@ import { categoryTabsOf, inCategory, lapRecordsOf, recentWinnersOf } from '../..
 import { CategoryTabsComponent, categoryTabId } from '../../../../shared/ui/category-tabs/category-tabs.component';
 import { LapRecordComponent } from '../../../components/lap-record/lap-record.component';
 
-/** Lap record and latest winners of one category at a time; the parent shows it only when some category has data. */
+/** Lap record and latest winners of one category at a time, with a short note when the circuit has none. */
 @Component({
   selector: 'app-circuit-results',
   standalone: true,

@@ -27,6 +27,14 @@
     background: linear-gradient(90deg, fl.fade(fl.$surface, 94%), fl.fade(fl.$surface, 72%));
   }
 
+  &.with-color::after {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 4px;
+    background: var(--category-color);
+  }
+
   &:hover {
     transform: translateY(-2px);
   }

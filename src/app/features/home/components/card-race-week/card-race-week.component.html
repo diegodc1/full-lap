@@ -1,4 +1,5 @@
-<a class="race-card fl-dark" [routerLink]="['/race', cardRaceId]">
+<a class="race-card fl-dark" [routerLink]="['/race', cardRaceId]"
+  [class.with-color]="cardCategoryColor" [style.--category-color]="cardCategoryColor">
   @if ((cardImageCategory | categoryImage: cardCategoryImageUrl) || genericImage; as photo) {
     <img class="photo" [src]="photo" (error)="onPhotoError($event)" width="400" height="220" alt="" loading="lazy">
   }
