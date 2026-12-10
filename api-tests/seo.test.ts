@@ -223,6 +223,10 @@ test('buildSitemap escapes XML in URLs', () => {
   assert.match(xml, /<loc>https:\/\/a.test\/\?x=1&amp;y=2\/<\/loc>/);
 });
 
+test('titles use the full name the page shows in its h1', () => {
+  assert.match(raceTitle({ ...RACE, description: 'Grande Prêmio de São Paulo' }), /^Grande Prêmio de São Paulo 2027 de Fórmula 1/);
+});
+
 test('raceTitle does not repeat the year already in the name', () => {
   assert.equal(raceTitle({ name: 'GP 2027', season: { year: 2027 }, city: 'Sakhir' }), 'GP 2027 em Sakhir: horários e programação | FullLap');
 });
@@ -237,4 +241,31 @@ test('dateRange formats dates in Portuguese', () => {
 test('only GET and HEAD are allowed', async () => {
   const response = await handler({})(new Request(`${SITE}/api/seo?kind=robots`, { method: 'POST' }));
   assert.equal(response.status, 405);
+});
+
+test('the app shows the same titles and descriptions the function writes into the HTML', async () => {
+  const app = await import('../src/app/core/services/seo-text.ts');
+  const api = await import('../api/seo.ts');
+  const race = { ...RACE, slug: undefined };
+  const noCircuit = { name: 'GP', city: 'Sakhir', country: 'Barém', dateInitial: '2027-03-12', dateFinal: '2027-03-14', category: F1 };
+
+  for (const event of [race, noCircuit, { ...race, description: 'Grande Prêmio de São Paulo' }]) {
+    assert.equal(app.raceTitle(event), api.raceTitle(event));
+    assert.equal(app.raceDescription(event), api.raceDescription(event));
+  }
+  for (const circuit of [INTERLAGOS, { ...INTERLAGOS, description: 'Interlagos' }]) {
+    assert.equal(app.circuitTitle(circuit), api.circuitTitle(circuit));
+    assert.equal(app.circuitDescription(circuit), api.circuitDescription(circuit));
+  }
+  assert.equal(app.categoryTitle(F1), api.categoryTitle(F1));
+  assert.equal(app.categoryDescription(F1), api.categoryDescription(F1));
+
+  for (const name of ['categories', 'circuits', 'calendar', 'all-races'] as const) {
+    const { body } = await get(api.LIST_PAGES[name].path, {});
+    assert.ok(body.includes(`<title>${app.LIST_PAGES[name].title}</title>`), name);
+    assert.ok(body.includes(`content="${app.LIST_PAGES[name].description}"`), name);
+  }
+  const index = readFileSync(new URL('../src/index.html', import.meta.url), 'utf8');
+  assert.ok(index.includes(`<title>${app.HOME_PAGE.title}</title>`));
+  assert.ok(index.includes(`<meta name="description" content="${app.HOME_PAGE.description}">`));
 });

@@ -78,7 +78,7 @@ type Route =
 
 type ListName = keyof typeof LIST_PAGES;
 
-const LIST_PAGES = {
+export const LIST_PAGES = {
   categories: {
     path: '/categories',
     title: 'Categorias do automobilismo: F1, Stock Car, IndyCar, MotoGP e mais | FullLap',
@@ -96,8 +96,8 @@ const LIST_PAGES = {
   },
   'all-races': {
     path: '/all-races',
-    title: 'Todas as corridas da temporada por categoria | FullLap',
-    description: 'Lista de todas as corridas da temporada de cada categoria do automobilismo, com datas, circuitos e a programação de cada etapa.',
+    title: 'Corridas da semana: horários de todas as categorias | FullLap',
+    description: 'Todas as corridas desta semana no automobilismo: Fórmula 1, Stock Car, MotoGP e mais, com horários de Brasília, circuitos e onde assistir ao vivo.',
   },
 } as const;
 
@@ -297,7 +297,7 @@ function listMeta(name: ListName, siteUrl: string): PageMeta {
 }
 
 function shortListName(name: ListName): string {
-  return { categories: 'Categorias', circuits: 'Circuitos', calendar: 'Calendário', 'all-races': 'Todas as corridas' }[name];
+  return { categories: 'Categorias', circuits: 'Circuitos', calendar: 'Calendário', 'all-races': 'Corridas da semana' }[name];
 }
 
 export function raceMeta(event: RaceEvent, siteUrl: string): PageMeta | null {
@@ -317,7 +317,7 @@ export function raceMeta(event: RaceEvent, siteUrl: string): PageMeta | null {
       {
         '@context': 'https://schema.org',
         '@type': 'SportsEvent',
-        name: withYear(event.name, raceYear(event)),
+        name: withYear(raceName(event), raceYear(event)),
         description: raceDescription(event),
         url: siteUrl + path,
         sport: 'Automobilismo',
@@ -331,14 +331,14 @@ export function raceMeta(event: RaceEvent, siteUrl: string): PageMeta | null {
       },
       breadcrumb(siteUrl, [
         ...(category?.name && isPublicCategory(category) ? [{ name: category.name, path: `/categories/${category.categoryShort}` }] : []),
-        { name: event.name, path },
+        { name: raceName(event), path },
       ]),
     ],
   };
 }
 
 export function raceTitle(event: RaceEvent): string {
-  const name = withYear(event.name ?? '', raceYear(event));
+  const name = withYear(raceName(event), raceYear(event));
   const category = event.category?.name ? ` de ${event.category.name}` : '';
   const place = racePlace(event);
   return `${name}${category}${place ? ` em ${place}` : ''}: horários e programação | FullLap`;
@@ -348,7 +348,15 @@ export function raceDescription(event: RaceEvent): string {
   const dates = dateRange(event.dateInitial, event.dateFinal);
   const where = [event.circuit?.name, event.city || event.circuit?.city, event.country || event.circuit?.country].filter(Boolean);
   const category = event.category?.name ? ` de ${event.category.name}` : '';
-  return clip(`Horários dos treinos, classificação e corrida do ${withYear(event.name ?? '', raceYear(event))}${category}${dates ? `, ${dates}` : ''}${where.length ? `, em ${distinct(where).join(', ')}` : ''}. Veja onde assistir ao vivo no FullLap.`);
+  return clip(`Horários dos treinos, classificação e corrida do ${withYear(raceName(event), raceYear(event))}${category}${dates ? `, ${dates}` : ''}${where.length ? `, em ${distinct(where).join(', ')}` : ''}. Veja onde assistir ao vivo no FullLap.`);
+}
+
+function raceName(race: { name?: string | null; description?: string | null }): string {
+  return race.description?.trim() || race.name?.trim() || '';
+}
+
+function circuitName(circuit: { name?: string | null; description?: string | null }): string {
+  return circuit.description?.trim() || circuit.name?.trim() || '';
 }
 
 function racePlace(event: RaceEvent): string {
@@ -388,8 +396,8 @@ export function circuitMeta(circuit: Circuit, siteUrl: string): PageMeta | null 
       {
         '@context': 'https://schema.org',
         '@type': 'SportsActivityLocation',
-        name: circuit.name,
-        alternateName: circuit.description && circuit.description !== circuit.name ? circuit.description : undefined,
+        name: circuitName(circuit),
+        alternateName: circuitName(circuit) !== circuit.name ? circuit.name : undefined,
         description: circuitDescription(circuit),
         url: siteUrl + path,
         image,
@@ -399,14 +407,14 @@ export function circuitMeta(circuit: Circuit, siteUrl: string): PageMeta | null 
           : undefined,
         sameAs: wikidata,
       },
-      breadcrumb(siteUrl, [{ name: 'Circuitos', path: '/circuits' }, { name: circuit.name, path }]),
+      breadcrumb(siteUrl, [{ name: 'Circuitos', path: '/circuits' }, { name: circuitName(circuit), path }]),
     ],
   };
 }
 
 export function circuitTitle(circuit: Circuit): string {
   const place = circuitPlace(circuit);
-  return `${circuit.name}${place ? ` (${place})` : ''}: traçado, recorde e próximas corridas | FullLap`;
+  return `${circuitName(circuit)}${place ? ` (${place})` : ''}: traçado, recorde e próximas corridas | FullLap`;
 }
 
 export function circuitDescription(circuit: Circuit): string {
@@ -416,7 +424,7 @@ export function circuitDescription(circuit: Circuit): string {
     isFiniteNumber(circuit.yearInauguration) ? `inaugurado em ${circuit.yearInauguration}` : '',
   ].filter(Boolean);
   const place = circuitPlace(circuit);
-  return clip(`${circuit.name}${place ? `, em ${place}` : ''}${facts.length ? `: ${facts.join(', ')}` : ''}. Veja o traçado, o recorde da volta, os últimos vencedores e as próximas corridas no circuito.`);
+  return clip(`${circuitName(circuit)}${place ? `, em ${place}` : ''}${facts.length ? `: ${facts.join(', ')}` : ''}. Veja o traçado, o recorde da volta, os últimos vencedores e as próximas corridas no circuito.`);
 }
 
 function circuitPlace(circuit: Circuit): string {

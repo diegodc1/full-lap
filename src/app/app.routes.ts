@@ -1,11 +1,12 @@
 import { Routes } from '@angular/router';
-import { RaceComponent } from './features/race/race.component';
 import { analyticsFreeGuard } from './core/services/analytics.service';
 import { legacyCategoryLinkGuard } from './features/categories/legacy-category-link.guard';
+import { HOME_PAGE, LIST_PAGES } from './core/services/seo-text';
 
 export const routes: Routes = [
     {
     path: '',
+    data: { seo: HOME_PAGE },
     loadComponent: () =>
       import('./features/home/home.component').then(m => m.HomeComponent)
   },
@@ -24,6 +25,7 @@ export const routes: Routes = [
 
   {
     path: 'circuits',
+    data: { seo: LIST_PAGES.circuits },
     loadComponent: () =>
       import('./features/circuit-list/circuit-list.component').then(m => m.CircuitListComponent)
   },
@@ -36,12 +38,14 @@ export const routes: Routes = [
 
   {
     path: 'calendar',
+    data: { seo: LIST_PAGES.calendar },
     loadComponent: () =>
       import('./features/calendar/calendar.component').then(m => m.CalendarComponent)
   },
 
   {
     path: 'categories',
+    data: { seo: LIST_PAGES.categories },
     canActivate: [legacyCategoryLinkGuard],
     loadComponent: () =>
       import('./features/categories/category-list/category-list.component').then(m => m.CategoryListComponent)
@@ -55,12 +59,14 @@ export const routes: Routes = [
 
   {
     path: 'all-races',
+    data: { seo: LIST_PAGES['all-races'] },
     loadComponent: () =>
       import('./features/all-races/all-races.component').then(m => m.AllRacesComponent)
   },
 
   {
     path: 'admin',
+    data: { seo: { title: 'Área administrativa | FullLap', description: 'Área restrita do FullLap.', robots: 'noindex, nofollow' } },
     canActivate: [analyticsFreeGuard],
     loadChildren: () =>
       import('./features/admin/admin.routes').then(m => m.ADMIN_ROUTES)
