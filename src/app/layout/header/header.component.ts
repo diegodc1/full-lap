@@ -15,7 +15,7 @@ export class HeaderComponent {
     { path: '/', label: 'Início', icon: 'home' },
     { path: '/calendar', label: 'Calendário', icon: 'calendar_month' },
     { path: '/categories', label: 'Categorias', icon: 'emoji_events' },
-    { path: '/circuits', label: 'Circuitos', icon: 'route' },
-    { path: '/all-races', label: 'Corridas', icon: 'flag' }
+    { path: '/all-races', label: 'Corridas', icon: 'flag' },
+    { path: '/circuits', label: 'Circuitos', icon: 'route' }
   ];
 }
