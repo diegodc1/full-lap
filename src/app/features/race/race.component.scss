@@ -56,6 +56,11 @@
 
 .eyebrow {
   color: fl.$accent;
+  text-decoration: none;
+}
+
+a.eyebrow:hover {
+  text-decoration: underline;
 }
 
 .title {

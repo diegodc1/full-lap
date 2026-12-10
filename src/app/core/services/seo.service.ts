@@ -1,157 +1,96 @@
-import { Injectable } from '@angular/core';
+import { DOCUMENT, DestroyRef, Injectable, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Meta, Title } from '@angular/platform-browser';
-import { Router } from '@angular/router';
+import { ActivatedRouteSnapshot, NavigationEnd, Router } from '@angular/router';
+import { filter } from 'rxjs';
+import { environment } from '../../../environments/environment';
+import { PageText } from './seo-text';
 
-@Injectable({
-  providedIn: 'root'
-})
+export interface PageSeo extends PageText {
+  /** Path of the page on the site, without the query string. */
+  path: string;
+  image?: string | null;
+  robots?: string;
+}
+
+/** Route data: a fixed page sets `seo`; a page that loads its data sets the meta itself. */
+export type RouteSeo = PageText & { robots?: string };
+
+const DEFAULT_IMAGE = '/assets/logos/logo-2.png';
+
+@Injectable({ providedIn: 'root' })
 export class SeoService {
+  private readonly meta = inject(Meta);
+  private readonly title = inject(Title);
+  private readonly router = inject(Router);
+  private readonly document = inject(DOCUMENT);
+  private readonly destroyRef = inject(DestroyRef);
 
-  constructor(
-    private meta: Meta,
-    private title: Title,
-    private router: Router
-  ) { }
-
-  updateTitle(title: string): void {
-    this.title.setTitle(`${title} | FullLap`);
-  }
-
-  updateMetaTags(config: {
-    title?: string;
-    description?: string;
-    keywords?: string;
-    image?: string;
-    url?: string;
-    type?: string;
-  }): void {
-    if (config.title) {
-      this.updateTitle(config.title);
-      this.meta.updateTag({ property: 'og:title', content: `${config.title} | FullLap` });
-      this.meta.updateTag({ name: 'twitter:title', content: `${config.title} | FullLap` });
-    }
-
-    if (config.description) {
-      this.meta.updateTag({ name: 'description', content: config.description });
-      this.meta.updateTag({ property: 'og:description', content: config.description });
-      this.meta.updateTag({ name: 'twitter:description', content: config.description });
-    }
-
-    if (config.keywords) {
-      this.meta.updateTag({ name: 'keywords', content: config.keywords });
-    }
-
-    if (config.image) {
-      this.meta.updateTag({ property: 'og:image', content: config.image });
-      this.meta.updateTag({ name: 'twitter:image', content: config.image });
-    }
-
-    if (config.url) {
-      this.meta.updateTag({ property: 'og:url', content: config.url });
-      // Para canonical link, precisamos usar o DOM diretamente
-      const existingCanonical = document.querySelector('link[rel="canonical"]');
-      if (existingCanonical) {
-        existingCanonical.setAttribute('href', config.url);
-      } else {
-        const link = document.createElement('link');
-        link.setAttribute('rel', 'canonical');
-        link.setAttribute('href', config.url);
-        document.head.appendChild(link);
-      }
-    }
-
-    if (config.type) {
-      this.meta.updateTag({ property: 'og:type', content: config.type });
-    }
-  }
-
-  updateRacePageMeta(raceData: {
-    name: string;
-    circuit: string;
-    date: string;
-    country: string;
-    category: string;
-    year: number;
-  }): void {
-    const title = `${raceData.category} ${raceData.year} - ${raceData.name} - Onde assistir ao vivo - ${raceData.date} - ${raceData.circuit} `;
-    const description = `${raceData.name} no ${raceData.circuit}, ${raceData.country} - ${raceData.date}. Veja aonde assistir ao vivo, horários de treinos, classificação e corrida.`;
-    // const keywords = `${raceData.name}, ${raceData.circuit}, ${raceData.country}, automobilismo, corrida, motorsport, Stock Car, NASCAR Brasil, Porsche Cup, Fórmula 1, ${raceData.date}`;
-    
-    this.updateMetaTags({
-      title,
-      description,
-      // keywords,
-      type: 'article',
-      url: `https://fulllap.com${this.router.url}`
+  /** Applies route `seo` data after each navigation; call once at startup. */
+  watchRoutes(): void {
+    this.router.events.pipe(
+      filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+      takeUntilDestroyed(this.destroyRef),
+    ).subscribe(event => {
+      if (event.id > 1) this.removeServerJsonLd();
+      const seo = deepestSeo(this.router.routerState.snapshot.root);
+      if (seo) this.setPage({ ...seo, path: this.currentPath() });
     });
   }
 
-  updateDriverPageMeta(driverData: {
-    name: string;
-    team: string;
-    nationality: string;
-  }): void {
-    const title = `${driverData.name} - ${driverData.team}`;
-    const description = `${driverData.name} - Piloto ${driverData.nationality} da ${driverData.team}. Estatísticas detalhadas, histórico de resultados, vitórias, pódios, pole positions e campeonatos no automobilismo. Acompanhe a carreira completa do piloto.`;
-    const keywords = `${driverData.name}, ${driverData.team}, ${driverData.nationality}, piloto, automobilismo, motorsport, Stock Car, NASCAR Brasil, Porsche Cup, Fórmula 1, estatísticas`;
-    
-    this.updateMetaTags({
-      title,
-      description,
-      keywords,
-      type: 'profile',
-      url: `https://fulllap.com${this.router.url}`
-    });
+  setPage(page: PageSeo): void {
+    const url = absoluteUrl(page.path);
+    const image = absoluteUrl(page.image || DEFAULT_IMAGE);
+    this.title.setTitle(page.title);
+    this.setTags([
+      { name: 'description', content: page.description },
+      { name: 'robots', content: page.robots ?? 'index, follow' },
+      { property: 'og:title', content: page.title },
+      { property: 'og:description', content: page.description },
+      { property: 'og:type', content: 'website' },
+      { property: 'og:url', content: url },
+      { property: 'og:image', content: image },
+      { name: 'twitter:title', content: page.title },
+      { name: 'twitter:description', content: page.description },
+      { name: 'twitter:image', content: image },
+    ]);
+    this.setCanonical(url);
   }
 
-  updateTeamPageMeta(teamData: {
-    name: string;
-    drivers: string[];
-    country: string;
-  }): void {
-    const title = `${teamData.name} - Equipe`;
-    const description = `${teamData.name} - Equipe do automobilismo com pilotos ${teamData.drivers.join(' e ')}. História da escuderia, estatísticas de construtores, vitórias, campeonatos e desenvolvimento técnico. Análise completa da performance da equipe.`;
-    // const keywords = `${teamData.name}, ${teamData.drivers.join(', ')}, ${teamData.country}, equipe, automobilismo, motorsport, Stock Car, NASCAR Brasil, Porsche Cup, Fórmula 1, construtores`;
-    
-    this.updateMetaTags({
-      title,
-      description,
-      // keywords,
-      type: 'organization',
-      url: `https://fulllap.com${this.router.url}`
-    });
+  /** Path of the current page, for a page that sets its own meta after loading. */
+  currentPath(): string {
+    return this.router.url.split(/[?#]/)[0] || '/';
   }
 
-  updateCircuitPageMeta(circuit: {
-    title: string;
-    place: string;
-    length?: number | null;
-    turns?: number | null;
-    image?: string | null;
-  }): void {
-    const facts = [
-      circuit.length ? `${circuit.length} km` : '',
-      circuit.turns ? `${circuit.turns} curvas` : '',
-    ].filter(Boolean).join(', ');
-    const where = circuit.place ? ` em ${circuit.place}` : '';
-    const description = `${circuit.title}${where}${facts ? `: ${facts}` : ''}. Traçado, recorde da volta e próximas corridas no circuito.`;
-
-    this.updateMetaTags({
-      title: circuit.place ? `${circuit.title} - ${circuit.place}` : circuit.title,
-      description,
-      image: circuit.image ?? undefined,
-      type: 'website',
-      url: `https://fulllap.com${this.router.url}`
-    });
+  private setTags(tags: { name?: string; property?: string; content: string }[]): void {
+    for (const tag of tags) this.meta.updateTag(tag);
   }
 
-  resetToDefault(): void {
-    this.updateMetaTags({
-      title: 'Acompanhe o Automobilismo em Tempo Real',
-      description: 'FullLap - Sua plataforma completa para Fórmula 1, Stock Car, NASCAR e automobilismo mundial. Calendário atualizado, transmissões ao vivo, resultados em tempo real, estatísticas detalhadas de pilotos e equipes, análises técnicas e cobertura completa das principais categorias do motorsport.',
-      keywords: 'Fórmula 1, F1, Stock Car, NASCAR Brasil, Porsche Cup, automobilismo, corridas, ao vivo, resultados, calendário, pilotos, equipes, circuitos, transmissão, FullLap',
-      type: 'website',
-      url: 'https://fulllap.com'
-    });
+  private setCanonical(url: string): void {
+    let link = this.document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (!link) {
+      link = this.document.createElement('link');
+      link.rel = 'canonical';
+      this.document.head.appendChild(link);
+    }
+    link.href = url;
   }
+
+  /** The server writes JSON-LD for the first page only; it is stale after an in-app navigation. */
+  private removeServerJsonLd(): void {
+    this.document.head.querySelectorAll('script[type="application/ld+json"]').forEach(script => script.remove());
+  }
+}
+
+function deepestSeo(route: ActivatedRouteSnapshot): RouteSeo | undefined {
+  let seo: RouteSeo | undefined;
+  for (let node: ActivatedRouteSnapshot | null = route; node; node = node.firstChild) {
+    seo = (node.data['seo'] as RouteSeo | undefined) ?? seo;
+  }
+  return seo;
+}
+
+function absoluteUrl(path: string): string {
+  if (/^https?:\/\//.test(path)) return path;
+  return `${environment.siteUrl}${path.startsWith('/') ? path : `/${path}`}`;
 }

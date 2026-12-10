@@ -35,9 +35,7 @@
                 "glob": "ads.txt",
                 "input": "src/assets",
                 "output": "/"
-              },
-              "src/robots.txt",
-              "src/sitemap.xml"
+              }
             ],
             "styles": [
               "src/styles.scss",

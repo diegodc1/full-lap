@@ -2,7 +2,6 @@ import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angula
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Circuit } from '../../models/circuit.model';
 import { CircuitService } from '../../services/circuit.service';
-import { SeoService } from '../../core/services/seo.service';
 import { circuitMatches, circuitTitle } from '../../utils/circuit.utils';
 import { SectionHeaderComponent } from '../../shared/ui/section-header/section-header.component';
 import { SearchFieldComponent } from '../../shared/ui/search-field/search-field.component';
@@ -25,7 +24,6 @@ export const listableCircuits = (circuits: Circuit[]): Circuit[] =>
 })
 export class CircuitListComponent implements OnInit {
   private readonly service = inject(CircuitService);
-  private readonly seo = inject(SeoService);
   private readonly destroyRef = inject(DestroyRef);
 
   readonly state = signal<LoadState>('loading');
@@ -35,12 +33,6 @@ export class CircuitListComponent implements OnInit {
   readonly total = computed(() => this.circuits().length);
 
   ngOnInit(): void {
-    this.seo.updateMetaTags({
-      title: 'Circuitos',
-      description: 'Todos os circuitos do automobilismo no FullLap: traçado, recorde da volta, últimos vencedores e próximas corridas. Busque por nome, cidade ou país.',
-      type: 'website',
-      url: 'https://fulllap.com/circuits',
-    });
     this.load();
   }
 

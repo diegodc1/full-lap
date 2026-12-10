@@ -2,7 +2,6 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideRouter } from '@angular/router';
-import { Meta, Title } from '@angular/platform-browser';
 import { environment } from '../../../environments/environment';
 import { Circuit } from '../../models/circuit.model';
 import { CircuitListComponent, listableCircuits } from './circuit-list.component';
@@ -73,12 +72,6 @@ describe('CircuitListComponent', () => {
     search('Spa');
     expect(el().querySelector('.count')?.textContent?.trim()).toBe('Nenhum circuito encontrado para "Spa"');
     expect(el().querySelector('.grid')).toBeNull();
-  });
-
-  it('sets the title and description for search engines', () => {
-    answer(CIRCUITS);
-    expect(TestBed.inject(Title).getTitle()).toBe('Circuitos | FullLap');
-    expect(TestBed.inject(Meta).getTag('name="description"')?.content).toContain('Busque por nome, cidade ou país');
   });
 
   it('offers to try again when the API fails', () => {

@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, computed, signal } from '@angular/core';
+import { Component, OnInit, OnDestroy, computed, effect, inject, signal } from '@angular/core';
 import { CategoryContentComponent } from "./category-content/category-content.component";
 import { DriverStandingsComponent } from "./driver-standings/driver-standings.component";
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -18,6 +18,8 @@ import { currentSeasonYear } from './season-years';
 import { SourceCreditComponent } from '../../shared/ui/source-credit/source-credit.component';
 import { officialSite, Source } from '../../utils/source.utils';
 import { Category } from '../../models/category.model';
+import { SeoService } from '../../core/services/seo.service';
+import { NOT_FOUND_PAGE, categoryDescription, categoryTitle } from '../../core/services/seo-text';
 
 
 @Component({
@@ -42,6 +44,7 @@ export class CategoriesComponent implements OnInit, OnDestroy {
   private subscription: Subscription = new Subscription();
   newsList: News[] = [];
   readonly genericImage = GENERIC_CATEGORY_IMAGE;
+  private readonly seo = inject(SeoService);
 
 
   constructor(
@@ -53,6 +56,16 @@ export class CategoriesComponent implements OnInit, OnDestroy {
       const key = params.get('key');
       if (key) this.categoryService.selectCategory(key);
     });
+    effect(() => this.updateSeo(this.selectedCat()));
+  }
+
+  private updateSeo(category: Category | undefined): void {
+    if (category) {
+      const path = `/categories/${category.categoryShort}`;
+      this.seo.setPage({ title: categoryTitle(category), description: categoryDescription(category), path, image: category.imageUrl });
+    } else if (this.categoryService.status() === 'ready') {
+      this.seo.setPage({ ...NOT_FOUND_PAGE, path: this.seo.currentPath(), robots: 'noindex' });
+    }
   }
 
   /** A shared link may name a category that was hidden or removed. */

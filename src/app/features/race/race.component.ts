@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, OnDestroy } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { CardWatchComponent } from "./components/card-watch/card-watch.component";
 import { SessionRowComponent } from './components/session-row/session-row.component';
@@ -14,7 +14,8 @@ import { SessionRes } from '../../models/session.model';
 import { SessionService } from '../../services/session.service';
 import { Transmission } from '../../models/transmission.model';
 import { SeoService } from '../../core/services/seo.service';
-import { StructuredDataService } from '../../core/services/structured-data.service';
+import { NOT_FOUND_PAGE, raceDescription, raceTitle } from '../../core/services/seo-text';
+import { HttpErrorResponse } from '@angular/common/http';
 import { WeatherService, WeatherData } from '../../services/weather.service';
 import { trigger, transition, style, animate } from '@angular/animations';
 import { ReactiveFormsModule } from '@angular/forms';
@@ -38,7 +39,7 @@ import { circuitPlace } from '../../utils/circuit.utils';
 @Component({
   selector: 'app-race',
   standalone: true,
-  imports: [CommonModule, CardWatchComponent, ProgressSpinnerModule, ReactiveFormsModule, ToastModule, ButtonModule, CategoryImagePipe, SectionHeaderComponent, GroupHeaderComponent, SessionRowComponent, CircuitPanelComponent, CountryFlagComponent],
+  imports: [CommonModule, CardWatchComponent, ProgressSpinnerModule, ReactiveFormsModule, ToastModule, ButtonModule, CategoryImagePipe, SectionHeaderComponent, GroupHeaderComponent, SessionRowComponent, CircuitPanelComponent, CountryFlagComponent, RouterLink],
   templateUrl: './race.component.html',
   styleUrl: './race.component.scss',
   providers: [MessageService],
@@ -124,7 +125,6 @@ export class RaceComponent implements OnInit, OnDestroy {
     private sessionService: SessionService,
     private raceAlertService: RaceAlertService,
     private seoService: SeoService,
-    private structuredDataService: StructuredDataService,
     private weatherService: WeatherService,
     private sanitizer: DomSanitizer,
     private fb: FormBuilder, 
@@ -162,30 +162,19 @@ export class RaceComponent implements OnInit, OnDestroy {
         
         this.loadWeatherData();
         
-        if (value.circuit?.name && value.circuit?.country) {
-          this.seoService.updateRacePageMeta({
-            name: value.name || 'Corrida F1',
-            circuit: value.circuit.name,
-            date: formatDateInfo(value.dateInitial, 'full'),
-            country: value.circuit.country,
-            category: value.category?.name || 'Automobilismo',
-            year: this.eventYear ? parseInt(this.eventYear) : (new Date()).getFullYear()
-          });
-          
-          this.structuredDataService.addRaceEvent({
-            name: value.name || 'Corrida F1',
-            circuit: value.circuit.name,
-            country: value.circuit.country,
-            city: value.circuit.country,
-            dateStart: value.dateInitial || '',
-            dateEnd: value.dateFinal || '',
-            url: `https://fulllap.com/race/${this.slug}`
-          });
-        }
+        this.seoService.setPage({
+          title: raceTitle(value),
+          description: raceDescription(value),
+          path: this.seoService.currentPath(),
+          image: value.circuit?.photoUrl || value.circuit?.layoutImageUrl,
+        });
          this.loadSessions();
       }, 
       error: (err) => {
          console.error("Não foi possível buscar os dados da corrida")
+         if (err instanceof HttpErrorResponse && err.status === 404) {
+           this.seoService.setPage({ ...NOT_FOUND_PAGE, path: this.seoService.currentPath(), robots: 'noindex' });
+         }
        } 
      });
   }

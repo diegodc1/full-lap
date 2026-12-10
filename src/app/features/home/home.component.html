@@ -44,7 +44,7 @@
   </section>
 
   <section>
-    <app-section-header [level]="1" heading="Categorias" subtitle="Acompanhe as principais categorias do mundo">
+    <app-section-header heading="Categorias" subtitle="Acompanhe as principais categorias do mundo">
       <a class="fl-btn" [routerLink]="['/categories']">
         Ver todas as categorias
         <span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span>
@@ -54,7 +54,7 @@
   </section>
 
   <section>
-    <app-section-header [level]="1" heading="Notícias" subtitle="As principais notícias do mundo do automobilismo" />
+    <app-section-header heading="Notícias" subtitle="As principais notícias do mundo do automobilismo" />
     <div class="news">
       <app-news-card *ngFor="let pNews of news"
         [title]="pNews.title" [description]="pNews.summary" [imageUrl]="pNews.imageUrl"

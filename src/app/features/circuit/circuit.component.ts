@@ -7,6 +7,7 @@ import { Circuit } from '../../models/circuit.model';
 import { RaceWeekEventRes } from '../../models/event.model';
 import { CircuitService } from '../../services/circuit.service';
 import { SeoService } from '../../core/services/seo.service';
+import * as seoText from '../../core/services/seo-text';
 import { circuitPhoto } from '../../utils/circuit-image.utils';
 import { circuitPlace, circuitTitle, curiositiesOf, mapUrl } from '../../utils/circuit.utils';
 import { formatDateInfo, formatTime } from '../../utils/date.utils';
@@ -118,19 +119,18 @@ export class CircuitComponent implements OnInit {
   private show(circuit: Circuit): void {
     this.circuit.set(circuit);
     this.state.set('ready');
-    this.seo.updateCircuitPageMeta({
-      title: this.title(),
-      place: this.place(),
-      length: circuit.length,
-      turns: circuit.qtdCurves,
-      image: this.photo()?.src ?? null,
+    this.seo.setPage({
+      title: seoText.circuitTitle(circuit),
+      description: seoText.circuitDescription(circuit),
+      path: this.seo.currentPath(),
+      image: this.photo()?.src,
     });
   }
 
   private fail(err: unknown) {
     const notFound = err instanceof HttpErrorResponse && err.status === 404;
     this.state.set(notFound ? 'not-found' : 'error');
-    this.seo.updateTitle(notFound ? 'Circuito não encontrado' : 'Circuito');
+    if (notFound) this.seo.setPage({ ...seoText.NOT_FOUND_PAGE, path: this.seo.currentPath(), robots: 'noindex' });
     return of(null);
   }
 

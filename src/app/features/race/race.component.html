@@ -7,7 +7,11 @@
         <img class="hero-photo" [src]="photo" (error)="onPhotoError($event)" alt="" aria-hidden="true">
       }
       <div class="hero-text">
-        <span class="eyebrow">{{race.category?.name}}</span>
+        @if (race.category?.categoryShort) {
+          <a class="eyebrow" [routerLink]="['/categories', race.category?.categoryShort]">{{race.category?.name}}</a>
+        } @else {
+          <span class="eyebrow">{{race.category?.name}}</span>
+        }
         <h1 class="title">{{race.description || race.name}} <app-country-flag class="flag" [code]="race.countryFlagCode" [width]="32" [height]="24" /></h1>
         <div class="hero-tags">
           <span class="status" [class.past]="isRacePast">{{ isRacePast ? 'Realizada' : 'Em breve' }}</span>

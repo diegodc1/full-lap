@@ -2,20 +2,86 @@
   "functions": {
     "api/gemini.ts": {
       "maxDuration": 60,
-      "regions": ["iad1"]
+      "regions": [
+        "iad1"
+      ]
+    },
+    "api/seo.ts": {
+      "maxDuration": 30,
+      "includeFiles": "dist/full_lap/browser/index.html"
     }
   },
   "rewrites": [
-    { "source": "/gemini/v1beta/models", "destination": "/api/gemini" },
-    { "source": "/gemini/v1beta/models/:target", "destination": "/api/gemini?target=:target" }
+    {
+      "source": "/gemini/v1beta/models",
+      "destination": "/api/gemini"
+    },
+    {
+      "source": "/gemini/v1beta/models/:target",
+      "destination": "/api/gemini?target=:target"
+    },
+    {
+      "source": "/sitemap.xml",
+      "destination": "/api/seo?kind=sitemap"
+    },
+    {
+      "source": "/robots.txt",
+      "destination": "/api/seo?kind=robots"
+    },
+    {
+      "source": "/race/:slug",
+      "destination": "/api/seo?kind=page&route=race&slug=:slug"
+    },
+    {
+      "source": "/circuits/:slug",
+      "destination": "/api/seo?kind=page&route=circuit&slug=:slug"
+    },
+    {
+      "source": "/categories/:slug",
+      "destination": "/api/seo?kind=page&route=category&slug=:slug"
+    },
+    {
+      "source": "/circuits",
+      "destination": "/api/seo?kind=page&route=circuits"
+    },
+    {
+      "source": "/categories",
+      "destination": "/api/seo?kind=page&route=categories"
+    },
+    {
+      "source": "/calendar",
+      "destination": "/api/seo?kind=page&route=calendar"
+    },
+    {
+      "source": "/all-races",
+      "destination": "/api/seo?kind=page&route=all-races"
+    }
   ],
   "headers": [
     {
       "source": "/(.*)",
       "headers": [
-        { "key": "X-Content-Type-Options", "value": "nosniff" },
-        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
-        { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()" }
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()"
+        }
+      ]
+    },
+    {
+      "source": "/admin(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
       ]
     },
     {
