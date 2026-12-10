@@ -78,7 +78,7 @@ export function raceDescription(race: SeoRace): string {
 
 export function circuitTitle(circuit: SeoCircuit): string {
   const place = circuitPlace(circuit);
-  return `${circuitName(circuit)}${place ? ` (${place})` : ''}: traçado, recorde e próximas corridas | FullLap`;
+  return `${circuitName(circuit)}${place ? `, ${place}` : ''}: traçado, recorde e próximas corridas | FullLap`;
 }
 
 export function circuitDescription(circuit: SeoCircuit): string {
@@ -88,7 +88,7 @@ export function circuitDescription(circuit: SeoCircuit): string {
     isFiniteNumber(circuit.yearInauguration) ? `inaugurado em ${circuit.yearInauguration}` : '',
   ].filter(Boolean);
   const place = circuitPlace(circuit);
-  return clip(`${circuitName(circuit)}${place ? `, em ${place}` : ''}${facts.length ? `: ${facts.join(', ')}` : ''}. Veja o traçado, o recorde da volta, os últimos vencedores e as próximas corridas no circuito.`);
+  return clip(`${circuitName(circuit)}${place ? `, ${place}` : ''}${facts.length ? `: ${facts.join(', ')}` : ''}. Veja o traçado, o recorde da volta, os últimos vencedores e as próximas corridas no circuito.`);
 }
 
 export function categoryTitle(category: SeoCategory): string {

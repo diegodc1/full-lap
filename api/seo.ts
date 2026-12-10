@@ -4,7 +4,7 @@ import { join } from 'node:path';
 const DEFAULT_SITE_URL = 'https://fullap.site';
 const DEFAULT_API_URL = 'https://visual-klarrisa-fullap-76a3b552.koyeb.app/api';
 const INDEX_FILE = 'dist/full_lap/browser/index.html';
-const API_TIMEOUT_MS = 5_000;
+const API_TIMEOUT_MS = 8_000;
 const SITEMAP_TIMEOUT_MS = 20_000;
 const PAGE_CACHE = 'public, max-age=0, s-maxage=3600, stale-while-revalidate=86400';
 const SITEMAP_CACHE = 'public, max-age=0, s-maxage=21600, stale-while-revalidate=86400';
@@ -414,7 +414,7 @@ export function circuitMeta(circuit: Circuit, siteUrl: string): PageMeta | null 
 
 export function circuitTitle(circuit: Circuit): string {
   const place = circuitPlace(circuit);
-  return `${circuitName(circuit)}${place ? ` (${place})` : ''}: traçado, recorde e próximas corridas | FullLap`;
+  return `${circuitName(circuit)}${place ? `, ${place}` : ''}: traçado, recorde e próximas corridas | FullLap`;
 }
 
 export function circuitDescription(circuit: Circuit): string {
@@ -424,7 +424,7 @@ export function circuitDescription(circuit: Circuit): string {
     isFiniteNumber(circuit.yearInauguration) ? `inaugurado em ${circuit.yearInauguration}` : '',
   ].filter(Boolean);
   const place = circuitPlace(circuit);
-  return clip(`${circuitName(circuit)}${place ? `, em ${place}` : ''}${facts.length ? `: ${facts.join(', ')}` : ''}. Veja o traçado, o recorde da volta, os últimos vencedores e as próximas corridas no circuito.`);
+  return clip(`${circuitName(circuit)}${place ? `, ${place}` : ''}${facts.length ? `: ${facts.join(', ')}` : ''}. Veja o traçado, o recorde da volta, os últimos vencedores e as próximas corridas no circuito.`);
 }
 
 function circuitPlace(circuit: Circuit): string {

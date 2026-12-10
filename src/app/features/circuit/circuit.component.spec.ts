@@ -99,9 +99,9 @@ describe('CircuitComponent', () => {
 
   it('sets the title and description for search engines', () => {
     answer(CIRCUIT);
-    expect(TestBed.inject(Title).getTitle()).toBe('Autódromo José Carlos Pace (São Paulo, Brasil): traçado, recorde e próximas corridas | FullLap');
+    expect(TestBed.inject(Title).getTitle()).toBe('Autódromo José Carlos Pace, São Paulo, Brasil: traçado, recorde e próximas corridas | FullLap');
     expect(TestBed.inject(Meta).getTag('name="description"')?.content)
-      .toBe('Autódromo José Carlos Pace, em São Paulo, Brasil: 4,309 km, 15 curvas, inaugurado em 1940. Veja o traçado, o recorde da volta, os últimos vencedores e as próximas corridas no circuito.');
+      .toBe('Autódromo José Carlos Pace, São Paulo, Brasil: 4,309 km, 15 curvas, inaugurado em 1940. Veja o traçado, o recorde da volta, os últimos vencedores e as próximas corridas no circuito.');
   });
 
   it('keeps no hole when the circuit only has a name', () => {

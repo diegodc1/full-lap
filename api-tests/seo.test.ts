@@ -108,7 +108,7 @@ test('circuit page gets a SportsActivityLocation with geo and wikidata', async (
   const { response, body } = await get('/circuits/interlagos', { '/circuits/slug/interlagos': INTERLAGOS });
 
   assert.equal(response.status, 200);
-  assert.match(body, /<title>Autódromo José Carlos Pace \(São Paulo, Brasil\): traçado, recorde e próximas corridas \| FullLap<\/title>/);
+  assert.match(body, /<title>Autódromo José Carlos Pace, São Paulo, Brasil: traçado, recorde e próximas corridas \| FullLap<\/title>/);
   assert.match(body, /4,309 km, 15 curvas, inaugurado em 1940/);
   assert.match(body, /<meta property="og:image" content="https:\/\/img.test\/interlagos.jpg">/);
   const [place, crumbs] = jsonLd(body);

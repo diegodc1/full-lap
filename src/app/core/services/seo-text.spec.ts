@@ -18,7 +18,7 @@ describe('seo-text', () => {
   });
 
   it('builds circuit title and description with facts', () => {
-    expect(circuitTitle(interlagos)).toBe('Autódromo José Carlos Pace (São Paulo, Brasil): traçado, recorde e próximas corridas | FullLap');
+    expect(circuitTitle(interlagos)).toBe('Autódromo José Carlos Pace, São Paulo, Brasil: traçado, recorde e próximas corridas | FullLap');
     expect(circuitDescription(interlagos)).toContain('4,309 km, 15 curvas, inaugurado em 1940');
   });
 
