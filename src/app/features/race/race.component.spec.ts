@@ -69,4 +69,20 @@ describe('RaceComponent', () => {
     const empty = render(imported()).querySelector('.no-schedule');
     expect(empty?.textContent).toContain('Programação ainda não divulgada');
   });
+
+  it('shows the result right below the date and place card once the race is over', () => {
+    const result = { winner: { position: 1, driver: 'Lando Norris', team: 'McLaren' } };
+    component.isRacePast = true;
+    const page = render(imported({ result }));
+
+    const card = page.querySelector('.facts + app-race-result');
+    expect(card?.querySelector('.winner-name')?.textContent).toBe('Lando Norris');
+  });
+
+  it('shows no result card before the race or when there is no result', () => {
+    component.isRacePast = false;
+    expect(render(imported({ result: { winner: { position: 1, driver: 'X' } } })).querySelector('app-race-result')).toBeNull();
+    component.isRacePast = true;
+    expect(render(imported()).querySelector('app-race-result')).toBeNull();
+  });
 });

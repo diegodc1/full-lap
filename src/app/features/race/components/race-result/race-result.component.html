@@ -1,0 +1,47 @@
+@if (winner(); as w) {
+  <section class="panel result" aria-labelledby="race-result-title">
+    <h2 class="card-title" id="race-result-title">Resultado</h2>
+
+    <div class="winner">
+      <span class="trophy material-symbols-rounded" aria-hidden="true">trophy</span>
+      <div>
+        <span class="label">Vencedor</span>
+        <strong class="winner-name">{{ w.driver }}</strong>
+        @if (w.team) {
+          <span class="team">{{ w.team }}</span>
+        }
+      </div>
+    </div>
+
+    @if (runnersUp().length) {
+      <ol class="podium" aria-label="Pódio">
+        @for (p of runnersUp(); track p.position) {
+          <li>
+            <span class="place" [class.silver]="p.position === 2" [class.bronze]="p.position === 3">{{ p.position }}º</span>
+            <span class="driver">{{ p.driver }}</span>
+            @if (p.team) {
+              <span class="team">{{ p.team }}</span>
+            }
+          </li>
+        }
+      </ol>
+    }
+
+    @if (stats().length) {
+      <dl class="stats">
+        @for (s of stats(); track s.label) {
+          <div class="stat">
+            <dt class="label">{{ s.label }}</dt>
+            <dd>{{ s.value }}@if (s.detail) {<small>{{ s.detail }}</small>}</dd>
+          </div>
+        }
+      </dl>
+    }
+
+    @if (sourceLink(); as source) {
+      <app-source-credit [source]="source" />
+    } @else if (sourceName(); as name) {
+      <p class="credit">Fonte: {{ name }}</p>
+    }
+  </section>
+}

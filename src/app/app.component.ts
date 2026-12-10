@@ -8,6 +8,7 @@ import { OnInit } from '@angular/core';
 import { PrimeNG } from 'primeng/config';
 import { FooterComponent } from "./layout/footer/footer.component";
 import { SeoService } from "./core/services/seo.service";
+import { AppUpdateService } from "./core/services/app-update.service";
 
 @Component({
   selector: 'app-root',
@@ -19,11 +20,12 @@ import { SeoService } from "./core/services/seo.service";
 export class AppComponent {
   title = 'full_lap';
   
-  constructor(private primeng: PrimeNG, private analytics: AnalyticsService, private seo: SeoService) {}
+  constructor(private primeng: PrimeNG, private analytics: AnalyticsService, private seo: SeoService, private appUpdate: AppUpdateService) {}
 
   ngOnInit() {
     this.primeng.ripple.set(true);
     this.analytics.start();
     this.seo.watchRoutes();
+    this.appUpdate.start();
   }
 }

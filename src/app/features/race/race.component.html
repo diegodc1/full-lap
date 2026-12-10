@@ -42,6 +42,10 @@
           }
         </div>
 
+        @if (isRacePast && race.result; as result) {
+          <app-race-result [result]="result" />
+        }
+
         @if (showWeather) {
           <div class="panel fact">
             @if (weatherLoading) {
