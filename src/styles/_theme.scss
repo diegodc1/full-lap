@@ -110,6 +110,15 @@ $phone: 767px;
   text-transform: uppercase;
 }
 
+@mixin card-title {
+  @include label;
+  font-size: 1rem;
+  font-weight: 800;
+  color: $text;
+  padding-left: 0.6rem;
+  box-shadow: inset 3px 0 0 $accent;
+}
+
 @mixin focus-ring {
   outline: 2px solid $accent;
   outline-offset: 2px;

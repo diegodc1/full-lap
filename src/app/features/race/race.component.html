@@ -155,7 +155,7 @@
     </div>
 
     @if (race.circuit; as circuit) {
-      <app-circuit-panel [circuit]="circuit" [category]="race.category?.name" />
+      <app-circuit-panel [circuit]="circuit" [category]="race.category" />
     }
   </div>
 } @else {

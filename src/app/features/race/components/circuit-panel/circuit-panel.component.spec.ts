@@ -40,6 +40,7 @@ describe('CircuitPanelComponent', () => {
   });
 
   it('shows city with country, the lap record and the source', () => {
+    fixture.componentRef.setInput('category', { name: 'Fórmula 1', categoryShort: 'FORMULA1' });
     const el = render(FULL);
     expect(el.querySelector('.place')?.textContent).toContain('São Paulo, Brasil');
     expect(el.querySelector('app-lap-record .time')?.textContent).toBe('1:10.540');
@@ -60,6 +61,7 @@ describe('CircuitPanelComponent', () => {
   });
 
   it('hides empty values instead of leaving gaps', () => {
+    fixture.componentRef.setInput('category', { name: 'Fórmula 1' });
     const el = render({
       ...BASE, qtdCurves: null as unknown as number, pathImage: '', lapRecordTime: '1:10.540', lapRecordDriver: ' ',
       lapRecordYear: null, lapRecordCategory: 'Fórmula 1', infoUpdatedAt: '2026-12-08',
@@ -83,26 +85,41 @@ describe('CircuitPanelComponent', () => {
     expect(media?.nextElementSibling?.classList).toContain('details');
   });
 
-  it('shows the lap record of the race category when the circuit has one per category', () => {
-    fixture.componentRef.setInput('category', 'Stock Car');
+  it('shows the lap record and the winners of the race category only', () => {
+    fixture.componentRef.setInput('category', { name: 'Stock Car', categoryShort: 'STOCK_CAR' });
     const el = render({ ...FULL, lapRecords: [
       { category: 'Fórmula 1', time: '1:10.540' },
       { category: 'Stock Car', time: '1:19.002', driver: 'Gabriel', year: 2024 },
+    ], recentWinners: [
+      { year: 2024, category: 'Fórmula 1', driver: 'Max' },
+      { year: 2024, category: 'Stock Car Pro Series', driver: 'Gabriel' },
     ] });
     expect(el.querySelector('app-lap-record .time')?.textContent).toBe('1:19.002');
     expect(el.querySelector('app-lap-record .detail')?.textContent).toBe('Gabriel · 2024 · Stock Car');
+    expect(Array.from(el.querySelectorAll('app-recent-winners .driver')).map(d => d.textContent)).toEqual(['Gabriel']);
   });
 
-  it('shows no lap record when the race category has none at this circuit', () => {
-    fixture.componentRef.setInput('category', 'Porsche Cup');
-    const el = render({ ...FULL, lapRecords: [{ category: 'Stock Car', time: '1:19.002' }] });
+  it('shows neither record nor winners when the race category has none at this circuit', () => {
+    fixture.componentRef.setInput('category', { name: 'Porsche Cup', categoryShort: 'PORSCHE_CUP' });
+    const el = render({ ...FULL, lapRecords: [{ category: 'Stock Car', time: '1:19.002' }],
+      recentWinners: [{ year: 2024, category: 'Stock Car', driver: 'Gabriel' }] });
     expect(el.querySelector('app-lap-record')).toBeNull();
+    expect(el.querySelector('app-recent-winners')).toBeNull();
+    expect(el.querySelectorAll('.stats > div').length).toBe(3);
   });
 
-  it('matches the race category to a record written another way', () => {
-    fixture.componentRef.setInput('category', 'Fórmula 1');
-    const el = render({ ...FULL, lapRecords: [{ category: 'F1', time: '1:10.540' }] });
+  it('matches the race category to results written another way', () => {
+    fixture.componentRef.setInput('category', { name: 'Fórmula 1', categoryShort: 'FORMULA1' });
+    const el = render({ ...FULL, lapRecords: [{ category: 'F1', time: '1:10.540' }],
+      recentWinners: [{ year: 2025, category: 'Formula One', driver: 'Lando Norris' }] });
     expect(el.querySelector('app-lap-record .time')?.textContent).toBe('1:10.540');
+    expect(el.querySelector('app-recent-winners .driver')?.textContent).toBe('Lando Norris');
+  });
+
+  it('puts the images on the left and the facts on the right on the race page', () => {
+    const el = render(FULL);
+    expect(el.querySelector('.circuit')?.classList).toContain('on-race');
+    expect(Array.from(el.querySelector('.content')?.children ?? []).map(c => c.className)).toEqual(['media', 'details']);
   });
 
   it('names the circuit by its short name when there is no full name', () => {

@@ -1,7 +1,7 @@
 @if (hasContent()) {
-  <section class="panel circuit" [attr.aria-labelledby]="headingId">
+  <section class="panel circuit" [class.on-race]="!onCircuitPage()" [attr.aria-labelledby]="headingId">
     @if (onCircuitPage()) {
-      <h2 class="fact-label" [id]="headingId">Sobre o traçado</h2>
+      <h2 class="card-title" [id]="headingId">Sobre o traçado</h2>
     } @else {
       <div class="top">
         <span class="fact-label">Circuito</span>
@@ -19,46 +19,53 @@
       </div>
     }
 
-    @if (photo() || imageUrl()) {
-      <div class="media">
-        @if (photo(); as p) {
-          <figure class="photo">
-            <img [src]="p.src" alt="Foto do circuito {{ title() }}" loading="lazy" (error)="hidePhoto()" />
-            <figcaption><app-image-credit [credit]="p" label="Foto" /></figcaption>
-          </figure>
-        }
+    <div class="content">
+      @if (photo() || imageUrl()) {
+        <div class="media">
+          @if (photo(); as p) {
+            <figure class="photo">
+              <img [src]="p.src" alt="Foto do circuito {{ title() }}" loading="lazy" (error)="hidePhoto()" />
+              <figcaption><app-image-credit [credit]="p" label="Foto" /></figcaption>
+            </figure>
+          }
 
-        @if (imageUrl(); as src) {
-          <figure class="layout">
-            <div class="track">
-              <img [src]="src" alt="Traçado do circuito {{ title() }}" loading="lazy" (error)="layoutFailed()" />
-            </div>
-            @if (layoutCredit(); as c) {
-              <figcaption><app-image-credit [credit]="c" label="Traçado" /></figcaption>
-            }
-          </figure>
-        }
-      </div>
-    }
-
-    @if (stats().length || record()) {
-      <div class="details">
-        @if (stats().length) {
-          <div class="facts">
-            <span class="fact-label">Informações do Circuito</span>
-            <div class="stats">
-              @for (stat of stats(); track stat.label) {
-                <div><strong>{{ stat.value }}</strong><span>{{ stat.label }}</span></div>
+          @if (imageUrl(); as src) {
+            <figure class="layout">
+              <div class="track">
+                <img [src]="src" alt="Traçado do circuito {{ title() }}" loading="lazy" (error)="layoutFailed()" />
+              </div>
+              @if (layoutCredit(); as c) {
+                <figcaption><app-image-credit [credit]="c" label="Traçado" /></figcaption>
               }
-            </div>
-          </div>
-        }
+            </figure>
+          }
+        </div>
+      }
 
-        @if (record(); as r) {
-          <app-lap-record [record]="r" />
-        }
-      </div>
-    }
+      @if (stats().length || results()) {
+        <div class="details">
+          @if (stats().length) {
+            <div class="facts">
+              <span class="fact-label">Informações do Circuito</span>
+              <div class="stats">
+                @for (stat of stats(); track stat.label) {
+                  <div><strong>{{ stat.value }}</strong><span>{{ stat.label }}</span></div>
+                }
+              </div>
+            </div>
+          }
+
+          @if (results(); as r) {
+            @if (r.record; as record) {
+              <app-lap-record [record]="record" />
+            }
+            @if (r.winners.length) {
+              <app-recent-winners [winners]="r.winners" />
+            }
+          }
+        </div>
+      }
+    </div>
 
     @if (source() || updatedAt()) {
       <footer class="foot">
