@@ -26,6 +26,7 @@ export class CardRaceWeekComponent {
   @Input({ alias: 'cardRaceWeekDay', required: true }) cardRaceWeekDay = '';
   @Input({ alias: 'cardImagePath', required: true }) cardImageCategory = '';
   @Input() cardCategoryImageUrl: string | null | undefined = null;
+  @Input() cardCategoryColor: string | null | undefined = null;
   @Input({ alias: 'cardCountryFlagCode', required: true }) cardCountryFlagCode = '';
 
   readonly genericImage = GENERIC_CATEGORY_IMAGE;

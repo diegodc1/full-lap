@@ -50,6 +50,13 @@ describe('CircuitResultsComponent', () => {
     expect(drivers()).toEqual(['Max', 'Lewis']);
   });
 
+  it('shows a short note instead of tabs when no category has a record or winners', () => {
+    render({ lapRecords: [], recentWinners: [] });
+    expect(tabs().length).toBe(0);
+    expect(el().querySelector('[role="tabpanel"]')).toBeNull();
+    expect(el().querySelector('.no-data')?.textContent).toContain('Ainda não temos recorde nem vencedores deste circuito');
+  });
+
   it('works with only the old fields', () => {
     render({ lapRecordTime: '1:10.540', lapRecordCategory: 'Fórmula 1', recentWinners: [{ year: 2024, category: 'Fórmula 1', driver: 'Max' }] });
     expect(tabs().length).toBe(1);
