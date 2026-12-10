@@ -27,6 +27,10 @@
     background: linear-gradient(90deg, fl.fade(fl.$surface, 94%), fl.fade(fl.$surface, 72%));
   }
 
+  &.with-color {
+    box-shadow: inset 4px 0 0 var(--category-color), inset 0 0 0 1px fl.$border;
+  }
+
   &:hover {
     transform: translateY(-2px);
   }

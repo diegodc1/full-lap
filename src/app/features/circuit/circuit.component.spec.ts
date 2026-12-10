@@ -111,6 +111,7 @@ describe('CircuitComponent', () => {
     expect(el().querySelector('figcaption')).toBeNull();
     expect(el().querySelector('.hero-tags')).toBeNull();
     expect(el().querySelector('app-circuit-panel .panel')).toBeNull();
+    expect(el().querySelector('app-circuit-results .no-data')).not.toBeNull();
     expect(el().querySelector('.races')).toBeNull();
   });
 
@@ -122,12 +123,17 @@ describe('CircuitComponent', () => {
     expect(el().querySelector('.cover figcaption')).toBeNull();
   });
 
-  it('lists the upcoming races with a link to each one', () => {
-    answer(CIRCUIT, [race(), race({ id: 'e2', slug: null as unknown as string })]);
-    const cards = el().querySelectorAll<HTMLAnchorElement>('.races a.race-card');
+  it('lists the upcoming races with date, category colour and a link to each one', () => {
+    const f1 = { name: 'Fórmula 1', categoryShort: 'f1', color: '#E10600' };
+    answer(CIRCUIT, [race({ category: f1 } as Partial<RaceWeekEventRes>), race({ id: 'e2', slug: null as unknown as string })]);
+    const cards = el().querySelectorAll<HTMLAnchorElement>('.races .race-grid a.race-card');
+    expect(el().querySelector('.races h2')?.textContent).toContain('Próximas corridas');
     expect(cards.length).toBe(1);
     expect(cards[0].getAttribute('href')).toBe('/race/gp-sao-paulo-2027');
     expect(cards[0].textContent).toContain('GP de São Paulo');
+    expect(cards[0].textContent).toContain('Fórmula 1');
+    expect(cards[0].querySelector('.tags')?.textContent).toMatch(/07 \S+/);
+    expect(cards[0].style.getPropertyValue('--category-color')).toBe('#E10600');
   });
 
   it('hides the upcoming races when there are none or they fail', () => {
@@ -160,9 +166,11 @@ describe('CircuitComponent', () => {
     expect(el().querySelector('.winners tbody')?.textContent).toContain('Max Verstappen');
   });
 
-  it('shows no curiosities, records or winners section when the API sends none', () => {
+  it('keeps the records and winners card beside the layout with a short note when the API sends none', () => {
     answer({ ...CIRCUIT, curiosities: [], recentWinners: undefined });
-    expect(el().querySelector('app-circuit-results')).toBeNull();
+    const columns = el().querySelector('.columns')!;
+    expect(columns.lastElementChild?.tagName).toBe('APP-CIRCUIT-RESULTS');
+    expect(columns.querySelector('app-circuit-results .no-data')?.textContent).toContain('Ainda não temos recorde');
     expect(el().querySelector('.curiosities')).toBeNull();
     expect(el().querySelector('.winners')).toBeNull();
     expect(el().querySelector('.extra')).toBeNull();

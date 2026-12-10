@@ -45,4 +45,13 @@ describe('CardRaceWeekComponent', () => {
     expect(el.querySelector('.flag')?.getAttribute('src')).toBe('https://flagcdn.com/w40/br.png');
     expect(el.querySelector('.meta')?.textContent).toContain('14:00 (horário de Brasília)');
   });
+
+  it('marks the card with the category colour only when there is one', () => {
+    const card = (): HTMLElement => fixture.nativeElement.querySelector('.race-card');
+    expect(card().classList).not.toContain('with-color');
+    fixture.componentRef.setInput('cardCategoryColor', '#E10600');
+    fixture.detectChanges();
+    expect(card().classList).toContain('with-color');
+    expect(card().style.getPropertyValue('--category-color')).toBe('#E10600');
+  });
 });
