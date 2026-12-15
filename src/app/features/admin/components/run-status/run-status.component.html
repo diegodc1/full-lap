@@ -1,0 +1,19 @@
+@if (running()) {
+  <span class="running" role="status"><span class="pulse" aria-hidden="true"></span>Rodando agora</span>
+}
+@if (finished(); as last) {
+  <div class="last" [title]="last.summary">
+    <p-tag [value]="statusLabel()" [severity]="severity()" />
+    <span class="when">{{ when() }}</span>
+  </div>
+  @if (detailed()) {
+    @if (details()) {
+      <span class="details">{{ details() }}</span>
+    }
+    @if (last.summary) {
+      <span class="summary" [title]="last.summary">{{ last.summary }}</span>
+    }
+  }
+} @else if (!running()) {
+  <span class="never">Nunca rodou</span>
+}

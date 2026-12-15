@@ -8,6 +8,8 @@ export interface AutomationJobInfo {
   schedule: string;
   globallyEnabled: boolean;
   perCategory: boolean;
+  running?: boolean;
+  lastRun?: LastRun | null;
 }
 
 export interface AutomationRun {
@@ -33,7 +35,9 @@ export interface Page<T> {
 
 export interface LastRun {
   status: AutomationStatus;
+  trigger?: AutomationTrigger;
   startedAt: string;
+  finishedAt?: string | null;
   summary: string;
 }
 
@@ -43,6 +47,7 @@ export interface CategoryFunction {
   enabled: boolean;
   source: string | null;
   lastRun: LastRun | null;
+  running?: boolean;
 }
 
 export interface CategoryAutomations {
@@ -81,9 +86,24 @@ export const TRIGGER_LABELS: Record<AutomationTrigger, string> = {
 const WHEN = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short', timeZone: 'America/Sao_Paulo' });
 
 /** The API may send a time without zone; those are Brasília (UTC-3, no daylight saving since 2019). */
-export function brasiliaTime(value: string | null | undefined): string {
-  if (!value) return '';
+function parseTime(value: string | null | undefined): Date | null {
+  if (!value) return null;
   const zoned = /(Z|[+-]\d\d:?\d\d)$/i.test(value);
   const date = new Date(zoned ? value : `${value}-03:00`);
-  return Number.isNaN(date.getTime()) ? '' : WHEN.format(date);
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+
+export function brasiliaTime(value: string | null | undefined): string {
+  const date = parseTime(value);
+  return date ? WHEN.format(date) : '';
+}
+
+export function runDuration(startedAt: string, finishedAt: string | null | undefined): string {
+  const start = parseTime(startedAt);
+  const end = parseTime(finishedAt);
+  if (!start || !end || end < start) return '';
+  const seconds = Math.round((end.getTime() - start.getTime()) / 1000);
+  if (seconds < 60) return `${seconds} s`;
+  const minutes = Math.floor(seconds / 60);
+  return seconds % 60 ? `${minutes} min ${seconds % 60} s` : `${minutes} min`;
 }

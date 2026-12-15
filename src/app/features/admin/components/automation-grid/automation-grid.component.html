@@ -1,6 +1,6 @@
 <ul class="jobs">
   @for (job of jobs(); track job.job) {
-    <li class="job" [class.off]="!job.globallyEnabled">
+    <li class="job" [class.off]="!job.globallyEnabled" [class.busy]="job.running">
       <div class="job-text">
         <strong>{{ job.label }}</strong>
         <span class="schedule"><i class="pi pi-clock" aria-hidden="true"></i>{{ job.schedule }}</span>
@@ -8,9 +8,10 @@
           <span class="server-off"><i class="pi pi-power-off" aria-hidden="true"></i>Desligada no servidor</span>
         }
       </div>
-      <button type="button" class="run" [disabled]="isRunning(job.job, null)" (click)="runNow(job.job)"
+      <app-run-status [lastRun]="job.lastRun" [running]="!!job.running" [detailed]="true" />
+      <button type="button" class="run" [disabled]="isStarting(job.job, null) || job.running" (click)="runNow(job.job)"
         [attr.aria-label]="'Rodar agora: ' + job.label + (job.perCategory ? ', todas as categorias' : '')">
-        <i [class]="isRunning(job.job, null) ? 'pi pi-spin pi-spinner' : 'pi pi-play'" aria-hidden="true"></i>Rodar agora
+        <i [class]="isStarting(job.job, null) ? 'pi pi-spin pi-spinner' : 'pi pi-play'" aria-hidden="true"></i>Rodar agora
       </button>
     </li>
   }
@@ -44,24 +45,17 @@
                 } @else {
                   <div class="fn" [class.disabled]="!fn!.enabled">
                     @if (fn!.source) {
-                      <span class="source">{{ fn!.source }}</span>
+                      <span class="source" [title]="fn!.source">{{ fn!.source }}</span>
                     }
-                    @if (fn!.lastRun; as last) {
-                      <span class="last" [title]="last.summary">
-                        <p-tag [value]="statusLabel(fn!)" [severity]="severity(fn!)" />
-                        <span class="when">{{ when(last.startedAt) }}</span>
-                      </span>
-                    } @else {
-                      <span class="last never">Nunca rodou</span>
-                    }
+                    <app-run-status class="status" [lastRun]="fn!.lastRun" [running]="!!fn!.running" />
                     <div class="controls">
                       <p-toggleswitch [ngModel]="fn!.enabled" (ngModelChange)="toggle(row, col.job, $event)"
                         [disabled]="isSaving(col.job, row.category)"
                         [ariaLabel]="col.label + ' em ' + row.categoryName" />
-                      <button type="button" class="run-cell" [disabled]="isRunning(col.job, row.category)"
+                      <button type="button" class="run-cell" [disabled]="isStarting(col.job, row.category) || fn!.running"
                         (click)="runNow(col.job, row.category)" [attr.aria-label]="'Rodar agora: ' + col.label + ' em ' + row.categoryName"
                         title="Rodar agora">
-                        <i [class]="isRunning(col.job, row.category) ? 'pi pi-spin pi-spinner' : 'pi pi-play'" aria-hidden="true"></i>
+                        <i [class]="isStarting(col.job, row.category) ? 'pi pi-spin pi-spinner' : 'pi pi-play'" aria-hidden="true"></i>
                       </button>
                     </div>
                   </div>
