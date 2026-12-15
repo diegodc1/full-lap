@@ -92,6 +92,12 @@ Só use fontes com licença que permita uso comercial:
 - Proibido: Jolpica/Ergast (CC BY-NC-SA, não comercial) , racingcalendar.net (os termos proíbem cópia) e instagram.com (os termos proíbem coleta automatizada).
 - Mostre a fonte ao exibir dado de terceiros (componentes `source-credit` e `image-credit`).
 
+## Skills de agente
+
+- As skills ficam em `.agents/skills/<nome>/SKILL.md`, no formato aberto de skills. Há uma cópia em `.claude/skills/` para o Claude Code.
+- Antes de trabalhar numa área coberta por uma skill, leia o `SKILL.md` dela e siga as orientações, a menos que este arquivo ou o código já digam outra coisa.
+- As skills são instaladas e atualizadas pelo CLI `npx skills`, e o `skills-lock.json` registra a origem e a versão de cada uma. Não edite os arquivos das skills à mão. Ao atualizar uma skill, atualize as duas pastas e mantenha cópias reais, não atalhos.
+
 ## Commits e PRs
 
 - Mensagens no formato Conventional Commits, em pt-BR: `tipo(escopo): descrição` (ex.: `feat(corrida): ...`, `fix(admin): ...`, `docs: ...`).
