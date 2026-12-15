@@ -1,0 +1,38 @@
+<div class="page">
+  <app-page-header title="Automações"
+    text="O que a API faz sozinha: cada execução, e em quais categorias cada automação está ligada. Horários de Brasília.">
+    <button type="button" class="refresh" [disabled]="loading()" (click)="refresh()">
+      <i [class]="loading() ? 'pi pi-spin pi-spinner' : 'pi pi-refresh'" aria-hidden="true"></i>Atualizar
+    </button>
+  </app-page-header>
+
+  <div class="tabs" role="tablist" aria-label="Visões das automações">
+    <button type="button" role="tab" id="tab-runs" class="chip" aria-controls="panel-runs"
+      [attr.aria-selected]="tab() === 'runs'" (click)="tab.set('runs')">
+      <i class="pi pi-history" aria-hidden="true"></i>Execuções
+    </button>
+    <button type="button" role="tab" id="tab-categories" class="chip" aria-controls="panel-categories"
+      [attr.aria-selected]="tab() === 'categories'" (click)="tab.set('categories')">
+      <i class="pi pi-th-large" aria-hidden="true"></i>Por categoria
+    </button>
+  </div>
+
+  @if (error()) {
+    <app-empty-state icon="pi pi-exclamation-triangle" title="Não foi possível ler as automações" [text]="error()!">
+      <button type="button" class="refresh" (click)="load()">Tentar de novo</button>
+    </app-empty-state>
+  } @else if (loading() && jobs().length === 0) {
+    <div class="d-flex flex-column gap-2" aria-busy="true" aria-label="Carregando automações">
+      @for (i of [1, 2, 3, 4]; track i) {
+        <p-skeleton height="3rem" borderRadius="14px" />
+      }
+    </div>
+  } @else {
+    <section role="tabpanel" id="panel-runs" aria-labelledby="tab-runs" [hidden]="tab() !== 'runs'">
+      <app-automation-runs [jobs]="jobs()" [categories]="categoryOptions()" />
+    </section>
+    <section role="tabpanel" id="panel-categories" aria-labelledby="tab-categories" [hidden]="tab() !== 'categories'">
+      <app-automation-grid [jobs]="jobs()" [(rows)]="rows" />
+    </section>
+  }
+</div>

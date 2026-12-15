@@ -11,3 +11,17 @@ export function runError(status: number): string {
       return 'A busca falhou. Tente de novo.';
   }
 }
+
+/** The same failures, worded for the automations page. */
+export function automationError(status: number): string {
+  switch (status) {
+    case 400:
+      return 'Essa automação não vale para esta categoria.';
+    case 409:
+      return 'Essa automação já está rodando. Espere ela terminar.';
+    case 0:
+      return runError(status);
+    default:
+      return 'Não deu certo. Tente de novo.';
+  }
+}

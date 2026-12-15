@@ -1,0 +1,89 @@
+<div class="filters">
+  <p-select [options]="jobOptions()" optionLabel="label" optionValue="value" [ngModel]="filter().job"
+    (ngModelChange)="refine({ job: $event })" placeholder="Todas as automações" [showClear]="true"
+    ariaLabel="Filtrar por automação" />
+  <p-select [options]="categories()" optionLabel="label" optionValue="value" [ngModel]="filter().category"
+    (ngModelChange)="refine({ category: $event })" placeholder="Todas as categorias" [showClear]="true" [filter]="true"
+    ariaLabel="Filtrar por categoria" />
+  <label class="only-errors">
+    <p-checkbox [binary]="true" [ngModel]="filter().onlyErrors" (ngModelChange)="refine({ onlyErrors: $event })"
+      inputId="only-errors" />
+    Só erros
+  </label>
+</div>
+
+@if (loading() && !page()) {
+  <div class="d-flex flex-column gap-2" aria-busy="true" aria-label="Carregando execuções">
+    @for (i of [1, 2, 3, 4, 5]; track i) {
+      <p-skeleton height="3rem" borderRadius="14px" />
+    }
+  </div>
+} @else if (error()) {
+  <app-empty-state icon="pi pi-exclamation-triangle" title="Não foi possível ler as execuções" [text]="error()!">
+    <button type="button" class="retry" (click)="load()">Tentar de novo</button>
+  </app-empty-state>
+} @else if (runs().length === 0) {
+  <app-empty-state icon="pi pi-history" title="Nenhuma execução" text="Nada rodou com esses filtros." />
+} @else {
+  <div class="table-wrap" [attr.aria-busy]="loading()">
+    <table class="runs">
+      <thead>
+        <tr>
+          <th scope="col">Data e hora</th>
+          <th scope="col">Automação</th>
+          <th scope="col">Categoria</th>
+          <th scope="col">Gatilho</th>
+          <th scope="col">Status</th>
+          <th scope="col">Resumo</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (run of runs(); track run.id) {
+          <tr tabindex="0" [attr.aria-label]="'Ver detalhes da execução de ' + when(run.startedAt)"
+            (click)="open(run)" (keydown.enter)="open(run)">
+            <td data-label="Data e hora">{{ when(run.startedAt) }}</td>
+            <td data-label="Automação">{{ jobLabel(run.job) }}</td>
+            <td data-label="Categoria">{{ run.categoryName ?? run.category ?? 'Todas' }}</td>
+            <td data-label="Gatilho">{{ triggerLabel(run) }}</td>
+            <td data-label="Status"><p-tag [value]="statusLabel(run)" [severity]="severity(run)" /></td>
+            <td data-label="Resumo" class="summary">{{ run.summary }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <nav class="pager" aria-label="Páginas de execuções">
+    <button type="button" class="page-btn" [disabled]="filter().page === 0 || loading()" (click)="goTo(filter().page - 1)">
+      <i class="pi pi-chevron-left" aria-hidden="true"></i>Anteriores
+    </button>
+    <span>Página {{ filter().page + 1 }} de {{ totalPages() }} · {{ page()?.totalElements }} execuções</span>
+    <button type="button" class="page-btn" [disabled]="filter().page + 1 >= totalPages() || loading()" (click)="goTo(filter().page + 1)">
+      Próximas<i class="pi pi-chevron-right" aria-hidden="true"></i>
+    </button>
+  </nav>
+}
+
+<p-dialog [visible]="!!opened()" (visibleChange)="!$event && opened.set(null)" [modal]="true" [dismissableMask]="true"
+  [header]="opened() ? jobLabel(opened()!.job) : ''" [style]="{ width: 'min(40rem, 95vw)' }">
+  @if (opened(); as run) {
+    <dl class="detail">
+      <dt>Status</dt>
+      <dd><p-tag [value]="statusLabel(run)" [severity]="severity(run)" /></dd>
+      <dt>Categoria</dt>
+      <dd>{{ run.categoryName ?? run.category ?? 'Todas' }}</dd>
+      <dt>Gatilho</dt>
+      <dd>{{ triggerLabel(run) }}</dd>
+      <dt>Início</dt>
+      <dd>{{ when(run.startedAt) }}</dd>
+      <dt>Fim</dt>
+      <dd>{{ when(run.finishedAt) || 'Ainda rodando' }}</dd>
+      <dt>Resumo</dt>
+      <dd>{{ run.summary }}</dd>
+    </dl>
+    @if (run.errorDetail) {
+      <h3 class="error-title">Erro</h3>
+      <pre class="error-detail">{{ run.errorDetail }}</pre>
+    }
+  }
+</p-dialog>
