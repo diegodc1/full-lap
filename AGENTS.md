@@ -80,7 +80,7 @@ public/               estáticos (theme-init.js, manifest, ícones)
 
 - Nunca commite nem imprima segredos (chaves, tokens, senhas). Cite variáveis de ambiente só pelo nome.
 - Variáveis das funções (configuradas na Vercel): `GEMINI_API_KEY`, `GEMINI_PROXY_SECRET`, `SITE_URL`, `SEO_API_URL`.
-- Nunca chame a API do Gemini direto do navegador; use o proxy `api/gemini.ts`.
+- O navegador nunca chama o Gemini, nem pelo proxy: `api/gemini.ts` é um proxy servidor-a-servidor usado pela API com o header `X-Proxy-Secret`. Esse segredo nunca vai para o front-end.
 - Nunca apague nem sobrescreva dado de produção. O `environment.ts` aponta para a API de produção: cuidado ao testar ações do `/admin` localmente.
 - Dado editado pelo admin tem prioridade sobre dado automático; uma importação ou automação não pode sobrescrevê-lo.
 
@@ -89,7 +89,7 @@ public/               estáticos (theme-init.js, manifest, ícones)
 Só use fontes com licença que permita uso comercial:
 
 - Permitido: Wikidata (CC0) e `sportstimes/f1` (MIT).
-- Proibido: Jolpica/Ergast (CC BY-NC-SA, não comercial) e racingcalendar.net (os termos proíbem cópia).
+- Proibido: Jolpica/Ergast (CC BY-NC-SA, não comercial) , racingcalendar.net (os termos proíbem cópia) e instagram.com (os termos proíbem coleta automatizada).
 - Mostre a fonte ao exibir dado de terceiros (componentes `source-credit` e `image-credit`).
 
 ## Commits e PRs
