@@ -116,11 +116,43 @@ describe('StandingsSearchDialogComponent', () => {
     fixture.detectChanges();
 
     expect(dialog.runs().map(r => r.state)).toEqual(['failed', 'done']);
-    expect(page().textContent).toContain('A leitura falhou. Tente de novo.');
+    expect(page().textContent).toContain('A busca falhou. Tente de novo.');
     expect(finished).toHaveBeenCalledOnceWith(jasmine.objectContaining({
       proposalsCreated: 1,
-      warnings: ['Fórmula 1: A leitura falhou. Tente de novo.', 'aviso'],
+      warnings: ['Fórmula 1: A busca falhou. Tente de novo.', 'aviso'],
     }));
+  });
+
+  it('says why a category failed, with the same messages as the calendar search', () => {
+    api.run.and.returnValues(
+      throwError(() => new HttpErrorResponse({ status: 409 })),
+      throwError(() => new HttpErrorResponse({ status: 0 })),
+    );
+    openDialog();
+    dialog.start();
+    fixture.detectChanges();
+
+    expect(dialog.runs().map(r => r.error)).toEqual([
+      'Já existe uma busca em andamento. Espere ela terminar.',
+      'Sem conexão com a API.',
+    ]);
+  });
+
+  it('stops reading the next categories when the page is left', () => {
+    const finished = jasmine.createSpy('finished');
+    dialog.finished.subscribe(finished);
+    const f1 = new Subject<StandingsRunResult>();
+    api.run.and.returnValue(f1);
+    openDialog();
+    dialog.start();
+
+    fixture.destroy();
+    f1.next(result());
+    f1.complete();
+
+    expect(api.run).toHaveBeenCalledTimes(1);
+    expect(f1.observed).toBeFalse();
+    expect(finished).not.toHaveBeenCalled();
   });
 
   it('offers a retry when the categories cannot be loaded', () => {

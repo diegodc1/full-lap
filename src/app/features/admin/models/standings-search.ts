@@ -84,17 +84,6 @@ export function mergeRuns(runs: CategoryRun[]): StandingsRunResult {
 export const runWarnings = (runs: CategoryRun[]): ImportRunWarning[] =>
   runs.flatMap(run => (run.result?.warnings ?? []).map(message => ({ category: run.category, source: '', message })));
 
-export function runError(status: number): string {
-  switch (status) {
-    case 0:
-      return 'Sem conexão com a API.';
-    case 400:
-      return 'A busca não aceitou esta categoria ou este ano.';
-    default:
-      return 'A leitura falhou. Tente de novo.';
-  }
-}
-
 function toOption(reader: StandingsReader): CategoryOption {
   const status = readerStatus(reader);
   return {

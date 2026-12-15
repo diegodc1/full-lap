@@ -24,6 +24,7 @@ const CATEGORY_LABELS: Record<string, string> = {
   NASCAR_BRASIL: 'Nascar Brasil',
   PORSCHE_CUP: 'Porsche Cup',
   COPA_TRUCK: 'Copa Truck',
+  WEC: 'WEC',
 };
 
 const apiLabels = signal<Record<string, string>>({});

@@ -1,4 +1,5 @@
-import { Component, computed, inject, model, output, signal } from '@angular/core';
+import { Component, computed, DestroyRef, inject, model, output, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { catchError, concatMap, defer, EMPTY, finalize, from, tap } from 'rxjs';
@@ -16,12 +17,12 @@ import {
   mergeRuns,
   READER_STATUS_LABELS,
   rememberOptionLabels,
-  runError,
   runRequest,
   runWarnings,
   standingsYears,
   waitingRun,
 } from '../../models/standings-search';
+import { runError } from '../../models/run-error';
 import { runSummary } from '../../models/standings-review';
 import { StandingsRunResult } from '../../models/standings.model';
 import { AdminStandingsService } from '../../services/admin-standings.service';
@@ -44,6 +45,7 @@ const RUN_ICONS: Record<CategoryRun['state'], string> = {
 })
 export class StandingsSearchDialogComponent {
   private readonly api = inject(AdminStandingsService);
+  private readonly destroyRef = inject(DestroyRef);
   private touched = false;
 
   readonly visible = model(false);
@@ -96,7 +98,11 @@ export class StandingsSearchDialogComponent {
     const year = this.year();
     this.runs.set(picked.map(waitingRun));
     from(picked)
-      .pipe(concatMap(o => this.readOne(o.category, year)), finalize(() => this.finished.emit(mergeRuns(this.runs()))))
+      .pipe(
+        concatMap(o => this.readOne(o.category, year)),
+        tap({ complete: () => this.finished.emit(mergeRuns(this.runs())) }),
+        takeUntilDestroyed(this.destroyRef),
+      )
       .subscribe();
   }
 

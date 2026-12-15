@@ -26,6 +26,10 @@ describe('standings-search', () => {
     expect(categoryOptions([reader({ category: 'TURISMO_NACIONAL' })])[0].label).toBe('Turismo Nacional');
   });
 
+  it('names WEC from the shared category labels, not from its key', () => {
+    expect(categoryOptions([reader({ category: 'WEC' })])[0].label).toBe('WEC');
+  });
+
   it('lists the seasons from this year back', () => {
     const years = standingsYears(new Date(2026, 11, 8));
     expect(years[0]).toBe(2026);

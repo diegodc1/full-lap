@@ -10,6 +10,7 @@ import { TagModule } from 'primeng/tag';
 import { Selection, toggled, withAll } from '../../dashboard/selection';
 import { ImportCategory, ImportRun, LockedCategoryInfo } from '../../models/import.model';
 import { categoryLabel, RUN_STATUS_LABELS } from '../../models/import-labels';
+import { runError } from '../../models/run-error';
 import {
   categorySources,
   extractLockedCategories,
@@ -189,18 +190,5 @@ export class SearchDialogComponent {
     this.confirmingExtra.set([]);
     this.result.set(run);
     this.finished.emit(run);
-  }
-}
-
-function runError(status: number): string {
-  switch (status) {
-    case 0:
-      return 'Sem conexão com a API.';
-    case 400:
-      return 'A busca não foi aceita para essas opções.';
-    case 409:
-      return 'Já existe uma busca em andamento. Espere ela terminar.';
-    default:
-      return 'A busca falhou. Tente de novo.';
   }
 }
