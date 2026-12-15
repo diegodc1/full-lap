@@ -1,0 +1,42 @@
+@use 'admin' as fl;
+
+:host { display: flex; flex-direction: column; gap: 1rem; }
+
+.filters { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
+.filters p-select { min-width: 14rem; }
+.only-errors { display: inline-flex; align-items: center; gap: 0.5rem; color: fl.$text-soft; cursor: pointer; }
+
+.table-wrap { @include fl.card; overflow: hidden; }
+.table-wrap[aria-busy='true'] { opacity: 0.6; }
+.runs { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+.runs th { @include fl.label; padding: 0.85rem 1rem; color: fl.$muted; text-align: left; background: fl.$raised; }
+.runs td { padding: 0.75rem 1rem; color: fl.$text; vertical-align: middle; box-shadow: inset 0 1px 0 fl.$border; }
+.runs tbody tr { cursor: pointer; @include fl.focus-ring; }
+.runs tbody tr:hover { background: fl.fade(fl.$accent, 8%); }
+.runs td:first-child { white-space: nowrap; color: fl.$text-soft; }
+.summary { color: fl.$text-soft; }
+
+.pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; color: fl.$muted; font-size: 0.9rem; }
+.page-btn, .retry { @include fl.pill(fl.$accent); min-height: 2.5rem; }
+
+.detail { display: grid; grid-template-columns: 7rem 1fr; gap: 0.5rem 1rem; margin: 0; }
+.detail dt { @include fl.label; color: fl.$muted; align-self: center; }
+.detail dd { margin: 0; color: fl.$text; overflow-wrap: anywhere; }
+.error-title { margin: 1.25rem 0 0.5rem; font-size: 1rem; font-weight: 800; color: fl.$danger; }
+.error-detail { margin: 0; padding: 0.85rem 1rem; max-height: 50vh; overflow: auto; border-radius: fl.$radius-md;
+  background: fl.$quiet; color: fl.$text; font-size: 0.8rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+@media (max-width: 720px) {
+  .filters p-select { flex: 1 1 100%; min-width: 0; }
+  .runs thead { display: none; }
+  .runs tr { display: grid; grid-template-columns: 1fr auto; gap: 0.25rem 0.75rem; padding: 0.85rem 1rem; box-shadow: inset 0 1px 0 fl.$border; }
+  .runs td { display: block; padding: 0; box-shadow: none; }
+  .runs td[data-label='Status'] { grid-row: 1; grid-column: 2; }
+  .runs td[data-label='Data e hora'] { grid-row: 1; grid-column: 1; }
+  .runs td[data-label='Gatilho'] { display: none; }
+  .runs td.summary { grid-column: 1 / -1; }
+  .pager { justify-content: center; }
+  .pager span { order: -1; width: 100%; text-align: center; }
+}
+
+i { color: inherit; }

@@ -1,0 +1,14 @@
+@use 'admin' as fl;
+
+.page { display: flex; flex-direction: column; gap: 1rem; }
+.refresh { @include fl.pill(fl.$ink, true); color: #fff; }
+.tabs { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.chip { @include fl.pill(fl.$text-soft); min-height: 2.5rem; padding: 0 1rem; font-weight: 600; @include fl.edge; }
+.chip[aria-selected='true'] { background: fl.$ink; color: #fff; box-shadow: none; }
+
+@media (max-width: 640px) {
+  .refresh { width: 100%; }
+  .chip { flex: 1; }
+}
+
+i { color: inherit; }

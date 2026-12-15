@@ -69,6 +69,10 @@ export const ADMIN_ROUTES: Routes = [
           import('./pages/events/event-sessions-page.component').then(m => m.EventSessionsPageComponent),
       },
       {
+        path: 'automacoes',
+        loadComponent: () => import('./pages/automations/automations-page.component').then(m => m.AutomationsPageComponent),
+      },
+      {
         path: 'noticias',
         loadComponent: () => import('./pages/news/news-page.component').then(m => m.NewsPageComponent),
       },
