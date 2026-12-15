@@ -26,6 +26,7 @@
 .fn.disabled .source, .fn.disabled .last { opacity: 0.55; }
 .source { color: fl.$text-soft; }
 .last { display: inline-flex; align-items: center; gap: 0.4rem; color: fl.$muted; font-size: 0.8rem; }
+.last .when { white-space: nowrap; }
 .never { font-style: italic; }
 .controls { display: flex; align-items: center; gap: 0.6rem; }
 .run-cell { @include fl.pill(fl.$accent); min-height: 2rem; width: 2rem; padding: 0; font-size: 0.75rem; }

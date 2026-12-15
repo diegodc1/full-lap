@@ -49,7 +49,7 @@
                     @if (fn!.lastRun; as last) {
                       <span class="last" [title]="last.summary">
                         <p-tag [value]="statusLabel(fn!)" [severity]="severity(fn!)" />
-                        {{ when(last.startedAt) }}
+                        <span class="when">{{ when(last.startedAt) }}</span>
                       </span>
                     } @else {
                       <span class="last never">Nunca rodou</span>
