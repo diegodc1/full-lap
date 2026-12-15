@@ -1,6 +1,7 @@
 import { Component, computed, inject, OnInit, signal, viewChild } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { HttpErrorResponse } from '@angular/common/http';
-import { forkJoin, finalize } from 'rxjs';
+import { catchError, EMPTY, exhaustMap, filter, finalize, forkJoin, interval } from 'rxjs';
 import { SkeletonModule } from 'primeng/skeleton';
 import { AutomationGridComponent } from '../../components/automation-grid/automation-grid.component';
 import { AutomationRunsComponent } from '../../components/automation-runs/automation-runs.component';
@@ -11,6 +12,8 @@ import { automationError } from '../../models/run-error';
 import { AdminAutomationsService } from '../../services/admin-automations.service';
 
 type Tab = 'runs' | 'categories';
+
+export const RUNNING_REFRESH_MS = 10_000;
 
 /** What the API does on its own schedule: each run, and which categories each automation covers. */
 @Component({
@@ -31,6 +34,16 @@ export class AutomationsPageComponent implements OnInit {
   readonly error = signal<string | null>(null);
 
   readonly categoryOptions = computed(() => this.rows().map(r => ({ value: r.category, label: r.categoryName })));
+  readonly anyRunning = computed(() =>
+    this.jobs().some(j => j.running) || this.rows().some(r => r.functions.some(f => f.running)));
+
+  constructor() {
+    interval(RUNNING_REFRESH_MS).pipe(
+      filter(() => this.anyRunning()),
+      exhaustMap(() => this.fetch().pipe(catchError(() => EMPTY))),
+      takeUntilDestroyed(),
+    ).subscribe(state => this.applyRefresh(state));
+  }
 
   ngOnInit(): void {
     this.load();
@@ -39,7 +52,7 @@ export class AutomationsPageComponent implements OnInit {
   load(): void {
     this.loading.set(true);
     this.error.set(null);
-    forkJoin({ jobs: this.api.jobs(), rows: this.api.categories() })
+    this.fetch()
       .pipe(finalize(() => this.loading.set(false)))
       .subscribe({
         next: ({ jobs, rows }) => {
@@ -53,5 +66,16 @@ export class AutomationsPageComponent implements OnInit {
   refresh(): void {
     this.load();
     this.runsList()?.load();
+  }
+
+  private fetch() {
+    return forkJoin({ jobs: this.api.jobs(), rows: this.api.categories() });
+  }
+
+  /** Quiet refresh while something runs; once all is done the run list gets the new runs. */
+  private applyRefresh({ jobs, rows }: { jobs: AutomationJobInfo[]; rows: CategoryAutomations[] }): void {
+    this.jobs.set(jobs);
+    this.rows.set(rows);
+    if (!this.anyRunning()) this.runsList()?.load();
   }
 }

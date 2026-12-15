@@ -1,0 +1,21 @@
+@use 'admin' as fl;
+
+:host { display: flex; flex-direction: column; gap: 0.3rem; min-width: 0; font-size: 0.8rem; color: fl.$muted; }
+
+.last { display: flex; flex-direction: column; align-items: flex-start; gap: 0.25rem; }
+p-tag, .when, .running { white-space: nowrap; }
+.details { color: fl.$text-soft; }
+.summary { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.never { font-style: italic; }
+
+.running { display: inline-flex; align-items: center; gap: 0.45rem; color: fl.$accent; font-weight: 700; }
+.pulse { width: 0.55rem; height: 0.55rem; border-radius: 50%; background: fl.$accent; animation: pulse 1.2s ease-in-out infinite; }
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.35; transform: scale(0.7); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pulse { animation: none; }
+}

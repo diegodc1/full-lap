@@ -32,7 +32,7 @@
       <app-automation-runs [jobs]="jobs()" [categories]="categoryOptions()" />
     </section>
     <section role="tabpanel" id="panel-categories" aria-labelledby="tab-categories" [hidden]="tab() !== 'categories'">
-      <app-automation-grid [jobs]="jobs()" [(rows)]="rows" />
+      <app-automation-grid [(jobs)]="jobs" [(rows)]="rows" />
     </section>
   }
 </div>

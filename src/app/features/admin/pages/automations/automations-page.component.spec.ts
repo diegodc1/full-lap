@@ -1,20 +1,22 @@
-import { TestBed } from '@angular/core/testing';
+import { discardPeriodicTasks, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { MessageService } from 'primeng/api';
 import { environment } from '../../../../../environments/environment';
 import { JOBS, page, ROWS } from '../../testing/automations';
-import { AutomationsPageComponent } from './automations-page.component';
+import { AutomationsPageComponent, RUNNING_REFRESH_MS } from './automations-page.component';
 
 describe('AutomationsPageComponent', () => {
   let backend: HttpTestingController;
   const url = (path: string) => `${environment.apiUrl}/admin/automations${path}`;
 
-  const render = () => {
+  const RUNNING_JOBS = JOBS.map(j => (j.job === 'STANDINGS' ? { ...j, running: true } : j));
+
+  const render = (jobs = JOBS) => {
     const fixture = TestBed.createComponent(AutomationsPageComponent);
     fixture.detectChanges();
-    backend.expectOne(url('/jobs')).flush(JOBS);
+    backend.expectOne(url('/jobs')).flush(jobs);
     backend.expectOne(url('/categories')).flush(ROWS);
     fixture.detectChanges();
     backend.expectOne(r => r.url === url('/runs')).flush(page([]));
@@ -60,6 +62,40 @@ describe('AutomationsPageComponent', () => {
     backend.expectOne(r => r.url === url('/runs')).flush(page([]));
     expect(fixture.componentInstance.loading()).toBeFalse();
   });
+
+  it('does not refresh by itself when nothing is running', fakeAsync(() => {
+    render();
+    tick(RUNNING_REFRESH_MS * 2);
+    backend.expectNone(url('/jobs'));
+    discardPeriodicTasks();
+  }));
+
+  it('refreshes every 10 s while something runs, then reloads the runs once all is done', fakeAsync(() => {
+    const fixture = render(RUNNING_JOBS);
+    expect(fixture.componentInstance.anyRunning()).toBeTrue();
+
+    tick(RUNNING_REFRESH_MS);
+    backend.expectOne(url('/jobs')).flush(RUNNING_JOBS);
+    backend.expectOne(url('/categories')).flush(ROWS);
+    backend.expectNone(r => r.url === url('/runs'));
+
+    tick(RUNNING_REFRESH_MS);
+    backend.expectOne(url('/jobs')).flush(JOBS);
+    backend.expectOne(url('/categories')).flush(ROWS);
+    backend.expectOne(r => r.url === url('/runs')).flush(page([]));
+    expect(fixture.componentInstance.anyRunning()).toBeFalse();
+
+    tick(RUNNING_REFRESH_MS);
+    backend.expectNone(url('/jobs'));
+    discardPeriodicTasks();
+  }));
+
+  it('stops refreshing when the page is left', fakeAsync(() => {
+    const fixture = render(RUNNING_JOBS);
+    fixture.destroy();
+    tick(RUNNING_REFRESH_MS * 2);
+    backend.expectNone(url('/jobs'));
+  }));
 
   it('shows an error when the automations cannot be read', () => {
     const fixture = TestBed.createComponent(AutomationsPageComponent);

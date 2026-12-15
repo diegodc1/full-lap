@@ -89,11 +89,11 @@ describe('AutomationGridComponent', () => {
   it('runs a job for one category', () => {
     const grid = render().componentInstance;
     grid.runNow('STANDINGS', 'FORMULA1');
-    expect(grid.isRunning('STANDINGS', 'FORMULA1')).toBeTrue();
+    expect(grid.isStarting('STANDINGS', 'FORMULA1')).toBeTrue();
     const req = backend.expectOne(url('/run'));
     expect(req.request.body).toEqual({ job: 'STANDINGS', category: 'FORMULA1' });
     req.flush({ runId: 'x' }, { status: 202, statusText: 'Accepted' });
-    expect(grid.isRunning('STANDINGS', 'FORMULA1')).toBeFalse();
+    expect(grid.isStarting('STANDINGS', 'FORMULA1')).toBeFalse();
     expect(messages.add).toHaveBeenCalledWith(jasmine.objectContaining({ summary: 'Execução iniciada' }));
   });
 
@@ -104,6 +104,41 @@ describe('AutomationGridComponent', () => {
     expect(messages.add).toHaveBeenCalledWith(jasmine.objectContaining({
       severity: 'warn', summary: 'Já está rodando', detail: 'Essa automação já está rodando. Espere ela terminar.',
     }));
+  });
+
+  it('shows the last run on each card and the full source as tooltip in the cell', () => {
+    const el: HTMLElement = render().nativeElement;
+    const card = Array.from(el.querySelectorAll('.job')).find(j => j.textContent!.includes('Classificação'))!;
+    expect(card.textContent).toContain('Sucesso');
+    expect(card.textContent).toContain('Manual · 2 min 3 s');
+    expect(card.textContent).toContain('3 categorias atualizadas');
+    expect(el.querySelector('tbody .source')!.getAttribute('title')).toBe('Site oficial da F1');
+  });
+
+  it('shows a cell and its card as running once the API accepts, with run buttons off', () => {
+    const fixture = render();
+    const grid = fixture.componentInstance;
+    grid.runNow('STANDINGS', 'FORMULA1');
+    backend.expectOne(url('/run')).flush({ runId: 'x' }, { status: 202, statusText: 'Accepted' });
+    fixture.detectChanges();
+
+    const el: HTMLElement = fixture.nativeElement;
+    const card = Array.from(el.querySelectorAll('.job')).find(j => j.textContent!.includes('Classificação'))!;
+    expect(card.textContent).toContain('Rodando agora');
+    expect((card.querySelector('button.run') as HTMLButtonElement).disabled).toBeTrue();
+    const f1 = el.querySelectorAll('tbody tr')[0].querySelectorAll('td');
+    expect(f1[1].textContent).toContain('Rodando agora');
+    expect((f1[1].querySelector('button.run-cell') as HTMLButtonElement).disabled).toBeTrue();
+    expect(f1[0].textContent).not.toContain('Rodando agora');
+  });
+
+  it('marks every enabled category as running when the whole job runs', () => {
+    const grid = render().componentInstance;
+    grid.runNow('CALENDAR_IMPORT');
+    backend.expectOne(url('/run')).flush({ runId: 'x' }, { status: 202, statusText: 'Accepted' });
+    const running = grid.rows().map(r => r.functions.find(f => f.job === 'CALENDAR_IMPORT')!.running ?? false);
+    expect(running).toEqual([true, false]);
+    expect(grid.jobs().find(j => j.job === 'CALENDAR_IMPORT')!.running).toBeTrue();
   });
 
   it('runs a whole job from its card', () => {

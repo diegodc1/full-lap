@@ -2,7 +2,13 @@ import { AutomationJobInfo, AutomationRun, CategoryAutomations, Page } from '../
 
 export const JOBS: AutomationJobInfo[] = [
   { job: 'CALENDAR_IMPORT', label: 'Calendário', schedule: 'Seg e ter às 9h', globallyEnabled: false, perCategory: true },
-  { job: 'STANDINGS', label: 'Classificação', schedule: 'Seg às 10h', globallyEnabled: true, perCategory: true },
+  {
+    job: 'STANDINGS', label: 'Classificação', schedule: 'Seg às 10h', globallyEnabled: true, perCategory: true, running: false,
+    lastRun: {
+      status: 'SUCCESS', trigger: 'MANUAL', startedAt: '2026-12-14T10:00:00', finishedAt: '2026-12-14T10:02:03',
+      summary: '3 categorias atualizadas',
+    },
+  },
   { job: 'CIRCUIT_INFO', label: 'Circuitos', schedule: 'Todo dia 1º', globallyEnabled: true, perCategory: false },
 ];
 
