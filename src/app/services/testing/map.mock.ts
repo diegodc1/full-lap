@@ -1,6 +1,6 @@
-import { MapData } from '../models/map.model';
+import { MapData } from '../../models/map.model';
 
-/** Fallback mock following GET /api/map?season=<year> while HAG-61 deploys to production. */
+/** Mock data for specs only, following GET /api/map?season=<year>. */
 export const MAP_MOCK_DATA: MapData = {
   circuits: [
     {

@@ -5,15 +5,14 @@
       <p class="subtitle">Explore circuitos, corridas da temporada e onde cada categoria compete no Brasil e no mundo.</p>
     </div>
     <div class="summary-meta">
-      <span class="count-pill">{{ countLabel() }}</span>
-      @if (hasApproximatePins()) {
-        <span class="approx-hint" title="Corridas sem circuito cadastrado usam o centro da cidade">
-          <span class="approx-sample" aria-hidden="true"></span>
-          Local aproximado (centro da cidade)
-        </span>
-      }
-      @if (usingMock()) {
-        <span class="fl-tag quiet">Prévia local</span>
+      @if (status() === 'ready') {
+        <span class="count-pill">{{ countLabel() }}</span>
+        @if (hasApproximatePins()) {
+          <span class="approx-hint" title="Corridas sem circuito cadastrado usam o centro da cidade">
+            <span class="approx-sample" aria-hidden="true"></span>
+            Local aproximado (centro da cidade)
+          </span>
+        }
       }
     </div>
   </header>
@@ -84,37 +83,46 @@
     }
   </div>
 
-  <div class="map-stage">
-    <app-fl-map
-      [points]="pins()"
-      [regions]="regionPaints()"
-      [showRegions]="mode() === 'categories'"
-      [cluster]="mode() !== 'categories'"
-      minHeight="100%"
-      ariaLabel="Mapa mundial interativo de circuitos, corridas e categorias"
-      (pinSelected)="onPinSelected($event)"
-      (regionSelected)="onRegionSelected($event)" />
+  @if (status() === 'error') {
+    <div class="fl-empty map-error" role="alert">
+      <span class="material-symbols-rounded" aria-hidden="true">cloud_off</span>
+      <strong>Não foi possível carregar o mapa</strong>
+      <span>Tente de novo em alguns instantes.</span>
+      <button type="button" class="fl-btn primary" (click)="retryLoad()">Tentar de novo</button>
+    </div>
+  } @else {
+    <div class="map-stage">
+      <app-fl-map
+        [points]="pins()"
+        [regions]="regionPaints()"
+        [showRegions]="mode() === 'categories'"
+        [cluster]="mode() !== 'categories'"
+        minHeight="100%"
+        ariaLabel="Mapa mundial interativo de circuitos, corridas e categorias"
+        (pinSelected)="onPinSelected($event)"
+        (regionSelected)="onRegionSelected($event)" />
 
-    @if (mode() === 'categories' && visibleLegendCategories().length) {
-      <aside class="legend-panel" aria-label="Legenda das categorias">
-        <span class="legend-title">Categorias por região</span>
-        <ul class="legend-list">
-          @for (cat of visibleLegendCategories(); track cat.id) {
-            <li>
-              <button type="button" class="legend-item" (click)="selectCategoryFromLegend(cat)">
-                <span class="legend-swatch" [style.background]="colorOf(cat.color)" aria-hidden="true"></span>
-                <span class="legend-name">{{ cat.name }}</span>
-                <span class="legend-count">{{ cat.eventCount }}</span>
-              </button>
-            </li>
-          }
-        </ul>
-        <p class="legend-note">No Brasil, os estados são coloridos por UF; regiões com várias categorias exibem listras.</p>
-      </aside>
-    }
+      @if (mode() === 'categories' && visibleLegendCategories().length) {
+        <aside class="legend-panel" aria-label="Legenda das categorias">
+          <span class="legend-title">Categorias por região</span>
+          <ul class="legend-list">
+            @for (cat of visibleLegendCategories(); track cat.id) {
+              <li>
+                <button type="button" class="legend-item" (click)="selectCategoryFromLegend(cat)">
+                  <span class="legend-swatch" [style.background]="colorOf(cat.color)" aria-hidden="true"></span>
+                  <span class="legend-name">{{ cat.name }}</span>
+                  <span class="legend-count">{{ cat.eventCount }}</span>
+                </button>
+              </li>
+            }
+          </ul>
+          <p class="legend-note">No Brasil, os estados são coloridos por UF; regiões com várias categorias exibem listras.</p>
+        </aside>
+      }
 
-    @if (selection(); as sel) {
-      <app-map-detail-card [selection]="sel" (closed)="closeSelection()" />
-    }
-  </div>
+      @if (selection(); as sel) {
+        <app-map-detail-card [selection]="sel" (closed)="closeSelection()" />
+      }
+    </div>
+  }
 </section>

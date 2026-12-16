@@ -56,11 +56,10 @@ export class MapaComponent implements OnInit {
   readonly season = signal<number>(this.currentYear);
   readonly onlyUpcoming = signal<boolean>(false);
 
-  readonly loading = signal(true);
+  readonly status = signal<'loading' | 'ready' | 'error'>('loading');
   readonly data = signal<MapData>({ circuits: [], events: [], categories: [] });
   readonly selection = signal<MapSelection | null>(null);
 
-  readonly usingMock = this.mapService.usingMock;
   readonly categories = computed(() => this.data().categories);
   readonly categoriesById = computed(() => categoryByIdMap(this.categories()));
 
@@ -223,15 +222,21 @@ export class MapaComponent implements OnInit {
     return safeHexColor(color);
   }
 
+  retryLoad(): void {
+    this.loadSeason(this.season());
+  }
+
   private loadSeason(year: number): void {
-    this.loading.set(true);
+    this.status.set('loading');
     this.mapService.getMapData(year).subscribe({
       next: res => {
         this.data.set(res);
-        this.loading.set(false);
+        this.status.set('ready');
       },
       error: () => {
-        this.loading.set(false);
+        this.data.set({ circuits: [], events: [], categories: [] });
+        this.selection.set(null);
+        this.status.set('error');
       },
     });
   }
