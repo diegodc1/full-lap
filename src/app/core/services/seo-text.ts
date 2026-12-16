@@ -55,6 +55,10 @@ export const LIST_PAGES = {
     title: 'Corridas da semana: horários de todas as categorias | FullLap',
     description: 'Todas as corridas desta semana no automobilismo: Fórmula 1, Stock Car, MotoGP e mais, com horários de Brasília, circuitos e onde assistir ao vivo.',
   },
+  map: {
+    title: 'Mapa do automobilismo: circuitos, corridas e categorias | FullLap',
+    description: 'Explore no mapa os circuitos, autódromos, etapas da temporada e países ou estados de cada categoria do automobilismo no FullLap.',
+  },
 } satisfies Record<string, PageText>;
 
 export const NOT_FOUND_PAGE: PageText = {

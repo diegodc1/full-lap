@@ -13,6 +13,10 @@ export interface RaceEvent {
   city: string;
   country: string;
   countryFlagCode: string;
+  stateCode?: string | null;
+  latitude?: number | null;
+  longitude?: number | null;
+  approximate?: boolean | null;
   season?: Season;
   category?: Category;
   circuit?: Circuit;

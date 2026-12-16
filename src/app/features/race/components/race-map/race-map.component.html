@@ -1,0 +1,37 @@
+@if (hasCoords()) {
+  <section class="panel race-map" aria-labelledby="race-map-title">
+    <div class="map-head">
+      <div class="map-meta">
+        <span class="fact-label" id="race-map-title">Localização no mapa</span>
+        @if (place()) {
+          <span class="place-text">{{ place() }}</span>
+        }
+        @if (approximate()) {
+          <span class="approx-tag">Local aproximado · centro da cidade</span>
+        }
+      </div>
+
+      @if (mapsUrl(); as gmap) {
+        <a class="fl-btn compact" [href]="gmap" target="_blank" rel="noopener noreferrer">
+          Abrir no Google Maps
+          <span class="material-symbols-rounded" aria-hidden="true">open_in_new</span>
+        </a>
+      }
+    </div>
+
+    <div class="mini-canvas">
+      @defer (on viewport) {
+        <app-fl-map
+          [points]="pins()"
+          [cluster]="false"
+          [center]="center()"
+          [zoom]="approximate() ? 11 : 13"
+          minHeight="14.5rem"
+          mapStyleKind="detail"
+          [ariaLabel]="'Mapa do local: ' + title()" />
+      } @placeholder {
+        <div class="fl-skeleton map-placeholder" aria-hidden="true"></div>
+      }
+    </div>
+  </section>
+}

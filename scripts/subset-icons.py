@@ -24,7 +24,7 @@ TARGET = ROOT / 'src/styles/fonts/material-symbols-rounded.woff2'
 
 # Nomes que o código monta em tempo de execução e que a busca nos templates não encontra.
 DYNAMIC_ICONS = {
-    'home', 'calendar_month', 'emoji_events', 'flag', 'route',  # header.component.ts
+    'home', 'calendar_month', 'emoji_events', 'flag', 'route', 'map',  # header.component.ts
     'search', 'light_mode', 'dark_mode',  # header.component.html (data-icon)
     'tv', 'smart_display', 'captive_portal',  # card-watch.component.ts
     'cloud',  # race.component.html (clima sem ícone)

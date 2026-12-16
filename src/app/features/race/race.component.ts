@@ -6,6 +6,7 @@ import { CardWatchComponent } from "./components/card-watch/card-watch.component
 import { SessionRowComponent } from './components/session-row/session-row.component';
 import { CircuitPanelComponent } from './components/circuit-panel/circuit-panel.component';
 import { RaceResultComponent } from './components/race-result/race-result.component';
+import { RaceMapComponent } from './components/race-map/race-map.component';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { RaceEvent } from '../../models/event.model';
 import { EventService } from '../../services/event.service';
@@ -36,7 +37,7 @@ import {
 import { SectionHeaderComponent } from '../../shared/ui/section-header/section-header.component';
 import { GroupHeaderComponent } from '../../shared/ui/group-header/group-header.component';
 import { CountryFlagComponent } from '../../shared/ui/country-flag/country-flag.component';
-import { circuitPlace } from '../../utils/circuit.utils';
+import { circuitPlace, hasValidCoordinates } from '../../utils/circuit.utils';
 
 
 
@@ -44,7 +45,7 @@ import { circuitPlace } from '../../utils/circuit.utils';
 @Component({
   selector: 'app-race',
   standalone: true,
-  imports: [CommonModule, CardWatchComponent, ProgressSpinnerModule, ReactiveFormsModule, ToastModule, ButtonModule, CategoryImagePipe, CategoryImageSrcsetPipe, SectionHeaderComponent, GroupHeaderComponent, SessionRowComponent, CircuitPanelComponent, RaceResultComponent, CountryFlagComponent, RouterLink],
+  imports: [CommonModule, CardWatchComponent, ProgressSpinnerModule, ReactiveFormsModule, ToastModule, ButtonModule, CategoryImagePipe, CategoryImageSrcsetPipe, SectionHeaderComponent, GroupHeaderComponent, SessionRowComponent, CircuitPanelComponent, RaceResultComponent, RaceMapComponent, CountryFlagComponent, RouterLink],
   templateUrl: './race.component.html',
   styleUrl: './race.component.scss',
   providers: [MessageService],
@@ -84,6 +85,18 @@ export class RaceComponent implements OnInit, OnDestroy {
       city: race?.city || race?.circuit?.city,
       country: race?.country || race?.circuit?.country,
     });
+  }
+
+  get raceLocation(): { latitude: number; longitude: number; approximate: boolean } | null {
+    const race = this.race;
+    if (!race) return null;
+    if (hasValidCoordinates(race.circuit?.latitude, race.circuit?.longitude)) {
+      return { latitude: race.circuit!.latitude!, longitude: race.circuit!.longitude!, approximate: false };
+    }
+    if (hasValidCoordinates(race.latitude, race.longitude)) {
+      return { latitude: race.latitude!, longitude: race.longitude!, approximate: race.approximate !== false };
+    }
+    return null;
   }
 
   onPhotoError(event: Event): void {

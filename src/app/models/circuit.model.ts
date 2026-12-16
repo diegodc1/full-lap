@@ -7,6 +7,8 @@ export interface Circuit {
   yearInauguration: number;
   qtdCurves: number;
   country: string;
+  countryCode?: string | null;
+  stateCode?: string | null;
   pathImage: string;
   city?: string | null;
   latitude?: number | null;

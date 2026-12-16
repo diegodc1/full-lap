@@ -85,4 +85,14 @@ describe('RaceComponent', () => {
     component.isRacePast = true;
     expect(render(imported()).querySelector('app-race-result')).toBeNull();
   });
+
+  it('shows the mini map with Google Maps link only when circuit or race coordinates exist', () => {
+    expect(render(imported()).querySelector('app-race-map .race-map')).toBeNull();
+
+    const withCircuit = render(imported({
+      circuit: { name: 'Interlagos', city: 'São Paulo', country: 'Brasil', latitude: -23.7036, longitude: -46.6997 } as RaceEvent['circuit'],
+    }));
+    const link = withCircuit.querySelector('app-race-map .race-map a') as HTMLAnchorElement | null;
+    expect(link?.href).toContain('google.com/maps/search/?api=1&query=-23.7036,-46.6997');
+  });
 });

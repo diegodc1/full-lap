@@ -1,0 +1,174 @@
+<article
+  class="detail-sheet"
+  [class.is-docked]="region() !== null"
+  [class.in-fullscreen]="fullscreen()"
+  aria-live="polite"
+  aria-label="Detalhes selecionados">
+  <div class="sheet-grip" aria-hidden="true"></div>
+  @if (!region()) {
+    <button type="button" class="sheet-close" aria-label="Fechar detalhes" (click)="closed.emit()">
+      <span class="material-symbols-rounded" aria-hidden="true">close</span>
+    </button>
+  }
+
+  @if (circuit(); as c) {
+    <span class="sheet-eyebrow">Circuito</span>
+    <h2 class="sheet-title">{{ c.name }}</h2>
+    @if (placeOf(c); as place) {
+      <p class="sheet-meta">
+        <span class="material-symbols-rounded" aria-hidden="true">location_on</span>
+        {{ place }}
+      </p>
+    }
+
+    @if (circuitLayoutUrl(); as imgSrc) {
+      <div class="circuit-preview">
+        <img [src]="imgSrc" alt="Traçado de {{ c.name }}" loading="lazy" (error)="nextCircuitLayout()" />
+      </div>
+    }
+
+    @if (c.length || c.qtdCurves || c.lapRecordTime) {
+      <dl class="sheet-stats">
+        @if (c.length) {
+          <div><dt>Extensão</dt><dd>{{ c.length }} km</dd></div>
+        }
+        @if (c.qtdCurves) {
+          <div><dt>Curvas</dt><dd>{{ c.qtdCurves }}</dd></div>
+        }
+        @if (c.lapRecordTime) {
+          <div>
+            <dt>Recorde</dt>
+            <dd>{{ c.lapRecordTime }}@if (c.lapRecordDriver) { · {{ c.lapRecordDriver }}}</dd>
+          </div>
+        }
+      </dl>
+    }
+
+    <div class="sheet-actions">
+      @if (c.slug) {
+        <a class="fl-btn primary" [routerLink]="['/circuits', c.slug]">
+          Ver circuito
+          <span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span>
+        </a>
+      }
+      @if (externalMapLink(c); as gmap) {
+        <a class="fl-btn compact" [href]="gmap" target="_blank" rel="noopener noreferrer">
+          Google Maps
+          <span class="material-symbols-rounded" aria-hidden="true">open_in_new</span>
+        </a>
+      }
+    </div>
+  }
+
+  @if (raceDetail(); as r) {
+    <div class="sheet-badges">
+      @if (r.category) {
+        <span class="cat-badge">
+          <span class="cat-dot" [style.background]="colorOf(r.category.color)" aria-hidden="true"></span>
+          {{ r.category.name }}
+        </span>
+      }
+      @if (r.event.approximate) {
+        <span class="approx-badge">Local aproximado · centro da cidade</span>
+      }
+    </div>
+    <h2 class="sheet-title">{{ r.event.name }}</h2>
+    @if (dateRangeLabel(r.event.dateInitial, r.event.dateFinal); as when) {
+      <p class="sheet-meta">
+        <span class="material-symbols-rounded" aria-hidden="true">calendar_month</span>
+        {{ when }}
+      </p>
+    }
+    @if (placeOf(r.event); as place) {
+      <p class="sheet-meta">
+        <span class="material-symbols-rounded" aria-hidden="true">location_on</span>
+        {{ place }}@if (r.circuit?.name) { · {{ r.circuit!.name }}}
+      </p>
+    }
+
+    <div class="sheet-actions">
+      @if (r.event.slug) {
+        <a class="fl-btn primary" [routerLink]="['/race', r.event.slug]">
+          Ver corrida
+          <span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span>
+        </a>
+      }
+    </div>
+  }
+
+  @if (region(); as reg) {
+    <header class="dock-head">
+      <div class="dock-head-top">
+        <span class="sheet-eyebrow">Região</span>
+        <button type="button" class="sheet-close dock-close" aria-label="Fechar detalhes" (click)="closed.emit()">
+          <span class="material-symbols-rounded" aria-hidden="true">close</span>
+        </button>
+      </div>
+      <h2 class="sheet-title">{{ reg.regionName }}</h2>
+    </header>
+
+    <div class="dock-body">
+      <p class="sheet-desc dock-label">Categorias nesta temporada</p>
+      <ul class="region-categories dock-list">
+        @for (cat of reg.categories; track cat.id) {
+          <li>
+            <div class="region-cat-info">
+              <span class="cat-bar" [style.background]="colorOf(cat.color)" aria-hidden="true"></span>
+              <div>
+                <strong>{{ cat.name }}</strong>
+                <span>{{ cat.eventCount }} etapas · {{ cat.regions.length }} regiões</span>
+              </div>
+            </div>
+            @if (cat.shortName) {
+              <a class="dock-link" [routerLink]="['/categories', cat.shortName]">
+                Ver categoria
+                <span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span>
+              </a>
+            }
+          </li>
+        }
+      </ul>
+
+      <div class="region-races-block">
+        <p class="sheet-desc dock-label region-races-heading">{{ regionRacesHeading() }}</p>
+        @if (reg.races.length) {
+          <ul class="region-races dock-list">
+            @for (item of visibleRegionRaces(); track item.event.id) {
+              <li>
+                <div class="region-race-info">
+                  <div class="region-race-meta">
+                    @if (item.category; as cat) {
+                      <span class="region-race-cat">
+                        <span class="cat-bar" [style.background]="colorOf(cat.color)" aria-hidden="true"></span>
+                        {{ cat.name }}
+                      </span>
+                    }
+                    @if (dateRangeLabel(item.event.dateInitial, item.event.dateFinal); as when) {
+                      <span class="region-race-date">{{ when }}</span>
+                    }
+                  </div>
+                  <strong>{{ item.event.name }}</strong>
+                </div>
+                @if (item.event.slug) {
+                  <a
+                    class="dock-link"
+                    [routerLink]="['/race', item.event.slug]"
+                    aria-label="Ver corrida {{ item.event.name }}">
+                    <span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span>
+                  </a>
+                }
+              </li>
+            }
+          </ul>
+          @if (hasMoreRegionRaces()) {
+            <button type="button" class="dock-link region-races-more" (click)="expandRegionRaces()">
+              Ver todas ({{ reg.races.length }})
+            </button>
+          }
+        } @else {
+          <p class="sheet-desc region-races-empty">Nenhuma corrida cadastrada para esta temporada.</p>
+        }
+      </div>
+    </div>
+  }
+</article>

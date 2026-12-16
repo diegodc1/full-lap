@@ -9,10 +9,20 @@ export const circuitTitle = (c: Pick<Circuit, 'name' | 'description'>): string =
 const inRange = (value: number | null | undefined, max: number): value is number =>
   typeof value === 'number' && Number.isFinite(value) && Math.abs(value) <= max;
 
+export function hasValidCoordinates(latitude: number | null | undefined, longitude: number | null | undefined): boolean {
+  return inRange(latitude, 90) && inRange(longitude, 180);
+}
+
 export function mapUrl(c: Pick<Circuit, 'latitude' | 'longitude'>): string | null {
   const { latitude: lat, longitude: lon } = c;
-  if (!inRange(lat, 90) || !inRange(lon, 180)) return null;
+  if (!hasValidCoordinates(lat, lon)) return null;
   return `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=14/${lat}/${lon}`;
+}
+
+export function googleMapsUrl(c: Pick<Circuit, 'latitude' | 'longitude'>): string | null {
+  const { latitude: lat, longitude: lon } = c;
+  if (!hasValidCoordinates(lat, lon)) return null;
+  return `https://www.google.com/maps/search/?api=1&query=${lat},${lon}`;
 }
 
 export const circuitPlace = (c: { city?: string | null; country?: string | null }): string =>

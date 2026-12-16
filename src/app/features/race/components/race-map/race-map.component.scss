@@ -1,0 +1,58 @@
+@use 'theme' as fl;
+
+.race-map {
+  @include fl.card;
+  padding: 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.map-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+}
+
+.map-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.fact-label {
+  @include fl.label;
+  color: fl.$muted;
+}
+
+.place-text {
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.approx-tag {
+  align-self: flex-start;
+  margin-top: 0.15rem;
+  padding: 0.2rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: fl.$orange;
+  background: fl.fade(fl.$orange, 14%);
+}
+
+.mini-canvas {
+  height: 14.5rem;
+  border-radius: fl.$radius-md;
+  overflow: hidden;
+  @include fl.edge;
+}
+
+.map-placeholder {
+  width: 100%;
+  height: 100%;
+  min-height: 14.5rem;
+  border-radius: fl.$radius-md;
+}
