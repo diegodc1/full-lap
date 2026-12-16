@@ -124,6 +124,7 @@ export class CalendarComponent implements OnInit{
       error: (err) => {
         console.error('❌ Erro ao buscar eventos:', err);
         this.listEventsPerWeek.set([]);
+        this.isLoading.set(false);
       }
     });
   }
