@@ -1,5 +1,6 @@
 import { Pipe, PipeTransform } from '@angular/core';
 import { environment } from '../../../environments/environment';
+import { responsiveImage } from '../../utils/remote-image.utils';
 
 /** Each photo is bundled as <name>-<width>.webp in every width of IMAGE_WIDTHS. */
 const IMAGES: Record<string, string> = {
@@ -30,25 +31,37 @@ export function resolveCategoryImageUrl(imageUrl: string | null | undefined): st
   return isHttps(trimmed) ? trimmed : null;
 }
 
-/** The admin's photo when valid (https or /api/...), else the bundled photo of the key, else ''. */
+/** The admin's photo when valid (https or /api/...), resized when we can, else the bundled photo of the key, else ''. */
 export function categoryImage(key: string | null | undefined, imageUrl?: string | null): string {
   const resolved = resolveCategoryImageUrl(imageUrl);
-  if (resolved) return resolved;
+  if (resolved) return responsiveImage(resolved)?.src ?? resolved;
   const image = IMAGES[key ?? ''];
   return image ? bundledImage(image, DEFAULT_WIDTH) : '';
 }
 
-/** The srcset of the bundled photo, or null when the admin's photo (single size) or no photo is shown. */
+/** The srcset of the admin's photo when it can be resized, or of the bundled photo; null for a single size or no photo. */
 export function categoryImageSrcset(key: string | null | undefined, imageUrl?: string | null): string | null {
+  const resolved = resolveCategoryImageUrl(imageUrl);
+  if (resolved) return responsiveImage(resolved)?.srcset ?? null;
   const image = IMAGES[key ?? ''];
-  if (!image || resolveCategoryImageUrl(imageUrl)) return null;
+  if (!image) return null;
   return IMAGE_WIDTHS.map(width => `${bundledImage(image, width)} ${width}w`).join(', ');
 }
 
-/** Handles runtime broken image URLs by falling back to the bundled photo, then the generic SVG. */
-export function fallbackCategoryImage(event: Event, key?: string | null): void {
+/**
+ * Handles a broken image: a resized admin photo falls back to the original file (local server, optimizer
+ * quota), then to the bundled photo, then the generic SVG.
+ */
+export function fallbackCategoryImage(event: Event, key?: string | null, imageUrl?: string | null): void {
   const img = event.target as HTMLImageElement | null;
   if (!img || img.dataset['fallbackApplied'] === '1') return;
+  const original = resolveCategoryImageUrl(imageUrl);
+  if (original && responsiveImage(original) && img.dataset['originalApplied'] !== '1') {
+    img.dataset['originalApplied'] = '1';
+    img.removeAttribute('srcset');
+    img.src = original;
+    return;
+  }
   img.dataset['fallbackApplied'] = '1';
   const srcset = categoryImageSrcset(key);
   if (srcset) img.srcset = srcset;

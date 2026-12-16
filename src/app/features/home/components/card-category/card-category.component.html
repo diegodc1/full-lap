@@ -1,5 +1,5 @@
 <a class="tile fl-dark" [routerLink]="['/categories', categoryKey()]"
   [style.--category-color]="color()">
-  <img class="image" [attr.srcset]="srcset()" sizes="(max-width: 640px) 50vw, 240px" [src]="photo()" (error)="onPhotoError($event)" width="300" height="200" [alt]="name() + ' - Categoria de automobilismo'" loading="lazy">
+  <img class="image" [attr.srcset]="srcset()" sizes="(max-width: 767px) 50vw, 240px" [src]="photo()" (error)="onPhotoError($event)" width="300" height="200" [alt]="name() + ' - Categoria de automobilismo'" loading="lazy">
   <span class="title">{{ name() }}</span>
 </a>
