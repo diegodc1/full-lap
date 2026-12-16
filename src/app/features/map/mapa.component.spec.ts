@@ -150,4 +150,31 @@ describe('MapaComponent', () => {
     expect(component.status()).toBe('ready');
     expect(component.pins().length).toBe(MAP_MOCK_DATA.circuits.length);
   });
+
+  it('toggles fullscreen overlay, locks body scroll, resizes the map and exits on Escape', () => {
+    flushSuccess();
+    const flMap = fixture.debugElement.query(By.directive(FlMapComponent))?.componentInstance as FlMapComponent;
+    const resizeSpy = spyOn(flMap, 'resize');
+
+    const toggleBtn = fixture.nativeElement.querySelector('.fullscreen-toggle') as HTMLButtonElement;
+    expect(component.isFullscreen()).toBeFalse();
+    expect(document.body.style.overflow).not.toBe('hidden');
+
+    toggleBtn.click();
+    fixture.detectChanges();
+
+    expect(component.isFullscreen()).toBeTrue();
+    expect(fixture.nativeElement.querySelector('.mapa-page')?.classList).toContain('is-fullscreen');
+    expect(document.body.style.overflow).toBe('hidden');
+    expect(toggleBtn.textContent).toContain('Sair da tela cheia');
+    expect(resizeSpy).toHaveBeenCalledTimes(1);
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    fixture.detectChanges();
+
+    expect(component.isFullscreen()).toBeFalse();
+    expect(document.body.style.overflow).not.toBe('hidden');
+    expect(toggleBtn.textContent).toContain('Tela cheia');
+    expect(resizeSpy).toHaveBeenCalledTimes(2);
+  });
 });

@@ -82,11 +82,17 @@ export interface MapRegionPaint {
   categoryIds: string[];
 }
 
+export interface MapRegionRace {
+  event: MapEvent;
+  category: MapCategory | null;
+}
+
 export interface MapRegionSelection {
   countryCode: string;
   stateCode: string | null;
   regionName: string;
   categories: MapCategory[];
+  upcomingRaces: MapRegionRace[];
 }
 
 export type MapSelection =

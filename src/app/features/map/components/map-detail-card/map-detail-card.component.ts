@@ -6,6 +6,8 @@ import { circuitPlace, googleMapsUrl } from '../../../../utils/circuit.utils';
 import { formatDateInfo } from '../../../../utils/date.utils';
 import { safeHexColor } from '../../../../utils/map-geo.utils';
 
+const REGION_RACES_PREVIEW_LIMIT = 5;
+
 @Component({
   selector: 'app-map-detail-card',
   standalone: true,
@@ -16,9 +18,11 @@ import { safeHexColor } from '../../../../utils/map-geo.utils';
 })
 export class MapDetailCardComponent {
   readonly selection = input.required<MapSelection>();
+  readonly fullscreen = input(false);
   readonly closed = output<void>();
 
   private readonly layoutAttempt = linkedSignal({ source: this.selection, computation: () => 0 });
+  readonly showAllRegionRaces = linkedSignal({ source: this.selection, computation: () => false });
 
   readonly circuit = computed(() => {
     const sel = this.selection();
@@ -34,6 +38,19 @@ export class MapDetailCardComponent {
     const sel = this.selection();
     return sel.kind === 'region' ? sel.region : null;
   });
+
+  readonly visibleRegionRaces = computed(() => {
+    const races = this.region()?.upcomingRaces ?? [];
+    return this.showAllRegionRaces() ? races : races.slice(0, REGION_RACES_PREVIEW_LIMIT);
+  });
+
+  readonly hasMoreRegionRaces = computed(() =>
+    !this.showAllRegionRaces() && (this.region()?.upcomingRaces.length ?? 0) > REGION_RACES_PREVIEW_LIMIT
+  );
+
+  expandRegionRaces(): void {
+    this.showAllRegionRaces.set(true);
+  }
 
   readonly circuitLayoutUrl = computed(() => {
     const c = this.circuit();

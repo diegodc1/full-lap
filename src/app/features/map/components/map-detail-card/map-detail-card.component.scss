@@ -13,6 +13,11 @@
   display: flex;
   flex-direction: column;
   gap: 0.65rem;
+
+  &.in-fullscreen {
+    top: 8.15rem;
+    max-height: calc(100% - 9.25rem);
+  }
 }
 
 .sheet-grip {
@@ -58,6 +63,7 @@
   display: flex;
   align-items: center;
   gap: 0.4rem;
+  margin: 0;
   font-size: 0.85rem;
   color: fl.$text-soft;
 
@@ -69,6 +75,7 @@
 }
 
 .sheet-desc {
+  margin: 0;
   font-size: 0.85rem;
   color: fl.$muted;
 }
@@ -91,12 +98,14 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(5.5rem, 1fr));
   gap: 0.5rem;
+  margin: 0;
   padding: 0.65rem;
   border-radius: fl.$radius-md;
   background: fl.$raised;
 
   dt {
     @include fl.label;
+    margin: 0;
     font-size: 0.65rem;
     color: fl.$muted;
   }
@@ -146,13 +155,17 @@
   margin-top: 0.25rem;
 }
 
-.region-categories {
+.region-categories,
+.region-races {
   list-style: none;
+  margin: 0;
+  padding: 0;
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
 
   li {
+    margin: 0;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -161,6 +174,57 @@
     border-radius: fl.$radius-md;
     background: fl.$raised;
   }
+}
+
+.region-races-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+  padding-top: 0.65rem;
+  box-shadow: inset 0 1px 0 fl.$border;
+}
+
+.region-race-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+
+  strong {
+    font-size: 0.84rem;
+    line-height: 1.25;
+  }
+}
+
+.region-race-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+  font-size: 0.72rem;
+  color: fl.$muted;
+}
+
+.region-race-cat {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-weight: 600;
+  color: fl.$text-soft;
+}
+
+.region-race-link {
+  flex-shrink: 0;
+  padding: 0.35rem 0.45rem;
+}
+
+.region-races-more {
+  align-self: flex-start;
+}
+
+.region-races-empty {
+  font-size: 0.8rem;
 }
 
 .region-cat-info {
@@ -196,6 +260,13 @@
     z-index: 95;
     border-radius: fl.$radius-lg;
     box-shadow: 0 -8px 28px rgba(6, 16, 41, 0.28), inset 0 0 0 1px fl.$border;
+
+    &.in-fullscreen {
+      top: auto;
+      bottom: calc(1.75rem + env(safe-area-inset-bottom));
+      max-height: 44dvh;
+      z-index: 1120;
+    }
   }
 
   .sheet-grip {

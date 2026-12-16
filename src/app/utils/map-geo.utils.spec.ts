@@ -9,7 +9,9 @@ import {
   regionKey,
   safeHexColor,
   stripePatternId,
+  upcomingRacesForRegion,
 } from './map-geo.utils';
+import { categoryByIdMap } from './map-geo.utils';
 import { MapData } from '../models/map.model';
 
 describe('map geo utils', () => {
@@ -98,5 +100,26 @@ describe('map geo utils', () => {
     expect(paints.length).toBe(2);
     const pins = circuitPinsFromData({ ...sampleData, categories: [noShort] }, new Set());
     expect(pins[0].categoryShort).toBeNull();
+  });
+
+  it('returns only future races for a region sorted chronologically and filtered by category', () => {
+    const events = [
+      ...sampleData.events,
+      { id: 'e3', slug: 'sc-sp-2', name: 'Final Stock Car SP', dateInitial: '2028-12-10', dateFinal: '2028-12-12', city: 'São Paulo', country: 'Brasil', countryCode: 'BR', stateCode: 'SP', latitude: -23.7, longitude: -46.7, approximate: false, categoryId: 'cat-sc', circuitId: 'c1' },
+      { id: 'e4', slug: 'sc-sp-early', name: 'Abertura SP', dateInitial: '2028-04-10', dateFinal: '2028-04-12', city: 'São Paulo', country: 'Brasil', countryCode: 'BR', stateCode: 'SP', latitude: -23.7, longitude: -46.7, approximate: false, categoryId: 'cat-sc', circuitId: 'c1' },
+      { id: 'e5', slug: 'sc-sp-past', name: 'Corrida Passada SP', dateInitial: '2021-04-10', dateFinal: '2021-04-12', city: 'São Paulo', country: 'Brasil', countryCode: 'BR', stateCode: 'SP', latitude: -23.7, longitude: -46.7, approximate: false, categoryId: 'cat-sc', circuitId: 'c1' },
+    ];
+    const byCat = categoryByIdMap(sampleData.categories);
+    const now = new Date(2026, 11, 16, 12, 0, 0);
+
+    const spRaces = upcomingRacesForRegion(events, byCat, new Set(), 'BR', 'SP', now);
+    expect(spRaces.map(r => r.event.id)).toEqual(['e4', 'e1', 'e3']);
+    expect(spRaces[0].category?.id).toBe('cat-sc');
+
+    const f1Only = upcomingRacesForRegion(events, byCat, new Set(['cat-f1']), 'BR', 'SP', now);
+    expect(f1Only.map(r => r.event.id)).toEqual(['e1']);
+
+    const goPastOnly = upcomingRacesForRegion(events, byCat, new Set(), 'BR', 'GO', now);
+    expect(goPastOnly).toEqual([]);
   });
 });

@@ -1,4 +1,4 @@
-<section class="mapa-page" aria-labelledby="mapa-heading">
+<section class="mapa-page" [class.is-fullscreen]="isFullscreen()" aria-labelledby="mapa-heading">
   <header class="page-head">
     <div>
       <h1 class="title" id="mapa-heading">Mapa do automobilismo</h1>
@@ -55,6 +55,22 @@
             Só próximas
           </button>
         }
+
+        <button
+          type="button"
+          class="fl-btn compact fullscreen-toggle"
+          [disabled]="status() === 'error'"
+          [attr.aria-pressed]="isFullscreen()"
+          [attr.aria-label]="isFullscreen() ? 'Sair da tela cheia' : 'Expandir mapa em tela cheia'"
+          (click)="toggleFullscreen()">
+          @if (isFullscreen()) {
+            <span class="material-symbols-rounded" aria-hidden="true">fullscreen_exit</span>
+            <span>Sair da tela cheia</span>
+          } @else {
+            <span class="material-symbols-rounded" aria-hidden="true">fullscreen</span>
+            <span>Tela cheia</span>
+          }
+        </button>
       </div>
     </div>
 
@@ -121,7 +137,7 @@
       }
 
       @if (selection(); as sel) {
-        <app-map-detail-card [selection]="sel" (closed)="closeSelection()" />
+        <app-map-detail-card [selection]="sel" [fullscreen]="isFullscreen()" (closed)="closeSelection()" />
       }
     </div>
   }

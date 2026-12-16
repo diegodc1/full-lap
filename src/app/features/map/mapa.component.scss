@@ -154,6 +154,8 @@
 
 .legend-list {
   list-style: none;
+  margin: 0;
+  padding: 0;
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
@@ -202,28 +204,43 @@
   line-height: 1.3;
 }
 
-@include fl.phone {
+.fullscreen-toggle {
+  white-space: nowrap;
+}
+
+.is-fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  gap: 0;
+  background: fl.$bg;
+
+  .page-head { display: none; }
+  .map-stage { flex: 1; height: 100%; border-radius: 0; box-shadow: none; }
+
   .controls-bar {
-    padding: 0.75rem;
+    position: absolute;
+    inset: 0.75rem 3.6rem auto 0.75rem;
+    z-index: 8;
+    max-width: 68rem;
   }
+}
 
-  .mode-switch {
-    width: 100%;
-  }
+@include fl.phone {
+  .controls-bar { padding: 0.75rem; }
+  .mode-switch, .secondary-filters { width: 100%; }
+  .secondary-filters { justify-content: space-between; gap: 0.4rem; }
+  .fullscreen-toggle { padding: 0.35rem 0.55rem; font-size: 0.78rem; }
+  .map-stage { height: 62dvh; min-height: 22rem; }
 
-  .map-stage {
-    height: 62dvh;
-    min-height: 22rem;
-  }
+  .is-fullscreen .controls-bar { inset: 0.5rem 3.35rem auto 0.5rem; padding: 0.5rem 0.65rem; gap: 0.45rem; }
+  .is-fullscreen .legend-panel { bottom: calc(1.75rem + env(safe-area-inset-bottom)); }
 
   .legend-panel {
     left: 0.5rem;
     bottom: 0.5rem;
     max-width: 13.5rem;
     padding: 0.55rem 0.65rem;
-
-    &.hidden-on-mobile {
-      display: none;
-    }
+    &.hidden-on-mobile { display: none; }
   }
 }

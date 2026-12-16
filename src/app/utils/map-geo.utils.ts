@@ -6,6 +6,7 @@ import {
   MapEvent,
   MapPinItem,
   MapRegionPaint,
+  MapRegionRace,
 } from '../models/map.model';
 import { hasValidCoordinates } from './circuit.utils';
 import { isPastDay } from './date.utils';
@@ -269,6 +270,44 @@ export function categoriesForRegion(
       return true;
     })
   );
+}
+
+/** Returns future-only races occurring in the clicked country (or BR state), ordered by start date. */
+export function upcomingRacesForRegion(
+  events: readonly MapEvent[],
+  categoriesById: ReadonlyMap<string, MapCategory>,
+  selectedCategoryIds: ReadonlySet<string>,
+  countryCode: string,
+  stateCode?: string | null,
+  now = new Date()
+): MapRegionRace[] {
+  const targetCountry = normalizeRegionCode(countryCode);
+  const targetState = targetCountry === 'BR' ? normalizeRegionCode(stateCode) : '';
+  if (!targetCountry) return [];
+
+  return events
+    .filter(event => {
+      if (selectedCategoryIds.size > 0 && !selectedCategoryIds.has(event.categoryId)) {
+        return false;
+      }
+      if (isPastDay(event.dateFinal || event.dateInitial, now)) {
+        return false;
+      }
+      const cc = normalizeRegionCode(event.countryCode);
+      if (cc !== targetCountry) return false;
+      if (targetCountry === 'BR' && targetState) {
+        return normalizeRegionCode(event.stateCode) === targetState;
+      }
+      return true;
+    })
+    .sort((a, b) =>
+      (a.dateInitial || a.dateFinal).localeCompare(b.dateInitial || b.dateFinal)
+      || a.name.localeCompare(b.name, 'pt-BR')
+    )
+    .map(event => ({
+      event,
+      category: categoriesById.get(event.categoryId) ?? null,
+    }));
 }
 
 /** Draws a crisp diagonal stripe tile so multi-category countries/states display every category color. */

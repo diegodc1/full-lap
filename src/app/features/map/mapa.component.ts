@@ -1,12 +1,15 @@
-import { CommonModule } from '@angular/common';
+import { CommonModule, DOCUMENT } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   HostListener,
   OnInit,
   computed,
+  effect,
   inject,
   signal,
+  viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { EMPTY, Subject, catchError, switchMap, tap } from 'rxjs';
@@ -26,6 +29,7 @@ import {
   circuitPinsFromData,
   racePinsFromData,
   safeHexColor,
+  upcomingRacesForRegion,
 } from '../../utils/map-geo.utils';
 import { MapDetailCardComponent } from './components/map-detail-card/map-detail-card.component';
 
@@ -38,7 +42,12 @@ import { MapDetailCardComponent } from './components/map-detail-card/map-detail-
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MapaComponent implements OnInit {
+  private readonly document = inject(DOCUMENT);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly mapService = inject(MapService);
+
+  private readonly flMap = viewChild(FlMapComponent);
+  private prevBodyOverflow: string | null = null;
 
   readonly modes: readonly { value: MapMode; label: string }[] = [
     { value: 'circuits', label: 'Circuitos' },
@@ -57,6 +66,7 @@ export class MapaComponent implements OnInit {
   readonly selectedCategoryIds = signal<ReadonlySet<string>>(new Set());
   readonly season = signal<number>(this.currentYear);
   readonly onlyUpcoming = signal<boolean>(false);
+  readonly isFullscreen = signal<boolean>(false);
 
   readonly status = signal<'loading' | 'ready' | 'error'>('loading');
   readonly data = signal<MapData>({ circuits: [], events: [], categories: [] });
@@ -67,6 +77,22 @@ export class MapaComponent implements OnInit {
   private readonly seasonLoad$ = new Subject<number>();
 
   constructor() {
+    let initialized = false;
+    effect(() => {
+      const fullscreen = this.isFullscreen();
+      if (fullscreen) {
+        this.lockBodyScroll();
+      } else {
+        this.unlockBodyScroll();
+      }
+      if (initialized) {
+        this.flMap()?.resize();
+      }
+      initialized = true;
+    });
+
+    this.destroyRef.onDestroy(() => this.unlockBodyScroll());
+
     this.seasonLoad$
       .pipe(
         tap(() => this.status.set('loading')),
@@ -139,8 +165,22 @@ export class MapaComponent implements OnInit {
 
   @HostListener('document:keydown.escape')
   onEscape(): void {
+    if (this.isFullscreen()) {
+      this.exitFullscreen();
+      return;
+    }
     if (this.selection()) {
       this.closeSelection();
+    }
+  }
+
+  toggleFullscreen(): void {
+    this.isFullscreen.update(v => !v);
+  }
+
+  exitFullscreen(): void {
+    if (this.isFullscreen()) {
+      this.isFullscreen.set(false);
     }
   }
 
@@ -218,6 +258,14 @@ export class MapaComponent implements OnInit {
       ? `${click.regionName} (${click.stateCode}, Brasil)`
       : click.regionName;
 
+    const upcomingRaces = upcomingRacesForRegion(
+      this.data().events,
+      this.categoriesById(),
+      selected,
+      click.countryCode,
+      click.stateCode
+    );
+
     this.selection.set({
       kind: 'region',
       region: {
@@ -225,6 +273,7 @@ export class MapaComponent implements OnInit {
         stateCode: click.stateCode,
         regionName: title,
         categories: matching,
+        upcomingRaces,
       },
     });
   }
@@ -253,5 +302,18 @@ export class MapaComponent implements OnInit {
 
   private loadSeason(year: number): void {
     this.seasonLoad$.next(year);
+  }
+
+  private lockBodyScroll(): void {
+    if (this.prevBodyOverflow === null) {
+      this.prevBodyOverflow = this.document.body.style.overflow;
+    }
+    this.document.body.style.overflow = 'hidden';
+  }
+
+  private unlockBodyScroll(): void {
+    if (this.prevBodyOverflow === null) return;
+    this.document.body.style.overflow = this.prevBodyOverflow;
+    this.prevBodyOverflow = null;
   }
 }

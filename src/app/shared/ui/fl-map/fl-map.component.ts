@@ -138,6 +138,17 @@ export class FlMapComponent {
     });
   }
 
+  resize(): void {
+    this.map?.resize();
+    if (typeof requestAnimationFrame !== 'undefined') {
+      requestAnimationFrame(() => {
+        if (!this.destroyed) {
+          this.map?.resize();
+        }
+      });
+    }
+  }
+
   private ensureCssLoaded(): void {
     if (this.document.getElementById(MAPLIBRE_CSS_ID)) return;
     const link = this.document.createElement('link');
