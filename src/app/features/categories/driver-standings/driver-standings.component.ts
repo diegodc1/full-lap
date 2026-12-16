@@ -1,7 +1,7 @@
-import { Component, Input, OnChanges, OnInit, SimpleChanges } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Input, OnChanges, OnInit, SimpleChanges, computed, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Observable, Subject, forkJoin, of } from 'rxjs';
-import { catchError, map, switchMap, tap } from 'rxjs/operators';
+import { Observable, Subject, concat, forkJoin, of } from 'rxjs';
+import { catchError, map, startWith, switchMap } from 'rxjs/operators';
 import { Category } from '../../../models/category.model';
 import { Season } from '../../../models/season.model';
 import { StandingTable } from '../../../models/standing-entry.model';
@@ -18,9 +18,11 @@ import {
 interface StandingsState {
   tables: Tables;
   error: string;
+  loading: boolean;
 }
 
-const noStandings = (error = ''): StandingsState => ({ tables: emptyTables(), error });
+const noStandings = (error = ''): StandingsState => ({ tables: emptyTables(), error, loading: false });
+const LOADING: StandingsState = { ...noStandings(), loading: true };
 
 /** Drivers standings of the category's season, with teams and manufacturers tabs when the category has them. */
 @Component({
@@ -29,17 +31,22 @@ const noStandings = (error = ''): StandingsState => ({ tables: emptyTables(), er
   imports: [SourceCreditComponent],
   templateUrl: './driver-standings.component.html',
   styleUrl: './driver-standings.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DriverStandingsComponent implements OnInit, OnChanges {
   @Input() categoryKey: string = '';
   @Input() seasonYear: number = currentSeasonYear();
 
   readonly labels = TAB_LABELS;
-  tables: Tables = emptyTables();
-  tabs: StandingTab[] = ['drivers'];
-  selected: StandingTab = 'drivers';
-  isLoading = false;
-  errorMessage = '';
+  private readonly state = signal<StandingsState>(noStandings());
+  private readonly chosen = signal<StandingTab>('drivers');
+
+  readonly tables = computed(() => this.state().tables);
+  readonly isLoading = computed(() => this.state().loading);
+  readonly errorMessage = computed(() => this.state().error);
+  readonly tabs = computed(() => visibleTabs(this.tables()));
+  readonly selected = computed(() => (this.tabs().includes(this.chosen()) ? this.chosen() : 'drivers'));
+  readonly current = computed<Table>(() => this.tables()[this.selected()]);
 
   private readonly loadRequests$ = new Subject<{ categoryKey: string; seasonYear: number }>();
 
@@ -51,20 +58,12 @@ export class DriverStandingsComponent implements OnInit, OnChanges {
   ) {
     this.loadRequests$
       .pipe(
-        tap(({ categoryKey }) => {
-          this.errorMessage = '';
-          this.isLoading = !!categoryKey;
-        }),
         switchMap(({ categoryKey, seasonYear }) =>
-          categoryKey ? this.resolveStandings(categoryKey, seasonYear) : of(noStandings()),
+          categoryKey ? this.resolveStandings(categoryKey, seasonYear).pipe(startWith(LOADING)) : of(noStandings()),
         ),
         takeUntilDestroyed(),
       )
-      .subscribe(state => this.show(state));
-  }
-
-  get current(): Table {
-    return this.tables[this.selected];
+      .subscribe(state => this.state.set(state));
   }
 
   ngOnInit(): void {
@@ -81,27 +80,21 @@ export class DriverStandingsComponent implements OnInit, OnChanges {
   }
 
   select(tab: StandingTab): void {
-    this.selected = tab;
+    this.chosen.set(tab);
   }
 
   private requestLoad(): void {
+    this.chosen.set('drivers');
     this.loadRequests$.next({ categoryKey: this.categoryKey, seasonYear: this.seasonYear });
   }
 
-  private show({ tables, error }: StandingsState): void {
-    this.tables = tables;
-    this.tabs = visibleTabs(tables);
-    if (!this.tabs.includes(this.selected)) this.selected = 'drivers';
-    this.errorMessage = error;
-    this.isLoading = false;
-  }
-
+  /** Categories and seasons do not depend on each other, so both are asked at once. */
   private resolveStandings(categoryKey: string, seasonYear: number): Observable<StandingsState> {
-    return this.categoryService.getAllCategories().pipe(
-      switchMap(categories => {
+    return forkJoin({ categories: this.categoryService.getAllCategories(), seasons: this.allSeasons() }).pipe(
+      switchMap(({ categories, seasons }) => {
         const category = findCategory(categories, categoryKey);
         if (!category) return of(noStandings('Categoria não encontrada'));
-        return this.findSeason(category.id, seasonYear).pipe(
+        return this.findSeason(seasons, category.id, seasonYear).pipe(
           switchMap(season => (season ? this.loadTables(category.id, season.id) : of(noStandings()))),
         );
       }),
@@ -109,7 +102,25 @@ export class DriverStandingsComponent implements OnInit, OnChanges {
     );
   }
 
+  /**
+   * Drivers show as soon as they arrive. Teams and manufacturers are asked only afterwards, so the first
+   * table never waits on them; they are needed only to know whether their tab exists.
+   */
   private loadTables(categoryId: string, seasonId: string): Observable<StandingsState> {
+    return this.standingDriversService.getByCategoryAndSeason(categoryId, seasonId).pipe(
+      map(driversTable),
+      switchMap(drivers => {
+        const withDrivers = { ...emptyTables(), drivers };
+        return concat(
+          of(shown(withDrivers)),
+          this.extraTables(categoryId, seasonId).pipe(map(extra => shown({ ...withDrivers, ...extra }))),
+        );
+      }),
+      catchError(error => of(noStandings(error?.message || 'Erro ao carregar classificação'))),
+    );
+  }
+
+  private extraTables(categoryId: string, seasonId: string): Observable<Pick<Tables, StandingTable>> {
     const optional = (table: StandingTable) =>
       this.standingEntriesService.getByCategoryAndSeason(table, categoryId, seasonId).pipe(
         map(entriesTable),
@@ -119,27 +130,23 @@ export class DriverStandingsComponent implements OnInit, OnChanges {
           return of(EMPTY_TABLE);
         }),
       );
-    return forkJoin({
-      drivers: this.standingDriversService.getByCategoryAndSeason(categoryId, seasonId).pipe(map(driversTable)),
-      teams: optional('teams'),
-      manufacturers: optional('manufacturers'),
-    }).pipe(
-      map(tables => ({ tables, error: '' })),
-      catchError(error => of(noStandings(error?.message || 'Erro ao carregar classificação'))),
-    );
+    return forkJoin({ teams: optional('teams'), manufacturers: optional('manufacturers') });
   }
 
-  private findSeason(categoryId: string, seasonYear: number): Observable<Season | null> {
-    return this.seasonService.getAllSeasons().pipe(
-      map(seasons => seasons.find(s => s.year === seasonYear && s.category?.id === categoryId) ?? null),
-      catchError(() =>
-        seasonYear === currentSeasonYear()
-          ? this.seasonService.getCurrentSeasonByCategoryId(categoryId).pipe(catchError(() => of(null)))
-          : of(null),
-      ),
-    );
+  /** A null list means the seasons failed to load: the current season still has its own endpoint. */
+  private allSeasons(): Observable<Season[] | null> {
+    return this.seasonService.getAllSeasons().pipe(catchError(() => of(null)));
+  }
+
+  private findSeason(seasons: Season[] | null, categoryId: string, seasonYear: number): Observable<Season | null> {
+    if (seasons) return of(seasons.find(s => s.year === seasonYear && s.category?.id === categoryId) ?? null);
+    return seasonYear === currentSeasonYear()
+      ? this.seasonService.getCurrentSeasonByCategoryId(categoryId).pipe(catchError(() => of(null)))
+      : of(null);
   }
 }
+
+const shown = (tables: Tables): StandingsState => ({ tables, error: '', loading: false });
 
 function findCategory(categories: Category[], key: string): Category | undefined {
   return categories.find(

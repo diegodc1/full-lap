@@ -13,12 +13,12 @@
     </nav>
     <div class="tools">
       <a class="tool" routerLink="/all-races" aria-label="Buscar corridas" title="Buscar corridas">
-        <span class="material-symbols-rounded" aria-hidden="true">search</span>
+        <span class="material-symbols-rounded" aria-hidden="true" data-icon="search"></span>
       </a>
       <button type="button" class="tool" (click)="theme.toggle()"
         [attr.aria-label]="theme.isDark() ? 'Ativar modo claro' : 'Ativar modo escuro'"
         [attr.title]="theme.isDark() ? 'Modo claro' : 'Modo escuro'">
-        <span class="material-symbols-rounded" aria-hidden="true">{{ theme.isDark() ? 'light_mode' : 'dark_mode' }}</span>
+        <span class="material-symbols-rounded" aria-hidden="true" [attr.data-icon]="theme.isDark() ? 'light_mode' : 'dark_mode'"></span>
       </button>
     </div>
   </div>

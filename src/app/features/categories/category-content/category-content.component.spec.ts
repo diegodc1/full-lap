@@ -49,7 +49,7 @@ describe('CategoryContentComponent', () => {
     fixture.detectChanges();
 
     const currentYear = new Date().getFullYear();
-    expect(component.selectedSeasonYear).toBe(currentYear);
+    expect(component.selectedSeasonYear()).toBe(currentYear);
     expect(component.stateOptions.map(o => o.value)).toContain(currentYear + 1);
     expect(fixture.nativeElement.querySelector('[aria-busy="true"]')).not.toBeNull();
 

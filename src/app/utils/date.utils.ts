@@ -1,40 +1,40 @@
+const monthShort = new Intl.DateTimeFormat('pt-BR', { month: 'short' });
+const monthLong = new Intl.DateTimeFormat('pt-BR', { month: 'long' });
+const weekdayLong = new Intl.DateTimeFormat('pt-BR', { weekday: 'long' });
+
+const twoDigits = (n: number) => n.toString().padStart(2, '0');
+
+/** Formats only the part asked for: the list pages call this for every race on screen. */
 export function formatDateInfo(
   date: string,
   type: 'day' | 'month' | 'monthLong' | 'weekday' | 'year' | 'full' | 'dayMonthLong'
 ): string {
+  if (date == null) return '';
+  const d = new Date(date.includes('T') ? date : `${date}T12:00:00`);
+  // Intl.DateTimeFormat.format throws on an invalid date; one bad race must not break the whole list.
+  if (isNaN(d.getTime())) return '';
+  const day = twoDigits(d.getDate());
 
-  if (date != null) {
-    const d = new Date(date.includes('T') ? date : `${date}T12:00:00`);
-
-
-    const day = d.getDate().toString().padStart(2, '0');
-    const month = (d.getMonth() + 1).toString().padStart(2, '0');
-    const monthShort = d.toLocaleString('pt-BR', { month: 'short' }).toUpperCase();
-    const monthLong = d.toLocaleString('pt-BR', { month: 'long' }).toUpperCase();
-    const weekday = d.toLocaleString('pt-BR', { weekday: 'long' });
-    const year = d.getFullYear().toString();
-
-    switch (type) {
-      case 'day':
-        return day;
-      case 'dayMonthLong':
-        return `${day} de ${d.toLocaleString('pt-BR', { month: 'long' })}`;
-      case 'month':
-        return monthShort;
-      case 'monthLong':
-        return monthLong;
-      case 'weekday':
-        return weekday.charAt(0).toUpperCase() + weekday.slice(1);
-      case 'year':
-        return year;
-      case 'full':
-        return `${day}/${month}/${year}`;
-      default:
-        return '';
-      }
+  switch (type) {
+    case 'day':
+      return day;
+    case 'dayMonthLong':
+      return `${day} de ${monthLong.format(d)}`;
+    case 'month':
+      return monthShort.format(d).toUpperCase();
+    case 'monthLong':
+      return monthLong.format(d).toUpperCase();
+    case 'weekday': {
+      const weekday = weekdayLong.format(d);
+      return weekday.charAt(0).toUpperCase() + weekday.slice(1);
+    }
+    case 'year':
+      return d.getFullYear().toString();
+    case 'full':
+      return `${day}/${twoDigits(d.getMonth() + 1)}/${d.getFullYear()}`;
+    default:
+      return '';
   }
-
-  return '';
 }
 
 
@@ -48,6 +48,7 @@ export function isPastDay(isoDate: string | null | undefined, now = new Date()):
 
 export function formatTime(date: string): string {
   const d = new Date(date);
+  if (isNaN(d.getTime())) return '';
   const hours = d.getHours().toString().padStart(2, '0');
   const minutes = d.getMinutes().toString().padStart(2, '0');
   const dateFormated = `${hours}:${minutes}`
