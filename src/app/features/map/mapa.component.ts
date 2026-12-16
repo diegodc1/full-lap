@@ -38,7 +38,7 @@ import { MapDetailCardComponent } from './components/map-detail-card/map-detail-
   standalone: true,
   imports: [CommonModule, FlMapComponent, MapDetailCardComponent],
   templateUrl: './mapa.component.html',
-  styleUrl: './mapa.component.scss',
+  styleUrls: ['./mapa.component.scss', './mapa-fullscreen.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MapaComponent implements OnInit {
@@ -67,6 +67,7 @@ export class MapaComponent implements OnInit {
   readonly season = signal<number>(this.currentYear);
   readonly onlyUpcoming = signal<boolean>(false);
   readonly isFullscreen = signal<boolean>(false);
+  readonly sidebarOpen = signal<boolean>(false);
 
   readonly status = signal<'loading' | 'ready' | 'error'>('loading');
   readonly data = signal<MapData>({ circuits: [], events: [], categories: [] });
@@ -80,6 +81,7 @@ export class MapaComponent implements OnInit {
     let initialized = false;
     effect(() => {
       const fullscreen = this.isFullscreen();
+      this.sidebarOpen();
       if (fullscreen) {
         this.lockBodyScroll();
       } else {
@@ -175,12 +177,24 @@ export class MapaComponent implements OnInit {
   }
 
   toggleFullscreen(): void {
-    this.isFullscreen.update(v => !v);
+    const next = !this.isFullscreen();
+    this.isFullscreen.set(next);
+    this.sidebarOpen.set(next ? !this.isPhoneViewport() : false);
   }
 
   exitFullscreen(): void {
     if (this.isFullscreen()) {
       this.isFullscreen.set(false);
+      this.sidebarOpen.set(false);
+    }
+  }
+
+  toggleSidebar(): void {
+    if (!this.isFullscreen()) return;
+    const next = !this.sidebarOpen();
+    this.sidebarOpen.set(next);
+    if (next && this.isPhoneViewport()) {
+      this.selection.set(null);
     }
   }
 
@@ -224,6 +238,9 @@ export class MapaComponent implements OnInit {
   }
 
   onPinSelected(pin: MapPinItem): void {
+    if (this.isFullscreen() && this.isPhoneViewport()) {
+      this.sidebarOpen.set(false);
+    }
     const byId = this.categoriesById();
     if (pin.kind === 'circuit' && pin.circuit) {
       this.selection.set({
@@ -247,6 +264,9 @@ export class MapaComponent implements OnInit {
   }
 
   onRegionSelected(click: MapRegionClick): void {
+    if (this.isFullscreen() && this.isPhoneViewport()) {
+      this.sidebarOpen.set(false);
+    }
     const selected = this.selectedCategoryIds();
     const pool = selected.size > 0
       ? this.categories().filter(c => selected.has(c.id))
@@ -303,6 +323,11 @@ export class MapaComponent implements OnInit {
 
   private loadSeason(year: number): void {
     this.seasonLoad$.next(year);
+  }
+
+  private isPhoneViewport(): boolean {
+    const width = this.document.defaultView?.innerWidth;
+    return typeof width === 'number' && width <= 640;
   }
 
   private lockBodyScroll(): void {

@@ -78,11 +78,17 @@
   min-width: min(100%, 21rem);
 }
 
-.secondary-filters {
+.secondary-filters,
+.top-extra-filters {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.75rem 1.25rem;
+}
+
+.mobile-filter-btn,
+.fs-sidebar-extra {
+  display: none;
 }
 
 .season-field {
@@ -208,33 +214,12 @@
   white-space: nowrap;
 }
 
-.is-fullscreen {
-  position: fixed;
-  inset: 0;
-  z-index: 1100;
-  gap: 0;
-  background: fl.$bg;
-
-  .page-head { display: none; }
-  .map-stage { flex: 1; height: 100%; border-radius: 0; box-shadow: none; }
-
-  .controls-bar {
-    position: absolute;
-    inset: 0.75rem 3.6rem auto 0.75rem;
-    z-index: 8;
-    max-width: 68rem;
-  }
-}
-
 @include fl.phone {
   .controls-bar { padding: 0.75rem; }
   .mode-switch, .secondary-filters { width: 100%; }
   .secondary-filters { justify-content: space-between; gap: 0.4rem; }
   .fullscreen-toggle { padding: 0.35rem 0.55rem; font-size: 0.78rem; }
   .map-stage { height: 62dvh; min-height: 22rem; }
-
-  .is-fullscreen .controls-bar { inset: 0.5rem 3.35rem auto 0.5rem; padding: 0.5rem 0.65rem; gap: 0.45rem; }
-  .is-fullscreen .legend-panel { bottom: calc(1.75rem + env(safe-area-inset-bottom)); }
 
   .legend-panel {
     left: 0.5rem;

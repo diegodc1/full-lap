@@ -169,12 +169,35 @@ describe('MapaComponent', () => {
     expect(toggleBtn.textContent).toContain('Sair da tela cheia');
     expect(resizeSpy).toHaveBeenCalledTimes(1);
 
+    // Collapsing and reopening the fullscreen sidebar triggers map resize cleanly.
+    const wasOpen = component.sidebarOpen();
+    component.toggleSidebar();
+    fixture.detectChanges();
+    expect(component.sidebarOpen()).toBe(!wasOpen);
+    expect(resizeSpy).toHaveBeenCalledTimes(2);
+
+    if (component.sidebarOpen()) {
+      expect(fixture.nativeElement.querySelector('.fs-sidebar')).not.toBeNull();
+    } else {
+      expect(fixture.nativeElement.querySelector('.fs-sidebar')).toBeNull();
+      expect(fixture.nativeElement.querySelector('.fs-sidebar-reopen')).not.toBeNull();
+    }
+
+    const toggleSidebarBtn = fixture.nativeElement.querySelector(
+      component.sidebarOpen() ? '.fs-sidebar-collapse' : '.fs-sidebar-reopen'
+    ) as HTMLButtonElement;
+    toggleSidebarBtn.click();
+    fixture.detectChanges();
+    expect(component.sidebarOpen()).toBe(wasOpen);
+    expect(resizeSpy).toHaveBeenCalledTimes(3);
+
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
     fixture.detectChanges();
 
     expect(component.isFullscreen()).toBeFalse();
+    expect(component.sidebarOpen()).toBeFalse();
     expect(document.body.style.overflow).not.toBe('hidden');
     expect(toggleBtn.textContent).toContain('Tela cheia');
-    expect(resizeSpy).toHaveBeenCalledTimes(2);
+    expect(resizeSpy).toHaveBeenCalledTimes(4);
   });
 });

@@ -1,3 +1,76 @@
+<ng-template #extraFiltersTpl>
+  <label class="season-field">
+    <span>Temporada</span>
+    <select
+      #seasonSel
+      class="fl-input season-select"
+      aria-label="Temporada"
+      [value]="season()"
+      (change)="setSeason(seasonSel.value)">
+      @for (yr of seasons; track yr) {
+        <option [value]="yr" [selected]="yr === season()">{{ yr }}</option>
+      }
+    </select>
+  </label>
+
+  @if (mode() === 'races') {
+    <button
+      type="button"
+      role="switch"
+      class="fl-switch upcoming-toggle"
+      [attr.aria-checked]="onlyUpcoming()"
+      (click)="toggleUpcoming()">
+      Só próximas
+    </button>
+  }
+</ng-template>
+
+<ng-template #categoryChipsTpl>
+  @if (categories().length) {
+    <div class="category-chips" role="group" aria-label="Filtrar por categoria">
+      <button
+        type="button"
+        class="fl-chip"
+        [class.active]="selectedCategoryIds().size === 0"
+        [attr.aria-pressed]="selectedCategoryIds().size === 0"
+        (click)="clearCategories()">
+        Todas
+      </button>
+      @for (cat of categories(); track cat.id) {
+        <button
+          type="button"
+          class="fl-chip"
+          [class.active]="isCategorySelected(cat.id)"
+          [attr.aria-pressed]="isCategorySelected(cat.id)"
+          (click)="toggleCategory(cat.id)">
+          <span class="cat-dot" [style.background]="colorOf(cat.color)" aria-hidden="true"></span>
+          {{ cat.name }}
+        </button>
+      }
+    </div>
+  }
+</ng-template>
+
+<ng-template #legendTpl>
+  @if (mode() === 'categories' && visibleLegendCategories().length) {
+    <div class="legend-block">
+      <span class="legend-title">Categorias por região</span>
+      <ul class="legend-list">
+        @for (cat of visibleLegendCategories(); track cat.id) {
+          <li>
+            <button type="button" class="legend-item" (click)="selectCategoryFromLegend(cat)">
+              <span class="legend-swatch" [style.background]="colorOf(cat.color)" aria-hidden="true"></span>
+              <span class="legend-name">{{ cat.name }}</span>
+              <span class="legend-count">{{ cat.eventCount }}</span>
+            </button>
+          </li>
+        }
+      </ul>
+      <p class="legend-note">No Brasil, os estados são coloridos por UF; regiões com várias categorias exibem listras.</p>
+    </div>
+  }
+</ng-template>
+
 <section class="mapa-page" [class.is-fullscreen]="isFullscreen()" aria-labelledby="mapa-heading">
   <header class="page-head">
     <div>
@@ -31,28 +104,18 @@
       </div>
 
       <div class="secondary-filters">
-        <label class="season-field">
-          <span>Temporada</span>
-          <select
-            #seasonSel
-            class="fl-input season-select"
-            aria-label="Temporada"
-            [value]="season()"
-            (change)="setSeason(seasonSel.value)">
-            @for (yr of seasons; track yr) {
-              <option [value]="yr" [selected]="yr === season()">{{ yr }}</option>
-            }
-          </select>
-        </label>
+        <div class="top-extra-filters">
+          <ng-container [ngTemplateOutlet]="extraFiltersTpl" />
+        </div>
 
-        @if (mode() === 'races') {
+        @if (isFullscreen()) {
           <button
             type="button"
-            role="switch"
-            class="fl-switch upcoming-toggle"
-            [attr.aria-checked]="onlyUpcoming()"
-            (click)="toggleUpcoming()">
-            Só próximas
+            class="fl-btn compact mobile-filter-btn"
+            [attr.aria-expanded]="sidebarOpen()"
+            aria-label="Abrir ou fechar filtros"
+            (click)="toggleSidebar()">
+            <span class="material-symbols-rounded" aria-hidden="true">filter_list</span>
           </button>
         }
 
@@ -65,7 +128,7 @@
           (click)="toggleFullscreen()">
           @if (isFullscreen()) {
             <span class="material-symbols-rounded" aria-hidden="true">fullscreen_exit</span>
-            <span>Sair da tela cheia</span>
+            <span class="fs-btn-label">Sair da tela cheia</span>
           } @else {
             <span class="material-symbols-rounded" aria-hidden="true">fullscreen</span>
             <span>Tela cheia</span>
@@ -74,28 +137,8 @@
       </div>
     </div>
 
-    @if (categories().length) {
-      <div class="category-chips" role="group" aria-label="Filtrar por categoria">
-        <button
-          type="button"
-          class="fl-chip"
-          [class.active]="selectedCategoryIds().size === 0"
-          [attr.aria-pressed]="selectedCategoryIds().size === 0"
-          (click)="clearCategories()">
-          Todas
-        </button>
-        @for (cat of categories(); track cat.id) {
-          <button
-            type="button"
-            class="fl-chip"
-            [class.active]="isCategorySelected(cat.id)"
-            [attr.aria-pressed]="isCategorySelected(cat.id)"
-            (click)="toggleCategory(cat.id)">
-            <span class="cat-dot" [style.background]="colorOf(cat.color)" aria-hidden="true"></span>
-            {{ cat.name }}
-          </button>
-        }
-      </div>
+    @if (!isFullscreen()) {
+      <ng-container [ngTemplateOutlet]="categoryChipsTpl" />
     }
   </div>
 
@@ -107,38 +150,58 @@
       <button type="button" class="fl-btn primary" (click)="retryLoad()">Tentar de novo</button>
     </div>
   } @else {
-    <div class="map-stage">
-      <app-fl-map
-        [points]="pins()"
-        [regions]="regionPaints()"
-        [showRegions]="mode() === 'categories'"
-        [cluster]="true"
-        minHeight="100%"
-        ariaLabel="Mapa mundial interativo de circuitos, corridas e categorias"
-        (pinSelected)="onPinSelected($event)"
-        (regionSelected)="onRegionSelected($event)" />
-
-      @if (mode() === 'categories' && visibleLegendCategories().length) {
-        <aside class="legend-panel" [class.hidden-on-mobile]="selection() !== null" aria-label="Legenda das categorias">
-          <span class="legend-title">Categorias por região</span>
-          <ul class="legend-list">
-            @for (cat of visibleLegendCategories(); track cat.id) {
-              <li>
-                <button type="button" class="legend-item" (click)="selectCategoryFromLegend(cat)">
-                  <span class="legend-swatch" [style.background]="colorOf(cat.color)" aria-hidden="true"></span>
-                  <span class="legend-name">{{ cat.name }}</span>
-                  <span class="legend-count">{{ cat.eventCount }}</span>
-                </button>
-              </li>
-            }
-          </ul>
-          <p class="legend-note">No Brasil, os estados são coloridos por UF; regiões com várias categorias exibem listras.</p>
+    <div class="map-workspace">
+      @if (isFullscreen() && sidebarOpen()) {
+        <aside class="fs-sidebar" aria-label="Filtros laterais do mapa">
+          <div class="fs-sidebar-head">
+            <span class="fs-sidebar-title">Filtros</span>
+            <button
+              type="button"
+              class="fl-btn compact fs-sidebar-collapse"
+              aria-label="Recolher filtros"
+              (click)="toggleSidebar()">
+              <span class="material-symbols-rounded" aria-hidden="true">chevron_left</span>
+            </button>
+          </div>
+          <div class="fs-sidebar-extra">
+            <ng-container [ngTemplateOutlet]="extraFiltersTpl" />
+          </div>
+          <ng-container [ngTemplateOutlet]="categoryChipsTpl" />
+          <ng-container [ngTemplateOutlet]="legendTpl" />
         </aside>
       }
 
-      @if (selection(); as sel) {
-        <app-map-detail-card [selection]="sel" [fullscreen]="isFullscreen()" (closed)="closeSelection()" />
-      }
+      <div class="map-stage">
+        @if (isFullscreen() && !sidebarOpen()) {
+          <button
+            type="button"
+            class="fl-btn compact fs-sidebar-reopen"
+            aria-label="Abrir filtros"
+            (click)="toggleSidebar()">
+            <span class="material-symbols-rounded" aria-hidden="true">filter_list</span>
+          </button>
+        }
+
+        <app-fl-map
+          [points]="pins()"
+          [regions]="regionPaints()"
+          [showRegions]="mode() === 'categories'"
+          [cluster]="true"
+          minHeight="100%"
+          ariaLabel="Mapa mundial interativo de circuitos, corridas e categorias"
+          (pinSelected)="onPinSelected($event)"
+          (regionSelected)="onRegionSelected($event)" />
+
+        @if (!isFullscreen() && mode() === 'categories' && visibleLegendCategories().length) {
+          <aside class="legend-panel" [class.hidden-on-mobile]="selection() !== null" aria-label="Legenda das categorias">
+            <ng-container [ngTemplateOutlet]="legendTpl" />
+          </aside>
+        }
+
+        @if (selection(); as sel) {
+          <app-map-detail-card [selection]="sel" [fullscreen]="isFullscreen()" (closed)="closeSelection()" />
+        }
+      </div>
     </div>
   }
 </section>
