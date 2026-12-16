@@ -1,4 +1,5 @@
 import { environment } from '../../../environments/environment';
+import { resizedImageUrl, responsiveImage } from '../../utils/remote-image.utils';
 import {
   CategoryImagePipe,
   categoryImageSrcset,
@@ -6,9 +7,15 @@ import {
   GENERIC_CATEGORY_IMAGE,
 } from './category-image.pipe';
 
+const ADMIN_PHOTO = 'https://jenjqjjctlnbtekaehvz.supabase.co/storage/v1/object/public/category-images/a349dcfd.jpg';
+
 describe('CategoryImagePipe', () => {
   const pipe = new CategoryImagePipe();
   const apiOrigin = new URL(environment.apiUrl).origin;
+
+  it('shows the admin photo from Supabase through the image optimizer', () => {
+    expect(pipe.transform('FORMULA1', ADMIN_PHOTO)).toBe(resizedImageUrl(ADMIN_PHOTO, 960));
+  });
 
   it('returns the photo path of a known category', () => {
     expect(pipe.transform('FORMULA1')).toBe('assets/categories/formula1/ferrari-960.webp');
@@ -43,6 +50,25 @@ describe('CategoryImagePipe', () => {
     expect(imgGeneric.getAttribute('src')).toBe(GENERIC_CATEGORY_IMAGE);
     expect(imgGeneric.hasAttribute('srcset')).toBeFalse();
   });
+
+  it('falls back from a resized admin photo to the original file, then the bundled asset', () => {
+    const img = document.createElement('img');
+    img.setAttribute('srcset', responsiveImage(ADMIN_PHOTO)!.srcset);
+    const error = { target: img } as unknown as Event;
+
+    fallbackCategoryImage(error, 'STOCK_CAR', ADMIN_PHOTO);
+    expect(img.getAttribute('src')).toBe(ADMIN_PHOTO);
+    expect(img.hasAttribute('srcset')).toBeFalse();
+
+    fallbackCategoryImage(error, 'STOCK_CAR', ADMIN_PHOTO);
+    expect(img.getAttribute('src')).toBe('assets/categories/stock-car/stock-car-1-960.webp');
+  });
+
+  it('goes straight to the bundled asset when the admin photo is not resized', () => {
+    const img = document.createElement('img');
+    fallbackCategoryImage({ target: img } as unknown as Event, 'STOCK_CAR', 'https://cdn.example.com/f1.jpg');
+    expect(img.getAttribute('src')).toBe('assets/categories/stock-car/stock-car-1-960.webp');
+  });
 });
 
 describe('categoryImageSrcset', () => {
@@ -55,6 +81,10 @@ describe('categoryImageSrcset', () => {
   it('is null when the admin photo is shown or the category has no bundled photo', () => {
     expect(categoryImageSrcset('FORMULA1', 'https://cdn.example.com/f1.jpg')).toBeNull();
     expect(categoryImageSrcset('FIA_FORMULA3')).toBeNull();
+  });
+
+  it('lists the optimizer widths of an admin photo from Supabase', () => {
+    expect(categoryImageSrcset('FORMULA1', ADMIN_PHOTO)).toBe(responsiveImage(ADMIN_PHOTO)!.srcset);
   });
 
   it('keeps the bundled sizes when the admin address is unsafe', () => {

@@ -25,7 +25,7 @@ export class FeaturedRaceComponent implements OnInit {
   @Input({ required: true }) datetime = '';
 
   readonly genericImage = GENERIC_CATEGORY_IMAGE;
-  readonly onPhotoError = (event: Event) => fallbackCategoryImage(event, this.categoryShort);
+  readonly onPhotoError = (event: Event) => fallbackCategoryImage(event, this.categoryShort, this.imageUrl);
   readonly countdown = signal('');
   private readonly destroyRef = inject(DestroyRef);
 

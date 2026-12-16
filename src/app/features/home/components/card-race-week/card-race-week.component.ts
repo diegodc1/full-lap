@@ -31,5 +31,5 @@ export class CardRaceWeekComponent {
   @Input({ alias: 'cardCountryFlagCode', required: true }) cardCountryFlagCode = '';
 
   readonly genericImage = GENERIC_CATEGORY_IMAGE;
-  readonly onPhotoError = (event: Event) => fallbackCategoryImage(event, this.cardImageCategory);
+  readonly onPhotoError = (event: Event) => fallbackCategoryImage(event, this.cardImageCategory, this.cardCategoryImageUrl);
 }
