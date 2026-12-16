@@ -24,6 +24,7 @@ export class AppComponent {
 
   ngOnInit() {
     this.primeng.ripple.set(true);
+    import('./core/theme/primeng-theme').then(m => this.primeng.theme.set(m.PRIMENG_THEME));
     this.analytics.start();
     this.seo.watchRoutes();
     this.appUpdate.start();

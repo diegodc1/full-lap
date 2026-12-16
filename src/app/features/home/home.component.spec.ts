@@ -1,4 +1,4 @@
-import { TestBed } from '@angular/core/testing';
+import { DeferBlockState, TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideRouter } from '@angular/router';
@@ -6,7 +6,7 @@ import { HomeComponent } from './home.component';
 import { raceWeekEvent } from './testing/race-week-event';
 
 describe('HomeComponent', () => {
-  it('shows the week races, the next session and the news once they arrive', () => {
+  it('shows the week races, the next session and the news once they arrive', async () => {
     spyOn(window, 'scrollTo');
     TestBed.configureTestingModule({
       imports: [HomeComponent],
@@ -29,6 +29,10 @@ describe('HomeComponent', () => {
     expect(el.querySelector('.race-grid[aria-busy]')).toBeNull();
     expect(el.querySelector('app-card-race-week .name')?.textContent).toContain('GP de São Paulo');
     expect(el.querySelector('app-featured-race')).not.toBeNull();
+    expect(el.querySelectorAll('app-news-card').length).withContext('news below the fold wait for the viewport').toBe(0);
+
+    const [news] = await fixture.getDeferBlocks();
+    await news.render(DeferBlockState.Complete);
     expect(el.querySelectorAll('app-news-card').length).toBe(1);
     fixture.destroy();
   });

@@ -65,6 +65,16 @@ describe('AnalyticsService', () => {
     expect(service.isGtagLoaded()).toBeTrue();
   });
 
+  it('queues the first page view at once and fetches gtag.js only after the load event', async () => {
+    spyOnProperty(document, 'readyState').and.returnValue('loading');
+    await router.navigateByUrl('/');
+    expect((window as AnalyticsWindow).dataLayer!.some(args => (args as IArguments)[0] === 'config')).toBeTrue();
+    expect(gtagScripts().length).toBe(0);
+
+    window.dispatchEvent(new Event('load'));
+    expect(gtagScripts().length).toBe(1);
+  });
+
   it('enters the admin without reloading when gtag never ran', async () => {
     expect(await router.navigateByUrl('/admin/login')).toBeTrue();
     expect(service.reloadAt).not.toHaveBeenCalled();
