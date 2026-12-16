@@ -200,4 +200,49 @@ describe('MapaComponent', () => {
     expect(toggleBtn.textContent).toContain('Tela cheia');
     expect(resizeSpy).toHaveBeenCalledTimes(4);
   });
+
+  it('updates category toggle counts per mode and dims zero-count categories while keeping them clickable', () => {
+    const emptyCat = {
+      id: 'cat-empty',
+      name: 'Copa Truck',
+      shortName: 'TRUCK',
+      color: '#64748B',
+      eventCount: 0,
+      regions: [],
+    };
+    const req = httpMock.expectOne(`${environment.apiUrl}/map?season=${component.season()}`);
+    req.flush({
+      ...MAP_MOCK_DATA,
+      categories: [...MAP_MOCK_DATA.categories, emptyCat],
+    });
+    fixture.detectChanges();
+
+    const toggles = [...fixture.nativeElement.querySelectorAll('.opt-rail .cat-toggle')] as HTMLButtonElement[];
+    const totalCount = () => toggles[0].querySelector('.cat-count')?.textContent?.trim();
+    const emptyBtn = toggles.find(btn => btn.textContent?.includes('Copa Truck'))!;
+
+    expect(toggles[0].getAttribute('aria-pressed')).toBe('true');
+    expect(totalCount()).toBe(String(component.pins().length));
+    expect(emptyBtn.classList).toContain('is-empty');
+    expect(emptyBtn.disabled).toBeFalse();
+    expect(emptyBtn.querySelector('.cat-count')?.textContent?.trim()).toBe('0');
+
+    // Zero-count toggle remains interactive with proper aria-pressed state.
+    emptyBtn.click();
+    fixture.detectChanges();
+    expect(emptyBtn.getAttribute('aria-pressed')).toBe('true');
+    expect(component.isCategorySelected('cat-empty')).toBeTrue();
+    toggles[0].click();
+    fixture.detectChanges();
+
+    // Switching modes updates counts to races and regions.
+    component.setMode('races');
+    fixture.detectChanges();
+    expect(totalCount()).toBe(String(component.pins().length));
+
+    component.setMode('categories');
+    fixture.detectChanges();
+    flushBoundaries();
+    expect(totalCount()).toBe(String(component.regionPaints().length));
+  });
 });

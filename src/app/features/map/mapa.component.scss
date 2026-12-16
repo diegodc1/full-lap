@@ -109,21 +109,6 @@
   cursor: pointer;
 }
 
-.category-chips {
-  display: flex;
-  gap: 0.5rem;
-  overflow-x: auto;
-  padding-bottom: 0.15rem;
-  scrollbar-width: thin;
-}
-
-.cat-dot {
-  width: 0.6rem;
-  height: 0.6rem;
-  border-radius: 50%;
-  flex-shrink: 0;
-}
-
 .map-stage {
   position: relative;
   height: clamp(27rem, calc(100dvh - 17rem), 44rem);

@@ -38,7 +38,7 @@ import { MapDetailCardComponent } from './components/map-detail-card/map-detail-
   standalone: true,
   imports: [CommonModule, FlMapComponent, MapDetailCardComponent],
   templateUrl: './mapa.component.html',
-  styleUrls: ['./mapa.component.scss', './mapa-fullscreen.scss'],
+  styleUrls: ['./mapa.component.scss', './mapa-fullscreen.scss', './mapa-rail.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MapaComponent implements OnInit {
@@ -75,6 +75,31 @@ export class MapaComponent implements OnInit {
 
   readonly categories = computed(() => this.data().categories);
   readonly categoriesById = computed(() => categoryByIdMap(this.categories()));
+  readonly categoryCountMap = computed(() => {
+    const d = this.data();
+    const mode = this.mode();
+    const byId = new Map<string, number>();
+
+    if (mode === 'circuits') {
+      for (const cat of d.categories) {
+        byId.set(cat.id, circuitPinsFromData(d, new Set([cat.id])).length);
+      }
+      return { total: circuitPinsFromData(d, new Set()).length, byId };
+    }
+
+    if (mode === 'races') {
+      const upcoming = this.onlyUpcoming();
+      for (const cat of d.categories) {
+        byId.set(cat.id, racePinsFromData(d, new Set([cat.id]), upcoming).length);
+      }
+      return { total: racePinsFromData(d, new Set(), upcoming).length, byId };
+    }
+
+    for (const cat of d.categories) {
+      byId.set(cat.id, buildRegionPaints([cat], new Set()).length);
+    }
+    return { total: buildRegionPaints(d.categories, new Set()).length, byId };
+  });
   private readonly seasonLoad$ = new Subject<number>();
 
   constructor() {

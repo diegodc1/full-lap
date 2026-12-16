@@ -27,24 +27,28 @@
 
 <ng-template #categoryChipsTpl>
   @if (categories().length) {
-    <div class="category-chips" role="group" aria-label="Filtrar por categoria">
+    <div class="category-chips opt-rail" role="group" aria-label="Filtrar por categoria">
       <button
         type="button"
-        class="fl-chip"
+        class="cat-toggle"
         [class.active]="selectedCategoryIds().size === 0"
         [attr.aria-pressed]="selectedCategoryIds().size === 0"
         (click)="clearCategories()">
-        Todas
+        <span class="cat-name">Todas</span>
+        <span class="cat-count">{{ categoryCountMap().total }}</span>
       </button>
       @for (cat of categories(); track cat.id) {
         <button
           type="button"
-          class="fl-chip"
+          class="cat-toggle"
+          [style.--cat-color]="colorOf(cat.color)"
           [class.active]="isCategorySelected(cat.id)"
+          [class.is-empty]="(categoryCountMap().byId.get(cat.id) ?? 0) === 0"
           [attr.aria-pressed]="isCategorySelected(cat.id)"
           (click)="toggleCategory(cat.id)">
-          <span class="cat-dot" [style.background]="colorOf(cat.color)" aria-hidden="true"></span>
-          {{ cat.name }}
+          <span class="cat-bar" [style.background]="colorOf(cat.color)" aria-hidden="true"></span>
+          <span class="cat-name">{{ cat.name }}</span>
+          <span class="cat-count">{{ categoryCountMap().byId.get(cat.id) ?? 0 }}</span>
         </button>
       }
     </div>
