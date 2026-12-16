@@ -70,6 +70,13 @@ export const routes: Routes = [
   },
 
   {
+    path: 'mapa',
+    data: { seo: LIST_PAGES.map },
+    loadComponent: () =>
+      import('./features/map/mapa.component').then(m => m.MapaComponent)
+  },
+
+  {
     path: 'admin',
     data: { seo: { title: 'Área administrativa | FullLap', description: 'Área restrita do FullLap.', robots: 'noindex, nofollow' } },
     canActivate: [analyticsFreeGuard],

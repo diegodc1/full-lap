@@ -34,6 +34,7 @@
     "@tailwindcss/postcss": "^4.1.11",
     "@vercel/analytics": "^1.5.0",
     "bootstrap": "^5.3.7",
+    "maplibre-gl": "^6.22.0",
     "material-symbols": "^0.32.0",
     "postcss-scss": "^4.0.9",
     "primeicons": "^7.0.0",

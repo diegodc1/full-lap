@@ -133,6 +133,16 @@
             </div>
           </section>
         }
+
+        @if (raceLocation; as loc) {
+          <app-race-map
+            [latitude]="loc.latitude"
+            [longitude]="loc.longitude"
+            [title]="race.circuit?.name || race.description || race.name"
+            [place]="racePlace"
+            [categoryColor]="race.category?.color"
+            [approximate]="loc.approximate" />
+        }
       </div>
 
       <section class="schedule">

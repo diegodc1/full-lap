@@ -102,6 +102,11 @@ export const LIST_PAGES = {
     title: 'Corridas da semana: horários de todas as categorias | FullLap',
     description: 'Todas as corridas desta semana no automobilismo: Fórmula 1, Stock Car, MotoGP e mais, com horários de Brasília, circuitos e onde assistir ao vivo.',
   },
+  map: {
+    path: '/mapa',
+    title: 'Mapa do automobilismo: circuitos, corridas e categorias | FullLap',
+    description: 'Explore no mapa os circuitos, autódromos, etapas da temporada e países ou estados de cada categoria do automobilismo no FullLap.',
+  },
 } as const;
 
 export function createSeoHandler(config: SeoConfig = {}) {
@@ -330,7 +335,7 @@ function listMeta(name: ListName, siteUrl: string): PageMeta {
 }
 
 function shortListName(name: ListName): string {
-  return { categories: 'Categorias', circuits: 'Circuitos', calendar: 'Calendário', 'all-races': 'Corridas da semana' }[name];
+  return { categories: 'Categorias', circuits: 'Circuitos', calendar: 'Calendário', 'all-races': 'Corridas da semana', map: 'Mapa' }[name];
 }
 
 export function raceMeta(event: RaceEvent, siteUrl: string): PageMeta | null {

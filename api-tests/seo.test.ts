@@ -276,7 +276,7 @@ test('sitemap lists fixed pages, public categories, circuits and events with las
   const locs = [...body.matchAll(/<loc>(.*?)<\/loc>/g)].map(m => m[1]);
   assert.deepEqual(locs, [
     'https://fullap.site/', 'https://fullap.site/categories', 'https://fullap.site/circuits', 'https://fullap.site/calendar',
-    'https://fullap.site/all-races', 'https://fullap.site/categories/FORMULA1', 'https://fullap.site/circuits/interlagos',
+    'https://fullap.site/all-races', 'https://fullap.site/mapa', 'https://fullap.site/categories/FORMULA1', 'https://fullap.site/circuits/interlagos',
     'https://fullap.site/race/formula-1-gp-de-sao-paulo-2027', 'https://fullap.site/race/formula-1-gp-2025',
   ]);
   assert.match(body, /circuits\/interlagos<\/loc><lastmod>2026-12-09<\/lastmod>/);
@@ -333,7 +333,7 @@ test('the app shows the same titles and descriptions the function writes into th
   assert.equal(app.categoryTitle(F1), api.categoryTitle(F1));
   assert.equal(app.categoryDescription(F1), api.categoryDescription(F1));
 
-  for (const name of ['categories', 'circuits', 'calendar', 'all-races'] as const) {
+  for (const name of ['categories', 'circuits', 'calendar', 'all-races', 'map'] as const) {
     const { body } = await get(api.LIST_PAGES[name].path, {});
     assert.ok(body.includes(`<title>${app.LIST_PAGES[name].title}</title>`), name);
     assert.ok(body.includes(`content="${app.LIST_PAGES[name].description}"`), name);

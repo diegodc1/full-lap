@@ -1,0 +1,238 @@
+import { CommonModule } from '@angular/common';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  HostListener,
+  OnInit,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
+import {
+  MapCategory,
+  MapData,
+  MapMode,
+  MapPinItem,
+  MapSelection,
+} from '../../models/map.model';
+import { MapService } from '../../services/map.service';
+import { FlMapComponent, MapRegionClick } from '../../shared/ui/fl-map/fl-map.component';
+import {
+  buildRegionPaints,
+  categoriesForRegion,
+  categoryByIdMap,
+  circuitPinsFromData,
+  racePinsFromData,
+  safeHexColor,
+} from '../../utils/map-geo.utils';
+import { MapDetailCardComponent } from './components/map-detail-card/map-detail-card.component';
+
+@Component({
+  selector: 'app-mapa',
+  standalone: true,
+  imports: [CommonModule, FlMapComponent, MapDetailCardComponent],
+  templateUrl: './mapa.component.html',
+  styleUrl: './mapa.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class MapaComponent implements OnInit {
+  private readonly mapService = inject(MapService);
+
+  readonly modes: readonly { value: MapMode; label: string }[] = [
+    { value: 'circuits', label: 'Circuitos' },
+    { value: 'races', label: 'Corridas' },
+    { value: 'categories', label: 'Categorias' },
+  ];
+
+  readonly currentYear = new Date().getFullYear();
+  readonly seasons: readonly number[] = [
+    this.currentYear - 1,
+    this.currentYear,
+    this.currentYear + 1,
+  ];
+
+  readonly mode = signal<MapMode>('circuits');
+  readonly selectedCategoryIds = signal<ReadonlySet<string>>(new Set());
+  readonly season = signal<number>(this.currentYear);
+  readonly onlyUpcoming = signal<boolean>(false);
+
+  readonly loading = signal(true);
+  readonly data = signal<MapData>({ circuits: [], events: [], categories: [] });
+  readonly selection = signal<MapSelection | null>(null);
+
+  readonly usingMock = this.mapService.usingMock;
+  readonly categories = computed(() => this.data().categories);
+  readonly categoriesById = computed(() => categoryByIdMap(this.categories()));
+
+  readonly pins = computed<MapPinItem[]>(() => {
+    const d = this.data();
+    const cats = this.selectedCategoryIds();
+    switch (this.mode()) {
+      case 'circuits':
+        return circuitPinsFromData(d, cats);
+      case 'races':
+        return racePinsFromData(d, cats, this.onlyUpcoming());
+      default:
+        return [];
+    }
+  });
+
+  readonly regionPaints = computed(() =>
+    buildRegionPaints(this.categories(), this.selectedCategoryIds())
+  );
+
+  readonly hasApproximatePins = computed(() =>
+    this.mode() === 'races' && this.pins().some(p => p.approximate)
+  );
+
+  readonly countLabel = computed(() => {
+    switch (this.mode()) {
+      case 'circuits': {
+        const n = this.pins().length;
+        return n === 1 ? '1 circuito no mapa' : `${n} circuitos no mapa`;
+      }
+      case 'races': {
+        const n = this.pins().length;
+        return n === 1 ? '1 corrida encontrada' : `${n} corridas encontradas`;
+      }
+      case 'categories': {
+        const n = this.regionPaints().length;
+        return n === 1 ? '1 região atendida' : `${n} regiões atendidas`;
+      }
+    }
+  });
+
+  readonly visibleLegendCategories = computed(() => {
+    const selected = this.selectedCategoryIds();
+    return selected.size > 0
+      ? this.categories().filter(c => selected.has(c.id))
+      : this.categories();
+  });
+
+  ngOnInit(): void {
+    this.loadSeason(this.season());
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscape(): void {
+    if (this.selection()) {
+      this.closeSelection();
+    }
+  }
+
+  setMode(next: MapMode): void {
+    if (this.mode() === next) return;
+    this.mode.set(next);
+    this.selection.set(null);
+  }
+
+  setSeason(rawYear: string): void {
+    const year = Number(rawYear);
+    if (!Number.isInteger(year) || year === this.season()) return;
+    this.season.set(year);
+    this.selection.set(null);
+    this.loadSeason(year);
+  }
+
+  toggleUpcoming(): void {
+    this.onlyUpcoming.update(v => !v);
+    this.selection.set(null);
+  }
+
+  toggleCategory(categoryId: string): void {
+    const next = new Set(this.selectedCategoryIds());
+    if (next.has(categoryId)) {
+      next.delete(categoryId);
+    } else {
+      next.add(categoryId);
+    }
+    this.selectedCategoryIds.set(next);
+    this.selection.set(null);
+  }
+
+  clearCategories(): void {
+    this.selectedCategoryIds.set(new Set());
+    this.selection.set(null);
+  }
+
+  isCategorySelected(categoryId: string): boolean {
+    return this.selectedCategoryIds().has(categoryId);
+  }
+
+  onPinSelected(pin: MapPinItem): void {
+    const byId = this.categoriesById();
+    if (pin.kind === 'circuit' && pin.circuit) {
+      this.selection.set({
+        kind: 'circuit',
+        circuit: pin.circuit,
+        category: pin.categoryId ? byId.get(pin.categoryId) ?? null : null,
+      });
+      return;
+    }
+    if (pin.kind === 'race' && pin.event) {
+      const circuit = pin.event.circuitId
+        ? this.data().circuits.find(c => c.id === pin.event!.circuitId) ?? null
+        : null;
+      this.selection.set({
+        kind: 'race',
+        event: pin.event,
+        circuit,
+        category: byId.get(pin.event.categoryId) ?? null,
+      });
+    }
+  }
+
+  onRegionSelected(click: MapRegionClick): void {
+    const selected = this.selectedCategoryIds();
+    const pool = selected.size > 0
+      ? this.categories().filter(c => selected.has(c.id))
+      : this.categories();
+    const matching = categoriesForRegion(pool, click.countryCode, click.stateCode);
+    if (matching.length === 0) return;
+
+    const title = click.stateCode && click.countryCode === 'BR'
+      ? `${click.regionName} (${click.stateCode}, Brasil)`
+      : click.regionName;
+
+    this.selection.set({
+      kind: 'region',
+      region: {
+        countryCode: click.countryCode,
+        stateCode: click.stateCode,
+        regionName: title,
+        categories: matching,
+      },
+    });
+  }
+
+  selectCategoryFromLegend(cat: MapCategory): void {
+    const active = new Set(this.selectedCategoryIds());
+    if (active.size === 1 && active.has(cat.id)) {
+      this.clearCategories();
+      return;
+    }
+    this.selectedCategoryIds.set(new Set([cat.id]));
+    this.selection.set(null);
+  }
+
+  closeSelection(): void {
+    this.selection.set(null);
+  }
+
+  colorOf(color: string | null | undefined): string {
+    return safeHexColor(color);
+  }
+
+  private loadSeason(year: number): void {
+    this.loading.set(true);
+    this.mapService.getMapData(year).subscribe({
+      next: res => {
+        this.data.set(res);
+        this.loading.set(false);
+      },
+      error: () => {
+        this.loading.set(false);
+      },
+    });
+  }
+}

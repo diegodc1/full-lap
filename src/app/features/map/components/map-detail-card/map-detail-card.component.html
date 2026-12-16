@@ -1,0 +1,116 @@
+<article class="detail-sheet" aria-live="polite" aria-label="Detalhes selecionados">
+  <div class="sheet-grip" aria-hidden="true"></div>
+  <button type="button" class="sheet-close" aria-label="Fechar detalhes" (click)="closed.emit()">
+    <span class="material-symbols-rounded" aria-hidden="true">close</span>
+  </button>
+
+  @if (circuit(); as c) {
+    <span class="sheet-eyebrow">Circuito</span>
+    <h2 class="sheet-title">{{ c.name }}</h2>
+    @if (placeOf(c); as place) {
+      <p class="sheet-meta">
+        <span class="material-symbols-rounded" aria-hidden="true">location_on</span>
+        {{ place }}
+      </p>
+    }
+
+    @if (circuitLayoutUrl(); as imgSrc) {
+      <div class="circuit-preview">
+        <img [src]="imgSrc" alt="Traçado de {{ c.name }}" loading="lazy" (error)="nextCircuitLayout()" />
+      </div>
+    }
+
+    @if (c.length || c.qtdCurves || c.lapRecordTime) {
+      <dl class="sheet-stats">
+        @if (c.length) {
+          <div><dt>Extensão</dt><dd>{{ c.length }} km</dd></div>
+        }
+        @if (c.qtdCurves) {
+          <div><dt>Curvas</dt><dd>{{ c.qtdCurves }}</dd></div>
+        }
+        @if (c.lapRecordTime) {
+          <div>
+            <dt>Recorde</dt>
+            <dd>{{ c.lapRecordTime }}@if (c.lapRecordDriver) { · {{ c.lapRecordDriver }}}</dd>
+          </div>
+        }
+      </dl>
+    }
+
+    <div class="sheet-actions">
+      @if (c.slug) {
+        <a class="fl-btn primary" [routerLink]="['/circuits', c.slug]">
+          Ver circuito
+          <span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span>
+        </a>
+      }
+      @if (externalMapLink(c); as gmap) {
+        <a class="fl-btn compact" [href]="gmap" target="_blank" rel="noopener noreferrer">
+          Google Maps
+          <span class="material-symbols-rounded" aria-hidden="true">open_in_new</span>
+        </a>
+      }
+    </div>
+  }
+
+  @if (raceDetail(); as r) {
+    <div class="sheet-badges">
+      @if (r.category) {
+        <span class="cat-badge">
+          <span class="cat-dot" [style.background]="colorOf(r.category.color)" aria-hidden="true"></span>
+          {{ r.category.name }}
+        </span>
+      }
+      @if (r.event.approximate) {
+        <span class="approx-badge">Local aproximado · centro da cidade</span>
+      }
+    </div>
+    <h2 class="sheet-title">{{ r.event.name }}</h2>
+    @if (dateRangeLabel(r.event.dateInitial, r.event.dateFinal); as when) {
+      <p class="sheet-meta">
+        <span class="material-symbols-rounded" aria-hidden="true">calendar_month</span>
+        {{ when }}
+      </p>
+    }
+    @if (placeOf(r.event); as place) {
+      <p class="sheet-meta">
+        <span class="material-symbols-rounded" aria-hidden="true">location_on</span>
+        {{ place }}@if (r.circuit?.name) { · {{ r.circuit!.name }}}
+      </p>
+    }
+
+    <div class="sheet-actions">
+      @if (r.event.slug) {
+        <a class="fl-btn primary" [routerLink]="['/race', r.event.slug]">
+          Ver corrida
+          <span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span>
+        </a>
+      }
+    </div>
+  }
+
+  @if (region(); as reg) {
+    <span class="sheet-eyebrow">Região</span>
+    <h2 class="sheet-title">{{ reg.regionName }}</h2>
+    <p class="sheet-desc">Categorias que competem aqui nesta temporada:</p>
+    <ul class="region-categories">
+      @for (cat of reg.categories; track cat.id) {
+        <li>
+          <div class="region-cat-info">
+            <span class="cat-dot" [style.background]="colorOf(cat.color)" aria-hidden="true"></span>
+            <div>
+              <strong>{{ cat.name }}</strong>
+              <span>{{ cat.eventCount }} etapas · {{ cat.regions.length }} regiões</span>
+            </div>
+          </div>
+          @if (cat.shortName) {
+            <a class="fl-btn compact" [routerLink]="['/categories', cat.shortName]">
+              Ver categoria
+              <span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span>
+            </a>
+          }
+        </li>
+      }
+    </ul>
+  }
+</article>

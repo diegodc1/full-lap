@@ -1,5 +1,5 @@
 import {
-  categoryKey, categoryTabsOf, circuitMatches, circuitPlace, circuitTitle, curiositiesOf, lapRecordsOf, mapUrl, recentWinnersOf, resultsForCategory,
+  categoryKey, categoryTabsOf, circuitMatches, circuitPlace, circuitTitle, curiositiesOf, googleMapsUrl, hasValidCoordinates, lapRecordsOf, mapUrl, recentWinnersOf, resultsForCategory,
 } from './circuit.utils';
 
 describe('circuit utils', () => {
@@ -24,6 +24,14 @@ describe('circuit utils', () => {
     expect(mapUrl({ latitude: 10, longitude: -181 })).toBeNull();
     expect(mapUrl({ latitude: NaN, longitude: 10 })).toBeNull();
     expect(mapUrl({ latitude: '10' as unknown as number, longitude: 10 })).toBeNull();
+  });
+
+  it('validates coordinates and builds Google Maps links cleanly', () => {
+    expect(hasValidCoordinates(-23.7036, -46.6997)).toBeTrue();
+    expect(hasValidCoordinates(null, -46.6997)).toBeFalse();
+    expect(googleMapsUrl({ latitude: -23.7036, longitude: -46.6997 }))
+      .toBe('https://www.google.com/maps/search/?api=1&query=-23.7036,-46.6997');
+    expect(googleMapsUrl({ latitude: 95, longitude: 0 })).toBeNull();
   });
 
   it('keeps only curiosities with text and an https source', () => {

@@ -87,6 +87,10 @@
     {
       "source": "/all-races",
       "destination": "/api/seo?kind=page&route=all-races"
+    },
+    {
+      "source": "/mapa",
+      "destination": "/api/seo?kind=page&route=map"
     }
   ],
   "headers": [
@@ -121,7 +125,7 @@
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' https://*.googletagmanager.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://visual-klarrisa-fullap-76a3b552.koyeb.app https://api.open-meteo.com https://geocoding-api.open-meteo.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; frame-src https://www.youtube.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
+          "value": "default-src 'self'; script-src 'self' https://*.googletagmanager.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://visual-klarrisa-fullap-76a3b552.koyeb.app https://api.open-meteo.com https://geocoding-api.open-meteo.com https://tiles.openfreemap.org https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; frame-src https://www.youtube.com; worker-src 'self' blob:; child-src blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
         }
       ]
     },

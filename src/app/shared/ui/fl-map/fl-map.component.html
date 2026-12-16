@@ -1,0 +1,19 @@
+<div class="map-frame" [style.min-height]="minHeight()">
+  <div
+    #mapHost
+    class="map-canvas"
+    role="region"
+    [attr.aria-label]="ariaLabel()">
+  </div>
+
+  @if (status() === 'loading') {
+    <div class="map-overlay" aria-busy="true">
+      <div class="fl-skeleton map-skeleton"></div>
+    </div>
+  } @else if (status() === 'unavailable') {
+    <div class="map-overlay fallback" role="status">
+      <span class="material-symbols-rounded" aria-hidden="true">map</span>
+      <span>Mapa interativo indisponível neste dispositivo</span>
+    </div>
+  }
+</div>
