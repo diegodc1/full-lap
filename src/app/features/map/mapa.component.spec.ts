@@ -90,6 +90,31 @@ describe('MapaComponent', () => {
     const sheet = fixture.nativeElement.querySelector('.detail-sheet') as HTMLElement;
     expect(sheet.textContent).toContain('São Paulo (SP, Brasil)');
     expect(sheet.textContent).toContain('Ver categoria');
+    expect(fixture.nativeElement.querySelector('.legend-panel')?.classList).toContain('hidden-on-mobile');
+
+    component.closeSelection();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.legend-panel')?.classList).not.toContain('hidden-on-mobile');
+  });
+
+  it('ignores late responses from the previous season on rapid switch so stale data never overwrites', () => {
+    const initialYear = component.season();
+    const nextYear = component.seasons.find(y => y !== initialYear)!;
+
+    const firstReq = httpMock.expectOne(`${environment.apiUrl}/map?season=${initialYear}`);
+    component.setSeason(String(nextYear));
+
+    const secondReq = httpMock.expectOne(`${environment.apiUrl}/map?season=${nextYear}`);
+    secondReq.flush({ ...MAP_MOCK_DATA, circuits: [MAP_MOCK_DATA.circuits[0]] });
+    fixture.detectChanges();
+    expect(component.pins().length).toBe(1);
+
+    // Simulate slow previous-season response arriving after the newer season already rendered.
+    firstReq.flush(MAP_MOCK_DATA);
+    fixture.detectChanges();
+
+    expect(component.status()).toBe('ready');
+    expect(component.pins().length).toBe(1);
   });
 
   it('shows error state with zero pins and allows retrying when the API fails', () => {

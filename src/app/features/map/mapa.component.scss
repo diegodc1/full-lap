@@ -221,5 +221,9 @@
     bottom: 0.5rem;
     max-width: 13.5rem;
     padding: 0.55rem 0.65rem;
+
+    &.hidden-on-mobile {
+      display: none;
+    }
   }
 }

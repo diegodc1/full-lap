@@ -103,7 +103,7 @@
         (regionSelected)="onRegionSelected($event)" />
 
       @if (mode() === 'categories' && visibleLegendCategories().length) {
-        <aside class="legend-panel" aria-label="Legenda das categorias">
+        <aside class="legend-panel" [class.hidden-on-mobile]="selection() !== null" aria-label="Legenda das categorias">
           <span class="legend-title">Categorias por região</span>
           <ul class="legend-list">
             @for (cat of visibleLegendCategories(); track cat.id) {

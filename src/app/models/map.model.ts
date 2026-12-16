@@ -42,7 +42,7 @@ export interface MapRegion {
 export interface MapCategory {
   id: string;
   name: string;
-  shortName: string;
+  shortName?: string | null;
   color?: string | null;
   secondaryColor?: string | null;
   imageUrl?: string | null;

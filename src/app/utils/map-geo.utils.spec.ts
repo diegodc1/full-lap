@@ -91,4 +91,12 @@ describe('map geo utils', () => {
     expect(categoriesForRegion(sampleData.categories, 'BR', 'GO').map(c => c.shortName)).toEqual(['STOCK_CAR']);
     expect(categoriesForRegion(sampleData.categories, 'IT', null).map(c => c.shortName)).toEqual(['FORMULA1']);
   });
+
+  it('handles categories with null shortName safely', () => {
+    const noShort = { ...sampleData.categories[0], shortName: null };
+    const paints = buildRegionPaints([noShort], new Set());
+    expect(paints.length).toBe(2);
+    const pins = circuitPinsFromData({ ...sampleData, categories: [noShort] }, new Set());
+    expect(pins[0].categoryShort).toBeNull();
+  });
 });

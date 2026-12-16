@@ -8,6 +8,8 @@ import {
   inject,
   signal,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { EMPTY, Subject, catchError, switchMap, tap } from 'rxjs';
 import {
   MapCategory,
   MapData,
@@ -62,6 +64,29 @@ export class MapaComponent implements OnInit {
 
   readonly categories = computed(() => this.data().categories);
   readonly categoriesById = computed(() => categoryByIdMap(this.categories()));
+  private readonly seasonLoad$ = new Subject<number>();
+
+  constructor() {
+    this.seasonLoad$
+      .pipe(
+        tap(() => this.status.set('loading')),
+        switchMap(year =>
+          this.mapService.getMapData(year).pipe(
+            catchError(() => {
+              this.data.set({ circuits: [], events: [], categories: [] });
+              this.selection.set(null);
+              this.status.set('error');
+              return EMPTY;
+            })
+          )
+        ),
+        takeUntilDestroyed()
+      )
+      .subscribe(res => {
+        this.data.set(res);
+        this.status.set('ready');
+      });
+  }
 
   readonly pins = computed<MapPinItem[]>(() => {
     const d = this.data();
@@ -227,17 +252,6 @@ export class MapaComponent implements OnInit {
   }
 
   private loadSeason(year: number): void {
-    this.status.set('loading');
-    this.mapService.getMapData(year).subscribe({
-      next: res => {
-        this.data.set(res);
-        this.status.set('ready');
-      },
-      error: () => {
-        this.data.set({ circuits: [], events: [], categories: [] });
-        this.selection.set(null);
-        this.status.set('error');
-      },
-    });
+    this.seasonLoad$.next(year);
   }
 }

@@ -13,6 +13,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import type { FeatureCollection, Geometry } from 'geojson';
 import type { GeoJSONSource, Map as MapLibreMap, MapLayerMouseEvent } from 'maplibre-gl';
 import { ThemeService } from '../../../core/services/theme.service';
@@ -161,7 +162,7 @@ export class FlMapComponent {
         attributionControl: false,
       });
 
-      map.addControl(new maplibre.AttributionControl({ compact: true }), 'bottom-right');
+      map.addControl(new maplibre.AttributionControl({ compact: false }), 'bottom-right');
       if (this.interactive()) {
         map.addControl(new maplibre.NavigationControl({ showCompass: false }), 'top-right');
       }
@@ -181,7 +182,7 @@ export class FlMapComponent {
 
       map.on('error', () => {
         if (!this.styleLoaded && !this.destroyed) {
-          this.status.set('ready');
+          this.status.set('unavailable');
         }
       });
 
@@ -200,18 +201,22 @@ export class FlMapComponent {
   }
 
   private preloadBoundaries(): void {
-    this.mapService.getBoundaryGeoJson('world').subscribe({
-      next: geo => {
-        this.worldBoundary = geo;
-        if (this.styleLoaded && this.showRegions()) this.syncRegions(this.regions());
-      },
-    });
-    this.mapService.getBoundaryGeoJson('brazil-states').subscribe({
-      next: geo => {
-        this.statesBoundary = geo;
-        if (this.styleLoaded && this.showRegions()) this.syncRegions(this.regions());
-      },
-    });
+    this.mapService.getBoundaryGeoJson('world')
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: geo => {
+          this.worldBoundary = geo;
+          if (this.styleLoaded && this.showRegions()) this.syncRegions(this.regions());
+        },
+      });
+    this.mapService.getBoundaryGeoJson('brazil-states')
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: geo => {
+          this.statesBoundary = geo;
+          if (this.styleLoaded && this.showRegions()) this.syncRegions(this.regions());
+        },
+      });
   }
 
   private setupLayers(): void {
