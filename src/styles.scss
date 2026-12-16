@@ -64,6 +64,8 @@ a, button, input, [tabindex] {
 .material-symbols-rounded {
   display: inline-block;
   // Reserva o quadrado do ícone para o nome não ocupar espaço enquanto a fonte carrega.
+  // O clima da corrida põe um emoji nesta classe; hoje o .fl-icon-tile alarga o width.
+  // Sem ele, width: 1em com overflow: clip cortaria o emoji.
   width: 1em;
   overflow: clip;
   font-family: "Material Symbols Rounded";

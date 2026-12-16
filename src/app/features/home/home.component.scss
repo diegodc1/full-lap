@@ -13,6 +13,23 @@
   }
 }
 
+.week {
+  container-type: inline-size;
+}
+
+// Mesma altura do esqueleto (dois cards de 11rem), para a troca não empurrar a página (CLS).
+.week-empty {
+  justify-content: center;
+  min-height: 11rem;
+}
+
+// Abaixo de 45rem a .race-grid tem uma coluna e o esqueleto empilha os dois cards.
+@container (max-width: 44.99rem) {
+  .week-empty {
+    min-height: 23rem;
+  }
+}
+
 .race-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));

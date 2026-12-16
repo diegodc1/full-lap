@@ -26,6 +26,7 @@ npx ng test --watch=false --browsers=ChromeHeadless --include=src/app/utils/date
 npm run test:api                         # testes das funções em api/ (Node 22+)
 node --experimental-strip-types --test api-tests/seo.test.ts # um arquivo das funções
 npm run build                            # build de produção em dist/full_lap
+npm run check:icons                      # falha se um ícone usado (templates + DYNAMIC_ICONS) faltar no recorte da fonte
 ```
 
 - `npm test` sozinho abre o Chrome em modo watch; para rodar uma vez use o comando acima.

@@ -4,6 +4,10 @@ A fonte completa tem ~4,8 MB; o recorte fica com poucos KB. Rode de novo sempre 
 
     python scripts/subset-icons.py
 
+Para só conferir se todo ícone usado está no recorte, sem regerar (falha se faltar algum):
+
+    python scripts/subset-icons.py --check
+
 Precisa de `npm ci` (lê a fonte de node_modules/material-symbols) e de `pip install fonttools brotli`.
 """
 import re
@@ -48,8 +52,19 @@ def ligature_glyphs(font: TTFont) -> dict[str, str]:
     return glyphs
 
 
-def main() -> None:
-    icons = sorted(icons_in_templates() | DYNAMIC_ICONS)
+def used_icons() -> list[str]:
+    return sorted(icons_in_templates() | DYNAMIC_ICONS)
+
+
+def check() -> None:
+    missing = [name for name in used_icons() if name not in ligature_glyphs(TTFont(TARGET))]
+    if missing:
+        sys.exit(f'Icones usados que faltam no recorte: {missing}. Rode python scripts/subset-icons.py')
+    print('Todos os icones usados estao no recorte.')
+
+
+def build_subset() -> None:
+    icons = used_icons()
     font = TTFont(SOURCE)
     glyph_of = ligature_glyphs(font)
     missing = [name for name in icons if name not in glyph_of]
@@ -74,4 +89,4 @@ def main() -> None:
 
 
 if __name__ == '__main__':
-    main()
+    check() if '--check' in sys.argv[1:] else build_subset()
