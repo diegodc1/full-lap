@@ -87,7 +87,7 @@ export class RaceComponent implements OnInit, OnDestroy {
   }
 
   onPhotoError(event: Event): void {
-    fallbackCategoryImage(event, this.race?.category?.categoryShort);
+    fallbackCategoryImage(event, this.race?.category?.categoryShort, this.race?.category?.imageUrl);
   }
   listSessions: SessionRes[] | undefined;
   scheduleDays: ScheduleDay[] = [];

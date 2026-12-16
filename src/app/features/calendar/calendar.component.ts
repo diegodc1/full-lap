@@ -81,7 +81,7 @@ export class CalendarComponent implements OnInit{
   }
 
   onPhotoError(event: Event, categoryShort: string): void {
-    fallbackCategoryImage(event, categoryShort);
+    fallbackCategoryImage(event, categoryShort, this.categoryImageUrl(categoryShort));
   }
 
   changeMonth(step: number) {

@@ -32,6 +32,12 @@
         "hostname": "^jenjqjjctlnbtekaehvz\\.supabase\\.co$",
         "pathname": "^/storage/v1/object/public/category-images/circuits/photos/.*$",
         "search": ""
+      },
+      {
+        "protocol": "https",
+        "hostname": "^jenjqjjctlnbtekaehvz\\.supabase\\.co$",
+        "pathname": "^/storage/v1/object/public/category-images/[^/%]+\\.(jpe?g|png|webp)$",
+        "search": ""
       }
     ],
     "localPatterns": []

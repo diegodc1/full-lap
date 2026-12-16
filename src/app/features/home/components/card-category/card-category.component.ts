@@ -22,5 +22,5 @@ export class CardCategoryComponent {
 
   readonly photo = computed(() => categoryImage(this.categoryKey(), this.imageUrl()) || GENERIC_CATEGORY_IMAGE);
   readonly srcset = computed(() => categoryImageSrcset(this.categoryKey(), this.imageUrl()));
-  readonly onPhotoError = (event: Event) => fallbackCategoryImage(event, this.categoryKey());
+  readonly onPhotoError = (event: Event) => fallbackCategoryImage(event, this.categoryKey(), this.imageUrl());
 }

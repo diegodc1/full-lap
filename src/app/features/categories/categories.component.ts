@@ -110,7 +110,7 @@ export class CategoriesComponent implements OnInit, OnDestroy {
   }
 
   onPhotoError(event: Event): void {
-    fallbackCategoryImage(event, this.selectedCategory);
+    fallbackCategoryImage(event, this.selectedCategory, this.selectedCategoryImageUrl);
   }
 
 
