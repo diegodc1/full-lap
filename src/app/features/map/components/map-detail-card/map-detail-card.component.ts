@@ -56,11 +56,19 @@ export class MapDetailCardComponent {
 
   dateRangeLabel(start: string, end: string): string {
     const d1 = formatDateInfo(start, 'day');
+    const m1 = formatDateInfo(start, 'monthLong').toLowerCase();
+    const y1 = formatDateInfo(start, 'year');
+    if (!d1 || !m1 || !y1) return '';
+
     const d2 = formatDateInfo(end, 'day');
-    const month = formatDateInfo(end, 'monthLong').toLowerCase();
-    const year = formatDateInfo(end, 'year');
-    if (!d1 || !month || !year) return '';
-    return d1 === d2 ? `${d1} de ${month}, ${year}` : `${d1}–${d2} de ${month}, ${year}`;
+    const m2 = formatDateInfo(end, 'monthLong').toLowerCase();
+    const y2 = formatDateInfo(end, 'year');
+    if (!d2 || !m2 || !y2 || (d1 === d2 && m1 === m2 && y1 === y2)) {
+      return `${d1} de ${m1}, ${y1}`;
+    }
+    if (y1 === y2 && m1 === m2) return `${d1}–${d2} de ${m2}, ${y2}`;
+    if (y1 === y2) return `${d1} de ${m1} – ${d2} de ${m2}, ${y2}`;
+    return `${d1} de ${m1}, ${y1} – ${d2} de ${m2}, ${y2}`;
   }
 
   externalMapLink(c: Pick<MapCircuit, 'latitude' | 'longitude'>): string | null {

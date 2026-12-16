@@ -90,6 +90,7 @@ export class FlMapComponent {
   private styleLoaded = false;
   private worldBoundary?: FeatureCollection<Geometry>;
   private statesBoundary?: FeatureCollection<Geometry>;
+  private boundariesRequested = false;
   private resizeObserver?: ResizeObserver;
   private destroyed = false;
 
@@ -110,6 +111,9 @@ export class FlMapComponent {
       const pts = this.points();
       const regs = this.regions();
       const regionsOn = this.showRegions();
+      if (regionsOn) {
+        this.ensureBoundariesLoaded();
+      }
       if (!this.map || !this.styleLoaded) return;
       this.syncVisibility(regionsOn);
       if (regionsOn) {
@@ -192,7 +196,9 @@ export class FlMapComponent {
         this.resizeObserver.observe(container);
       }
       this.map = map;
-      this.preloadBoundaries();
+      if (this.showRegions()) {
+        this.ensureBoundariesLoaded();
+      }
     } catch {
       if (!this.destroyed) {
         this.status.set('unavailable');
@@ -200,13 +206,18 @@ export class FlMapComponent {
     }
   }
 
-  private preloadBoundaries(): void {
+  private ensureBoundariesLoaded(): void {
+    if (this.boundariesRequested || !this.showRegions()) return;
+    this.boundariesRequested = true;
     this.mapService.getBoundaryGeoJson('world')
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: geo => {
           this.worldBoundary = geo;
           if (this.styleLoaded && this.showRegions()) this.syncRegions(this.regions());
+        },
+        error: () => {
+          this.boundariesRequested = false;
         },
       });
     this.mapService.getBoundaryGeoJson('brazil-states')
@@ -215,6 +226,9 @@ export class FlMapComponent {
         next: geo => {
           this.statesBoundary = geo;
           if (this.styleLoaded && this.showRegions()) this.syncRegions(this.regions());
+        },
+        error: () => {
+          this.boundariesRequested = false;
         },
       });
   }

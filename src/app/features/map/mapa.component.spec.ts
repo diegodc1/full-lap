@@ -1,9 +1,11 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 import { environment } from '../../../environments/environment';
 import { MAP_MOCK_DATA } from '../../services/testing/map.mock';
+import { FlMapComponent } from '../../shared/ui/fl-map/fl-map.component';
 import { MapaComponent } from './mapa.component';
 
 describe('MapaComponent', () => {
@@ -33,6 +35,11 @@ describe('MapaComponent', () => {
     fixture.detectChanges();
   }
 
+  function flushBoundaries(): void {
+    httpMock.expectOne('assets/map/world-countries.geojson').flush({ type: 'FeatureCollection', features: [] });
+    httpMock.expectOne('assets/map/brazil-states.geojson').flush({ type: 'FeatureCollection', features: [] });
+  }
+
   it('loads circuit pins by default and updates count', () => {
     flushSuccess();
     expect(component.status()).toBe('ready');
@@ -50,9 +57,12 @@ describe('MapaComponent', () => {
 
     component.setMode('categories');
     fixture.detectChanges();
+    flushBoundaries();
     expect(component.pins()).toEqual([]);
     expect(component.regionPaints().length).toBeGreaterThan(0);
     expect(fixture.nativeElement.querySelector('.legend-panel')).not.toBeNull();
+    const flMap = fixture.debugElement.query(By.directive(FlMapComponent))?.componentInstance as FlMapComponent;
+    expect(flMap.cluster()).toBeTrue();
   });
 
   it('supports multi-category filtering and clearing', () => {
@@ -86,6 +96,7 @@ describe('MapaComponent', () => {
     component.setMode('categories');
     component.onRegionSelected({ countryCode: 'BR', stateCode: 'SP', regionName: 'São Paulo' });
     fixture.detectChanges();
+    flushBoundaries();
 
     const sheet = fixture.nativeElement.querySelector('.detail-sheet') as HTMLElement;
     expect(sheet.textContent).toContain('São Paulo (SP, Brasil)');

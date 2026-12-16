@@ -96,7 +96,7 @@
         [points]="pins()"
         [regions]="regionPaints()"
         [showRegions]="mode() === 'categories'"
-        [cluster]="mode() !== 'categories'"
+        [cluster]="true"
         minHeight="100%"
         ariaLabel="Mapa mundial interativo de circuitos, corridas e categorias"
         (pinSelected)="onPinSelected($event)"
