@@ -26,7 +26,7 @@ test('files without a hash are cached for a day and revalidated in the backgroun
   for (const path of ['/assets/logos/logo-2.webp', '/assets/circuits/monza.png', '/icons/icon-192x192.png', '/favicon.ico']) {
     const [value, ...rest] = cacheControl(path);
     assert.equal(rest.length, 0, path);
-    assert.match(value, /^public, max-age=86400, stale-while-revalidate=\d+$/, path);
+    assert.equal(value, 'public, max-age=86400, stale-while-revalidate=3600', path);
   }
 });
 
@@ -46,4 +46,15 @@ test('the image optimizer accepts exactly the widths and quality the site asks f
   assert.equal(pattern.protocol, 'https');
   assert.ok(new RegExp(pattern.pathname).test('/storage/v1/object/public/category-images/circuits/photos/a.jpg'));
   assert.ok(!new RegExp(pattern.pathname).test('/storage/v1/object/public/category-images/categories/a.jpg'));
+});
+
+test('the image optimizer accepts only the exact Supabase host and no query string', () => {
+  const [pattern] = config.images.remotePatterns;
+  const hostname = new RegExp(pattern.hostname);
+  assert.ok(hostname.test('jenjqjjctlnbtekaehvz.supabase.co'));
+  for (const host of ['jenjqjjctlnbtekaehvz.supabase.co.exemplo.com', 'xjenjqjjctlnbtekaehvz.supabase.co',
+    'jenjqjjctlnbtekaehvzXsupabase.co']) {
+    assert.ok(!hostname.test(host), host);
+  }
+  assert.equal(pattern.search, '');
 });
