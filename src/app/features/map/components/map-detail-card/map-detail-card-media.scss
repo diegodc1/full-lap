@@ -1,0 +1,47 @@
+@use 'theme' as fl;
+
+$media-height: 8rem;
+$caption-gap: 0.35rem;
+$caption-line: 1.05rem;
+
+.circuit-media {
+  display: block;
+  width: 100%;
+  height: $media-height;
+  min-height: $media-height;
+  flex-shrink: 0;
+  border-radius: fl.$radius-md;
+  background-color: fl.$night;
+  object-fit: cover;
+}
+
+.circuit-photo {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: $caption-gap;
+
+  figcaption {
+    font-size: 0.75rem;
+    line-height: $caption-line;
+  }
+}
+
+.photo-placeholder {
+  margin-bottom: $caption-gap + $caption-line;
+}
+
+.circuit-preview {
+  height: $media-height;
+  padding: 0.75rem;
+  border-radius: fl.$radius-md;
+  background: fl.$night;
+  display: grid;
+  place-items: center;
+
+  img {
+    max-height: 6.5rem;
+    max-width: 100%;
+    object-fit: contain;
+  }
+}

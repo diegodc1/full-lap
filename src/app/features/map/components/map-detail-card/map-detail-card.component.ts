@@ -1,7 +1,12 @@
-import { ChangeDetectionStrategy, Component, computed, input, linkedSignal, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal, output } from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
+import { map } from 'rxjs';
 import { MapCircuit, MapSelection } from '../../../../models/map.model';
-import { layoutImageSources } from '../../../../utils/circuit-image.utils';
+import { CircuitService } from '../../../../services/circuit.service';
+import { ImageCreditComponent } from '../../../../shared/ui/image-credit/image-credit.component';
+import { RemoteImageDirective } from '../../../../shared/directives/remote-image.directive';
+import { circuitPhoto, layoutImageSources } from '../../../../utils/circuit-image.utils';
 import { circuitPlace, googleMapsUrl } from '../../../../utils/circuit.utils';
 import { formatDateInfo } from '../../../../utils/date.utils';
 import { safeHexColor } from '../../../../utils/map-geo.utils';
@@ -11,9 +16,9 @@ const REGION_RACES_PREVIEW_LIMIT = 5;
 @Component({
   selector: 'app-map-detail-card',
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, RemoteImageDirective, ImageCreditComponent],
   templateUrl: './map-detail-card.component.html',
-  styleUrls: ['./map-detail-card.component.scss', './map-detail-card-dock.scss'],
+  styleUrls: ['./map-detail-card.component.scss', './map-detail-card-media.scss', './map-detail-card-dock.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MapDetailCardComponent {
@@ -21,6 +26,7 @@ export class MapDetailCardComponent {
   readonly fullscreen = input(false);
   readonly closed = output<void>();
 
+  private readonly circuits = inject(CircuitService);
   private readonly layoutAttempt = linkedSignal({ source: this.selection, computation: () => 0 });
   readonly showAllRegionRaces = linkedSignal({ source: this.selection, computation: () => false });
 
@@ -56,6 +62,26 @@ export class MapDetailCardComponent {
 
   expandRegionRaces(): void {
     this.showAllRegionRaces.set(true);
+  }
+
+  readonly photoLookup = rxResource({
+    params: () => this.circuit()?.id,
+    stream: ({ params: id }) => this.circuits.getSharedCircuitSummaries().pipe(
+      map(list => {
+        const found = list.find(c => c.id === id);
+        return found ? circuitPhoto(found) : null;
+      })
+    ),
+  });
+
+  private readonly photoFailed = linkedSignal({ source: this.selection, computation: () => false });
+
+  readonly photo = computed(() =>
+    !this.photoFailed() && this.photoLookup.hasValue() ? this.photoLookup.value() : null
+  );
+
+  hidePhoto(): void {
+    this.photoFailed.set(true);
   }
 
   readonly circuitLayoutUrl = computed(() => {
