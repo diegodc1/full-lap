@@ -9,6 +9,7 @@ import {
   regionKey,
   regionRaces,
   safeHexColor,
+  spiderOffsets,
   stripePatternId,
 } from './map-geo.utils';
 import { categoryByIdMap } from './map-geo.utils';
@@ -132,5 +133,19 @@ describe('map geo utils', () => {
     // Region with zero races in the season -> empty list.
     const emptyIt = regionRaces(events, byCat, new Set(), 'IT', null, now);
     expect(emptyIt).toEqual({ kind: 'season', races: [] });
+  });
+
+  it('spiderOffsets puts each stacked pin on its own spot of a circle that grows with the stack', () => {
+    const two = spiderOffsets(2);
+    expect(two[0][0]).toBeCloseTo(0);
+    expect(two[0][1]).toBeCloseTo(-34);
+    expect(two[1][1]).toBeCloseTo(34);
+
+    const nine = spiderOffsets(9);
+    const radius = Math.hypot(...nine[0]);
+    expect(radius).toBeGreaterThan(34);
+    nine.forEach(o => expect(Math.hypot(...o)).toBeCloseTo(radius));
+    const gap = Math.hypot(nine[1][0] - nine[0][0], nine[1][1] - nine[0][1]);
+    expect(gap).toBeGreaterThan(24);
   });
 });

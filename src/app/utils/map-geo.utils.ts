@@ -165,6 +165,18 @@ export function pinsToGeoJson(pins: readonly MapPinItem[]): FeatureCollection<Po
   };
 }
 
+const SPIDER_PIN_SPACING_PX = 30;
+const SPIDER_MIN_RADIUS_PX = 34;
+
+/** Pixel offsets that fan `count` pins out on a circle around the spot they share, first one on top. */
+export function spiderOffsets(count: number): [number, number][] {
+  const radius = Math.max(SPIDER_MIN_RADIUS_PX, (SPIDER_PIN_SPACING_PX * count) / (2 * Math.PI));
+  return Array.from({ length: count }, (_, i) => {
+    const angle = (2 * Math.PI * i) / count - Math.PI / 2;
+    return [radius * Math.cos(angle), radius * Math.sin(angle)];
+  });
+}
+
 /**
  * Computes painted countries and Brazilian states (UF only inside BR; countries everywhere else).
  * Multiple categories targeting the same country/UF keep their ordered distinct colors for stripe rendering.
