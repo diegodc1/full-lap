@@ -2,6 +2,7 @@ import { Component, Input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {
   CategoryImagePipe,
+  CategoryImageSrcsetPipe,
   fallbackCategoryImage,
   GENERIC_CATEGORY_IMAGE,
 } from '../../../../shared/pipes/category-image.pipe';
@@ -10,7 +11,7 @@ import { CountryFlagComponent } from '../../../../shared/ui/country-flag/country
 @Component({
   selector: 'app-card-race-week',
   standalone: true,
-  imports: [RouterLink, CategoryImagePipe, CountryFlagComponent],
+  imports: [RouterLink, CategoryImagePipe, CategoryImageSrcsetPipe, CountryFlagComponent],
   templateUrl: './card-race-week.component.html',
   styleUrl: './card-race-week.component.scss'
 })

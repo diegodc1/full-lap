@@ -30,7 +30,7 @@
         <div class="events">
           <a *ngFor="let evento of week.events" class="event" [routerLink]="['/race', evento.slug]">
             @if ((evento.categoryShort | categoryImage: categoryImageUrl(evento.categoryShort)) || genericImage; as photo) {
-              <img class="thumb" [src]="photo" (error)="onPhotoError($event, evento.categoryShort)" alt="" width="96" height="96" loading="lazy" />
+              <img class="thumb" [attr.srcset]="evento.categoryShort | categoryImageSrcset: categoryImageUrl(evento.categoryShort)" sizes="88px" [src]="photo" (error)="onPhotoError($event, evento.categoryShort)" alt="" width="96" height="96" loading="lazy" />
             }
             <div class="text">
               <span class="eyebrow">{{ evento.categoryName }}</span>

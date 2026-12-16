@@ -2,7 +2,6 @@
 @use 'theme' as fl;
 
 @import url('https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@0,100..900;1,100..900&display=swap');
-@import 'material-symbols/rounded.css';
 @import 'primeicons/primeicons.css';
 
 * {
@@ -53,8 +52,37 @@ a, button, input, [tabindex] {
   background: fl.fade(fl.$accent, 35%);
 }
 
+// Recorte só com os ícones usados (scripts/subset-icons.py); a fonte completa tinha 4,8 MB.
+@font-face {
+  font-family: "Material Symbols Rounded";
+  font-style: normal;
+  font-weight: 100 700;
+  font-display: block;
+  src: url("./styles/fonts/material-symbols-rounded.woff2") format("woff2");
+}
+
 .material-symbols-rounded {
+  display: inline-block;
+  // Reserva o quadrado do ícone para o nome não ocupar espaço enquanto a fonte carrega.
+  // O clima da corrida põe um emoji nesta classe; hoje o .fl-icon-tile alarga o width.
+  // Sem ele, width: 1em com overflow: clip cortaria o emoji.
+  width: 1em;
+  overflow: clip;
+  font-family: "Material Symbols Rounded";
+  font-weight: normal;
+  font-style: normal;
+  font-size: 24px;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
   color: inherit;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: "liga";
 }
 
 .p-progressspinner-circle {

@@ -6,7 +6,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { provideRouter, RouterLink } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { environment } from '../../../environments/environment';
-import { CategoryImagePipe } from '../../shared/pipes/category-image.pipe';
+import { CategoryImagePipe, CategoryImageSrcsetPipe } from '../../shared/pipes/category-image.pipe';
 import { SourceCreditComponent } from '../../shared/ui/source-credit/source-credit.component';
 import { CategoriesComponent } from './categories.component';
 
@@ -26,7 +26,7 @@ describe('CategoriesComponent', () => {
       ]
     });
     TestBed.overrideComponent(CategoriesComponent, {
-      set: { imports: [CommonModule, CategoryImagePipe, RouterLink, SourceCreditComponent], schemas: [NO_ERRORS_SCHEMA] }
+      set: { imports: [CommonModule, CategoryImagePipe, CategoryImageSrcsetPipe, RouterLink, SourceCreditComponent], schemas: [NO_ERRORS_SCHEMA] }
     });
     backend = TestBed.inject(HttpTestingController);
     spyOn(window, 'scrollTo');

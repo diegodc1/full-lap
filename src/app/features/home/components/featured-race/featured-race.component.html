@@ -1,6 +1,7 @@
 <section class="hero fl-dark" aria-labelledby="featured-title">
   @if ((categoryShort | categoryImage: imageUrl) || genericImage; as photo) {
-    <img class="photo" [src]="photo" (error)="onPhotoError($event)" width="1200" height="500" alt="" loading="eager">
+    <img class="photo" [attr.srcset]="categoryShort | categoryImageSrcset: imageUrl" sizes="(max-width: 1200px) 100vw, 1200px" [src]="photo"
+      (error)="onPhotoError($event)" width="1200" height="500" alt="" fetchpriority="high">
   }
   <h2 class="title" id="featured-title">Destaque</h2>
   <a class="card" [routerLink]="['/race', slug]">
