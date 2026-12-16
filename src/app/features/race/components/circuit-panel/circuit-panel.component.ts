@@ -13,6 +13,7 @@ import { RemoteImageDirective } from '../../../../shared/directives/remote-image
 
 interface Stat {
   value: string;
+  unit?: string;
   label: string;
 }
 
@@ -24,10 +25,10 @@ const brDate = (iso: string | null | undefined): string | null =>
 function statsOf(c: Circuit): Stat[] {
   const stats = [
     { value: c.qtdCurves, label: 'Curvas' },
-    { value: present(c.length) ? `${c.length}km` : null, label: 'Comprimento' },
-    { value: c.yearInauguration, label: 'Ano Inauguração' },
+    { value: c.length, unit: 'km', label: 'Comprimento' },
+    { value: c.yearInauguration, label: 'Inauguração' },
   ];
-  return stats.filter(s => present(s.value)).map(s => ({ value: String(s.value), label: s.label }));
+  return stats.filter(s => present(s.value)).map(s => ({ ...s, value: String(s.value) }));
 }
 
 function sourceOf(c: Circuit): Source | null {
@@ -60,6 +61,8 @@ export class CircuitPanelComponent {
   private readonly layoutSources = computed(() => layoutImageSources(this.circuit()));
   private readonly layoutAttempt = linkedSignal({ source: this.layoutSources, computation: () => 0 });
   readonly imageUrl = computed(() => this.layoutSources()[this.layoutAttempt()] ?? null);
+  /** On the race page the white layout image is a mask, so the line takes the theme's text colour. */
+  readonly layoutMask = computed(() => (this.imageUrl() ? `url("${this.imageUrl()}")` : null));
   /** The credit belongs to the stored layout, not to the local asset shown when it fails. */
   readonly layoutCredit = computed(() => {
     const src = this.imageUrl();

@@ -78,11 +78,39 @@ describe('CircuitPanelComponent', () => {
     expect(render({ ...FULL, infoSourceUrl: 'http://pt.wikipedia.org/x', infoUpdatedAt: 'ontem' }).querySelector('.foot')).toBeNull();
   });
 
-  it('puts the photo and the layout side by side above the details', () => {
+  it('lists the facts, the record and then the photo beside the layout', () => {
+    fixture.componentRef.setInput('category', { name: 'Fórmula 1' });
     const el = render({ ...FULL, photoUrl: 'https://cdn.example.com/p.webp', photoCredit: 'Jane', photoLicense: 'CC BY 4.0' });
-    const media = el.querySelector('.media');
-    expect(Array.from(media?.children ?? []).map(c => c.className)).toEqual(['photo', 'layout']);
-    expect(media?.nextElementSibling?.classList).toContain('details');
+    expect(Array.from(el.querySelector('.details')?.children ?? []).map(c => c.className)).toEqual(['facts', 'photo']);
+    expect(Array.from(el.querySelector('.facts')?.children ?? []).map(c => c.className)).toEqual(['stats', 'record']);
+    expect(el.querySelector('.record app-lap-record')?.classList).toContain('inline');
+  });
+
+  it('shows each number apart from its unit and label', () => {
+    const el = render(BASE);
+    const stats = Array.from(el.querySelectorAll('.stats > div'));
+    expect(stats.map(s => s.querySelector('span')?.textContent)).toEqual(['Curvas', 'Comprimento', 'Inauguração']);
+    expect(stats[1].querySelector('strong')?.childNodes[0].textContent).toBe('4.309');
+    expect(stats[1].querySelector('small')?.textContent).toBe('km');
+  });
+
+  it('draws the layout as a mask so it takes the theme colour', () => {
+    const track = render(BASE).querySelector<HTMLElement>('.track');
+    expect(track?.style.getPropertyValue('--layout-mask')).toBe('url("assets/circuits/interlagos.png")');
+    expect(track?.querySelector('img')?.crossOrigin).toBe('anonymous');
+  });
+
+  it('keeps the record when the circuit has no numbers', () => {
+    fixture.componentRef.setInput('category', { name: 'Fórmula 1' });
+    const el = render({ ...FULL, qtdCurves: null as unknown as number, length: null as unknown as number,
+      yearInauguration: null as unknown as number });
+    expect(el.querySelector('.stats')).toBeNull();
+    expect(el.querySelector('.record app-lap-record .time')?.textContent).toBe('1:10.540');
+  });
+
+  it('shows the details alone when there is no layout', () => {
+    const el = render({ ...FULL, pathImage: '' });
+    expect(Array.from(el.querySelector('.content')?.children ?? []).map(c => c.className)).toEqual(['details']);
   });
 
   it('shows the lap record and the winners of the race category only', () => {
@@ -116,10 +144,10 @@ describe('CircuitPanelComponent', () => {
     expect(el.querySelector('app-recent-winners .driver')?.textContent).toBe('Lando Norris');
   });
 
-  it('puts the images on the left and the facts on the right on the race page', () => {
+  it('puts the layout on the left and the facts on the right on the race page', () => {
     const el = render(FULL);
     expect(el.querySelector('.circuit')?.classList).toContain('on-race');
-    expect(Array.from(el.querySelector('.content')?.children ?? []).map(c => c.className)).toEqual(['media', 'details']);
+    expect(Array.from(el.querySelector('.content')?.children ?? []).map(c => c.className)).toEqual(['layout', 'details']);
   });
 
   it('names the circuit by its short name when there is no full name', () => {

@@ -28,9 +28,9 @@
 
 .top {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
-  gap: 0.75rem;
+  gap: 1rem;
 }
 
 .page-link {
@@ -39,6 +39,7 @@
   gap: 0.2rem;
   font-size: 0.85rem;
   font-weight: 700;
+  white-space: nowrap;
   color: fl.$accent;
   text-decoration: none;
 
@@ -58,12 +59,13 @@
 .heading {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  gap: 0.3rem;
 }
 
 .circuit-name {
   margin: 0;
-  font-size: 1.2rem;
+  font-size: 1.35rem;
+  font-weight: 600;
 }
 
 .place {
@@ -80,16 +82,12 @@
   }
 }
 
-$media-height: clamp(12rem, 22vw, 18rem);
-$race-media-height: clamp(8rem, 11vw, 10rem);
-
 .content {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
 }
 
-.media,
 .details {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
@@ -108,14 +106,15 @@ $race-media-height: clamp(8rem, 11vw, 10rem);
 
 .photo img {
   width: 100%;
-  height: $media-height;
+  height: auto;
+  aspect-ratio: 16 / 9;
   object-fit: cover;
   border-radius: fl.$radius-md;
   background: fl.$raised;
 }
 
 .track {
-  height: $media-height;
+  height: clamp(12rem, 22vw, 18rem);
   padding: 1rem;
   border-radius: fl.$radius-md;
   background: fl.$night;
@@ -149,6 +148,11 @@ $race-media-height: clamp(8rem, 11vw, 10rem);
     color: fl.$accent;
   }
 
+  small {
+    font: inherit;
+    color: inherit;
+  }
+
   span {
     font-size: 0.8rem;
     color: fl.$muted;
@@ -168,72 +172,119 @@ $race-media-height: clamp(8rem, 11vw, 10rem);
   color: fl.$muted;
 }
 
-// On the race page the images sit small on the left and the facts stack on the right.
+// On the race page: a spec sheet with the layout large on the left, drawn in the text colour.
 .on-race {
+  gap: 1rem;
+
   .content {
-    flex-direction: row;
-    align-items: flex-start;
+    display: grid;
     gap: 1.25rem;
   }
 
-  .media {
-    flex: 2 1 0;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0.75rem;
+  .content:has(> .layout + .details) {
+    grid-template-columns: minmax(0, 7fr) minmax(22rem, 5fr);
   }
 
-  .details {
-    flex: 3 1 0;
+  .layout + .details {
     display: flex;
     flex-direction: column;
     align-items: stretch;
-    min-width: 0;
-  }
-
-  .photo img,
-  .track {
-    height: $race-media-height;
   }
 
   .track {
-    padding: 0.6rem;
+    position: relative;
+    flex: 1;
+    min-height: 340px;
+    height: auto;
+    color: fl.$text;
+    background: fl.$raised;
+
+    img {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+    }
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 2rem;
+      background: currentColor;
+      mask: var(--layout-mask) center / contain no-repeat;
+    }
+  }
+
+  .facts {
+    gap: 0;
   }
 
   .stats {
-    grid-auto-flow: row;
     text-align: left;
+    box-shadow: inset 0 1px 0 fl.$border;
 
     div {
-      flex-direction: row;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 1rem;
-      padding: 0.45rem 0;
-      box-shadow: inset 0 1px 0 fl.$border;
+      gap: 0.4rem;
+      padding: 0.8rem 0.9rem;
+      box-shadow: inset 1px 0 0 fl.$border;
+    }
+
+    div:first-child {
+      padding-left: 0;
+      box-shadow: none;
     }
 
     strong {
-      order: 1;
-      font-size: 1.1rem;
+      font-size: clamp(1.35rem, 2.2vw, 1.75rem);
+      line-height: 1;
+      color: fl.$text;
+    }
+
+    small {
+      margin-left: 0.2rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: fl.$text-soft;
     }
 
     span {
-      font-size: 0.9rem;
-      color: fl.$text-soft;
+      order: -1;
+      @include fl.label;
+      color: fl.$muted;
     }
+  }
+
+  .record {
+    padding-top: 0.8rem;
+    box-shadow: inset 0 1px 0 fl.$border;
   }
 }
 
 @include fl.phone {
   .on-race {
-    .content {
-      flex-direction: column;
-      align-items: stretch;
+    .content:has(> .layout + .details) {
+      grid-template-columns: minmax(0, 1fr);
     }
 
-    .media,
-    .details {
-      flex: none;
+    .track {
+      min-height: 210px;
+
+      &::before {
+        inset: 1.25rem;
+      }
     }
+
+    .stats {
+      div {
+        padding: 0.7rem 0.6rem;
+      }
+
+      small {
+        font-size: 0.8rem;
+      }
+    }
+  }
+
+  .circuit-name {
+    font-size: 1.2rem;
   }
 }

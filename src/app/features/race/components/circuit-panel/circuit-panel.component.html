@@ -3,66 +3,64 @@
     @if (onCircuitPage()) {
       <h2 class="card-title" [id]="headingId">Sobre o traçado</h2>
     } @else {
-      <div class="top">
-        <span class="fact-label">Circuito</span>
+      <header class="top">
+        <div class="heading">
+          <span class="fact-label">Circuito</span>
+          <h2 class="circuit-name" [id]="headingId">{{ title() }}</h2>
+          @if (place()) {
+            <p class="place"><span class="material-symbols-rounded" aria-hidden="true">location_on</span>{{ place() }}</p>
+          }
+        </div>
         @if (pageSlug(); as slug) {
           <a class="page-link" [routerLink]="['/circuits', slug]">
             Ver circuito<span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span>
           </a>
         }
-      </div>
-      <div class="heading">
-        <h2 class="circuit-name" [id]="headingId">{{ title() }}</h2>
-        @if (place()) {
-          <p class="place"><span class="material-symbols-rounded" aria-hidden="true">location_on</span>{{ place() }}</p>
-        }
-      </div>
+      </header>
     }
 
     <div class="content">
-      @if (photo() || imageUrl()) {
-        <div class="media">
-          @if (photo(); as p) {
-            <figure class="photo">
-              <img [appRemoteImage]="p.src" alt="Foto do circuito {{ title() }}" width="640" height="480"
-                sizes="(min-width: 992px) 480px, 100vw" loading="lazy" (failed)="hidePhoto()" />
-              <figcaption><app-image-credit [credit]="p" label="Foto" /></figcaption>
-            </figure>
+      @if (imageUrl(); as src) {
+        <figure class="layout">
+          <div class="track" [style.--layout-mask]="layoutMask()">
+            <img [src]="src" crossorigin="anonymous" alt="Traçado do circuito {{ title() }}" loading="lazy" (error)="layoutFailed()" />
+          </div>
+          @if (layoutCredit(); as c) {
+            <figcaption><app-image-credit [credit]="c" label="Traçado" /></figcaption>
           }
-
-          @if (imageUrl(); as src) {
-            <figure class="layout">
-              <div class="track">
-                <img [src]="src" alt="Traçado do circuito {{ title() }}" loading="lazy" (error)="layoutFailed()" />
-              </div>
-              @if (layoutCredit(); as c) {
-                <figcaption><app-image-credit [credit]="c" label="Traçado" /></figcaption>
-              }
-            </figure>
-          }
-        </div>
+        </figure>
       }
 
-      @if (stats().length || results()) {
+      @if (stats().length || results() || photo()) {
         <div class="details">
-          @if (stats().length) {
+          @if (stats().length || results()?.record) {
             <div class="facts">
-              <span class="fact-label">Informações do Circuito</span>
-              <div class="stats">
-                @for (stat of stats(); track stat.label) {
-                  <div><strong>{{ stat.value }}</strong><span>{{ stat.label }}</span></div>
-                }
-              </div>
+              @if (onCircuitPage()) {
+                <span class="fact-label">Informações do Circuito</span>
+              }
+              @if (stats().length) {
+                <div class="stats">
+                  @for (stat of stats(); track stat.label) {
+                    <div><strong>{{ stat.value }}<small>{{ stat.unit }}</small></strong><span>{{ stat.label }}</span></div>
+                  }
+                </div>
+              }
+              @if (results()?.record; as record) {
+                <div class="record"><app-lap-record [record]="record" [inline]="true" /></div>
+              }
             </div>
           }
 
-          @if (results(); as r) {
-            @if (r.record; as record) {
-              <app-lap-record [record]="record" />
-            }
-            @if (r.winners.length) {
-              <app-recent-winners [winners]="r.winners" />
-            }
+          @if (results()?.winners?.length) {
+            <app-recent-winners [winners]="results()!.winners" />
+          }
+
+          @if (photo(); as p) {
+            <figure class="photo">
+              <img [appRemoteImage]="p.src" alt="Foto do circuito {{ title() }}" width="640" height="360"
+                sizes="(min-width: 992px) 480px, 100vw" loading="lazy" (failed)="hidePhoto()" />
+              <figcaption><app-image-credit [credit]="p" label="Foto" /></figcaption>
+            </figure>
           }
         </div>
       }
