@@ -30,7 +30,13 @@ describe('CardCategoryComponent', () => {
   });
 
   it('falls back to the bundled photo of the key', () => {
-    expect(render('STOCK_CAR', null).getAttribute('src')).toBe('assets/categories/stock-car/stock-car-1.jpg');
+    const img = render('STOCK_CAR', null);
+    expect(img.getAttribute('src')).toBe('assets/categories/stock-car/stock-car-1-960.webp');
+    expect(img.getAttribute('srcset')).toContain('assets/categories/stock-car/stock-car-1-480.webp 480w');
+  });
+
+  it('does not offer bundled sizes over the admin photo', () => {
+    expect(render('STOCK_CAR', 'https://cdn.example.com/sc.jpg').hasAttribute('srcset')).toBeFalse();
   });
 
   it('falls back to the generic photo for a new key', () => {

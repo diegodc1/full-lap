@@ -7,7 +7,8 @@
     "build": "ng build --configuration production",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
-    "test:api": "node --experimental-strip-types --test \"api-tests/*.test.ts\""
+    "test:api": "node --experimental-strip-types --test \"api-tests/*.test.ts\"",
+    "check:icons": "python scripts/subset-icons.py --check"
   },
   "private": true,
   "dependencies": {

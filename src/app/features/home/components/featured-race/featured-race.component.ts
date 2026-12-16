@@ -2,6 +2,7 @@ import { Component, DestroyRef, Input, OnInit, inject, signal } from '@angular/c
 import { RouterLink } from '@angular/router';
 import {
   CategoryImagePipe,
+  CategoryImageSrcsetPipe,
   fallbackCategoryImage,
   GENERIC_CATEGORY_IMAGE,
 } from '../../../../shared/pipes/category-image.pipe';
@@ -10,7 +11,7 @@ import { formatCountdown, formatDateInfo, formatTime } from '../../../../utils/d
 @Component({
   selector: 'app-featured-race',
   standalone: true,
-  imports: [RouterLink, CategoryImagePipe],
+  imports: [RouterLink, CategoryImagePipe, CategoryImageSrcsetPipe],
   templateUrl: './featured-race.component.html',
   styleUrl: './featured-race.component.scss'
 })

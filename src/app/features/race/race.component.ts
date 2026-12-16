@@ -27,6 +27,7 @@ import { ButtonModule } from 'primeng/button';
 import { MessageService } from 'primeng/api';
 import {
   CategoryImagePipe,
+  CategoryImageSrcsetPipe,
   fallbackCategoryImage,
   GENERIC_CATEGORY_IMAGE,
 } from '../../shared/pipes/category-image.pipe';
@@ -41,7 +42,7 @@ import { circuitPlace } from '../../utils/circuit.utils';
 @Component({
   selector: 'app-race',
   standalone: true,
-  imports: [CommonModule, CardWatchComponent, ProgressSpinnerModule, ReactiveFormsModule, ToastModule, ButtonModule, CategoryImagePipe, SectionHeaderComponent, GroupHeaderComponent, SessionRowComponent, CircuitPanelComponent, RaceResultComponent, CountryFlagComponent, RouterLink],
+  imports: [CommonModule, CardWatchComponent, ProgressSpinnerModule, ReactiveFormsModule, ToastModule, ButtonModule, CategoryImagePipe, CategoryImageSrcsetPipe, SectionHeaderComponent, GroupHeaderComponent, SessionRowComponent, CircuitPanelComponent, RaceResultComponent, CountryFlagComponent, RouterLink],
   templateUrl: './race.component.html',
   styleUrl: './race.component.scss',
   providers: [MessageService],
