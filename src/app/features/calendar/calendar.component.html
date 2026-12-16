@@ -12,15 +12,15 @@
     </button>
   </div>
 
-  @if (isLoading) {
+  @if (isLoading()) {
     <div class="fl-skeleton" aria-busy="true"></div>
-  } @else if (!listEventsPerWeek?.length) {
+  } @else if (!listEventsPerWeek()?.length) {
     <div class="fl-empty">
       <span class="material-symbols-rounded" aria-hidden="true">event_busy</span>
       Sem corridas para este mês
     </div>
   } @else {
-    @for (week of listEventsPerWeek; track week.dateInic) {
+    @for (week of listEventsPerWeek(); track week.dateInic) {
       <section class="week">
         <app-group-header
           [heading]="(week.dateInic | date: 'dd/MM') + ' - ' + (week.dateFinal | date: 'dd/MM')"

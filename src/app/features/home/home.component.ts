@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, signal } from '@angular/core';
 import { CardRaceWeekComponent } from "./components/card-race-week/card-race-week.component";
 import { RaceWeekEventRes } from '../../models/event.model';
 import { EventService } from '../../services/event.service';
@@ -23,17 +23,18 @@ type Featured = { event: RaceWeekEventRes; session: SessionRes };
   standalone: true,
   imports: [CategoryGridComponent, CardRaceWeekComponent, NewsCardComponent, CommonModule, ProgressSpinnerModule, RouterLink, SectionHeaderComponent, FeaturedRaceComponent],
   templateUrl: './home.component.html',
-  styleUrl: './home.component.scss'
+  styleUrl: './home.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HomeComponent implements OnInit {
-  listEventsOfWeek: RaceWeekEventRes[] = [];
-  featured: Featured | null = null;
+  readonly listEventsOfWeek = signal<RaceWeekEventRes[]>([]);
+  readonly featured = signal<Featured | null>(null);
   weekRange: string = '';
   formatDateInfo = formatDateInfo;
   formatTime = formatTime;
-  news: News[] = [];
+  readonly news = signal<News[]>([]);
 
-  isLoading: boolean = true;
+  readonly isLoading = signal(true);
 
   constructor(
     private eventsService: EventService,
@@ -63,13 +64,13 @@ export class HomeComponent implements OnInit {
 
     this.eventsService.getEventOfWeekByDate(dateInitialStr, dateFinalStr).subscribe({
       next: (value) => {
-        this.listEventsOfWeek = value;
-        this.featured = this.findNextSession(value);
-        this.isLoading = false;
+        this.listEventsOfWeek.set(value);
+        this.featured.set(this.findNextSession(value));
+        this.isLoading.set(false);
       },
       error: (err) => {
         console.log("Não foi possível buscar as corridas da semana")
-        this.isLoading = false;
+        this.isLoading.set(false);
       }
     });
 
@@ -79,8 +80,8 @@ export class HomeComponent implements OnInit {
   loadNews(): void {
     this.newsService.getAllNews(NEWS_COUNT)
       .subscribe({
-        next: (news) => this.news = news.slice(0, NEWS_COUNT),
-        error: () => this.news = []
+        next: (news) => this.news.set(news.slice(0, NEWS_COUNT)),
+        error: () => this.news.set([])
     });
   }
 

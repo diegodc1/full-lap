@@ -1,4 +1,4 @@
-import { Component, computed, input, linkedSignal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, linkedSignal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { CircuitSummary } from '../../../models/circuit.model';
 import { circuitPhoto, layoutImageSources } from '../../../utils/circuit-image.utils';
@@ -13,6 +13,7 @@ import { RemoteImageDirective } from '../../../shared/directives/remote-image.di
   imports: [RouterLink, ImageCreditComponent, RemoteImageDirective],
   templateUrl: './circuit-card.component.html',
   styleUrl: './circuit-card.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CircuitCardComponent {
   readonly circuit = input.required<CircuitSummary>();

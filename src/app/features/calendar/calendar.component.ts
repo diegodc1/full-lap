@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, signal } from '@angular/core';
 import { CardModule } from 'primeng/card';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
@@ -43,16 +43,17 @@ interface Circuit {
   imports: [CardModule, CommonModule, RouterModule, ProgressSpinnerModule, CategoryImagePipe, CategoryImageSrcsetPipe, SectionHeaderComponent, GroupHeaderComponent],
   standalone: true,
   templateUrl: './calendar.component.html',
-  styleUrl: './calendar.component.scss'
+  styleUrl: './calendar.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CalendarComponent implements OnInit{
 
   listSessionsCalendar: SessionCalendar[] | undefined;
-  listEventsPerWeek: EventsCalendar[] | undefined;
+  readonly listEventsPerWeek = signal<EventsCalendar[] | undefined>(undefined);
   calendarReady = false;
   categoriasLegenda: { nome: string; cor: string }[] = [];
   currentMonthSelected: string = '';
-  isLoading: boolean = true;
+  readonly isLoading = signal(true);
   formatDateInfo = formatDateInfo;
   place = circuitPlace;
   formatTime = formatTime;
@@ -103,7 +104,7 @@ export class CalendarComponent implements OnInit{
 
 
   loadEventsByMonth(date: Date) {
-    this.isLoading = true;
+    this.isLoading.set(true);
     const firstDayOfMonth = new Date(date.getFullYear(), date.getMonth(), 1);
     const lastDayOfMonth = new Date(date.getFullYear(), date.getMonth() + 1, 0);
 
@@ -116,13 +117,14 @@ export class CalendarComponent implements OnInit{
 
     this.eventsService.getAllEventsPerWeekByDate(dateInic, dateFinal).subscribe({
       next: (events) => {
-        this.listEventsPerWeek = events;
-        this.isLoading = false;
+        this.listEventsPerWeek.set(events);
+        this.isLoading.set(false);
         console.log('✅ Eventos recebidos:', events);
       },
       error: (err) => {
         console.error('❌ Erro ao buscar eventos:', err);
-        this.listEventsPerWeek = [];
+        this.listEventsPerWeek.set([]);
+        this.isLoading.set(false);
       }
     });
   }

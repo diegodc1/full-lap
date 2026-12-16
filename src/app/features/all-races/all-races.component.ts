@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, computed, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { EventService } from '../../services/event.service';
 import { RaceWeekEventRes } from '../../models/event.model';
@@ -14,12 +14,13 @@ import { SectionHeaderComponent } from '../../shared/ui/section-header/section-h
   standalone: true,
   imports: [CommonModule, ProgressSpinnerModule, CardRaceWeekComponent, RouterLink, FormsModule, SectionHeaderComponent],
   templateUrl: './all-races.component.html',
-  styleUrl: './all-races.component.scss'
+  styleUrl: './all-races.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AllRacesComponent implements OnInit {
-  listEventsOfWeek: RaceWeekEventRes[] = [];
-  filteredEvents: RaceWeekEventRes[] = [];
-  searchTerm: string = '';
+  readonly listEventsOfWeek = signal<RaceWeekEventRes[]>([]);
+  readonly searchTerm = signal('');
+  readonly filteredEvents = computed(() => this.filterEvents(this.listEventsOfWeek(), this.searchTerm()));
   weekDateInit: string = '';
   weekDateFinal: string = '';
   weekDateMonth: string = '';
@@ -27,7 +28,7 @@ export class AllRacesComponent implements OnInit {
   formatDateInfo = formatDateInfo;
   formatTime = formatTime;
 
-  isLoading: boolean = true;
+  readonly isLoading = signal(true);
 
   constructor(
     private eventsService: EventService
@@ -55,13 +56,12 @@ export class AllRacesComponent implements OnInit {
 
     this.eventsService.getEventOfWeekByDate(dateInitialStr, dateFinalStr).subscribe({
       next: (value) => {
-        this.listEventsOfWeek = value;
-        this.filteredEvents = [...value];
-        this.isLoading = false;
+        this.listEventsOfWeek.set(value);
+        this.isLoading.set(false);
       },
       error: (err) => {
         console.log("Não foi possível buscar as corridas da semana");
-        this.isLoading = false;
+        this.isLoading.set(false);
       }
     });
 
@@ -85,16 +85,13 @@ export class AllRacesComponent implements OnInit {
   }
 
   searchRaces(event: any): void {
-    const term = event.target.value.toLowerCase();
-    this.searchTerm = term;
-    
-    if (!term) {
-      this.filteredEvents = [...this.listEventsOfWeek];
-      return;
-    }
-    
-    this.filteredEvents = this.listEventsOfWeek.filter(event => 
-      event.category.name.toLowerCase().includes(term) || 
+    this.searchTerm.set(event.target.value.toLowerCase());
+  }
+
+  private filterEvents(events: RaceWeekEventRes[], term: string): RaceWeekEventRes[] {
+    if (!term) return events;
+    return events.filter(event =>
+      event.category.name.toLowerCase().includes(term) ||
       event.name.toLowerCase().includes(term) ||
       event.circuitName.toLowerCase().includes(term) ||
       event.country.toLowerCase().includes(term)

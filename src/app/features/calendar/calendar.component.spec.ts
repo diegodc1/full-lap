@@ -33,4 +33,35 @@ describe('CalendarComponent category image resolution', () => {
     expect(fixture.componentInstance.categoryImageUrl('WEC')).toBeUndefined();
     http.verify();
   });
+
+  it('shows the weeks of the month once they arrive and loads the next month on demand', () => {
+    spyOn(window, 'scrollTo');
+    TestBed.configureTestingModule({
+      imports: [CalendarComponent],
+      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
+    });
+    const http = TestBed.inject(HttpTestingController);
+    const fixture = TestBed.createComponent(CalendarComponent);
+    const el: HTMLElement = fixture.nativeElement;
+    const week = (name: string) => ({
+      dateInic: '2026-12-14', dateFinal: '2026-12-20',
+      events: [{ slug: 'x', name, categoryName: 'Stock Car', categoryShort: 'STOCK_CAR', dateInitial: '2026-12-18', dateFinal: '2026-12-20' }],
+    });
+    const answerMonth = (name: string) => {
+      http.expectOne(req => req.url.includes('/events/week/group/')).flush([week(name)]);
+      fixture.detectChanges();
+    };
+    fixture.detectChanges();
+    http.match(req => req.url.includes('/categories')).forEach(req => req.flush([]));
+
+    answerMonth('Final de Interlagos');
+    expect(el.querySelector('.event .name')?.textContent).toContain('Final de Interlagos');
+
+    el.querySelector<HTMLButtonElement>('button[aria-label="Próximo mês"]')!.click();
+    fixture.detectChanges();
+    expect(el.querySelector('.fl-skeleton')).not.toBeNull();
+    answerMonth('Abertura');
+    expect(el.querySelector('.event .name')?.textContent).toContain('Abertura');
+    http.verify();
+  });
 });

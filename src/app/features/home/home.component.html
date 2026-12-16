@@ -1,5 +1,5 @@
 <div class="home">
-  @if (featured; as f) {
+  @if (featured(); as f) {
     <app-featured-race [session]="f.session.name" [race]="f.event.name" [category]="f.event.category.name"
       [categoryShort]="f.event.category.categoryShort" [imageUrl]="f.event.category.imageUrl"
       [slug]="f.event.slug" [datetime]="f.session.datetime" />
@@ -13,19 +13,19 @@
       </a>
     </app-section-header>
 
-    @if (isLoading) {
+    @if (isLoading()) {
       <div class="race-grid" aria-busy="true">
         <div class="fl-skeleton"></div>
         <div class="fl-skeleton"></div>
       </div>
-    } @else if (listEventsOfWeek.length === 0) {
+    } @else if (listEventsOfWeek().length === 0) {
       <div class="fl-empty week-empty">
         <span class="material-symbols-rounded" aria-hidden="true">event_busy</span>
         Nenhuma corrida encontrada para esta semana
       </div>
     } @else {
       <div class="race-grid">
-        <app-card-race-week *ngFor="let event of listEventsOfWeek"
+        <app-card-race-week *ngFor="let event of listEventsOfWeek()"
           [cardTitle]="event.category.name"
           [cardTime]="formatTime(getRaceSessionTime(event))"
           [cardRaceDay]="formatDateInfo(getRaceSessionTime(event), 'day')"
@@ -56,7 +56,7 @@
   <section>
     <app-section-header heading="Notícias" subtitle="As principais notícias do mundo do automobilismo" />
     <div class="news">
-      <app-news-card *ngFor="let pNews of news"
+      <app-news-card *ngFor="let pNews of news()"
         [title]="pNews.title" [description]="pNews.summary" [imageUrl]="pNews.imageUrl"
         [readMoreLink]="pNews.link" [category]="pNews.category" [source]="pNews.source" [newsUrl]="pNews.link">
       </app-news-card>

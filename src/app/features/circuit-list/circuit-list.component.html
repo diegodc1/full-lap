@@ -27,10 +27,15 @@
         </p>
         @if (visible().length) {
           <div class="grid">
-            @for (circuit of visible(); track circuit.slug) {
+            @for (circuit of shown(); track circuit.slug) {
               <app-circuit-card [circuit]="circuit" />
             }
           </div>
+          @if (hasMore()) {
+            <button type="button" class="fl-btn more" appNearViewport (nearViewport)="showMore()" (click)="showMore()">
+              Mostrar mais circuitos
+            </button>
+          }
         }
       } @else {
         <div class="fl-empty">
