@@ -22,6 +22,13 @@ describe('LapRecordComponent', () => {
     expect(text('.detail')).toBe('Valtteri Bottas · 2018');
   });
 
+  it('marks the host to drop the box when shown inline', () => {
+    expect(fixture.nativeElement.classList).not.toContain('inline');
+    fixture.componentRef.setInput('inline', true);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.classList).toContain('inline');
+  });
+
   it('links the https source in a new tab without opener', () => {
     const link: HTMLAnchorElement = fixture.nativeElement.querySelector('.source');
     expect(link.href).toBe('https://f1.com/x');

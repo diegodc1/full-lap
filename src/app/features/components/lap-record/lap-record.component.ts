@@ -4,6 +4,7 @@ import { LapRecord } from '../../../models/circuit.model';
 @Component({
   selector: 'app-lap-record',
   standalone: true,
+  host: { '[class.inline]': 'inline()' },
   template: `
     <span class="label">Recorde da volta</span>
     <strong class="time">{{ record().time }}</strong>
@@ -22,6 +23,8 @@ export class LapRecordComponent {
   readonly record = input.required<LapRecord>();
   /** Off when tabs already say which category this is. */
   readonly showCategory = input(true);
+  /** Without the box, the time and the detail on one line, as a row of a spec sheet. */
+  readonly inline = input(false);
 
   readonly detail = computed(() => {
     const { driver, year, category } = this.record();

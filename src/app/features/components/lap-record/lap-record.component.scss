@@ -49,3 +49,27 @@
     @include fl.focus-ring;
   }
 }
+
+:host(.inline) {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem 0.9rem;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+
+  .label {
+    flex-basis: 100%;
+  }
+
+  .time {
+    font-size: clamp(1.35rem, 2.2vw, 1.75rem);
+    line-height: 1;
+  }
+
+  .detail {
+    font-size: 0.9rem;
+    font-weight: 500;
+  }
+}
