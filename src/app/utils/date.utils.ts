@@ -11,6 +11,8 @@ export function formatDateInfo(
 ): string {
   if (date == null) return '';
   const d = new Date(date.includes('T') ? date : `${date}T12:00:00`);
+  // Intl.DateTimeFormat.format throws on an invalid date; one bad race must not break the whole list.
+  if (isNaN(d.getTime())) return '';
   const day = twoDigits(d.getDate());
 
   switch (type) {
@@ -46,6 +48,7 @@ export function isPastDay(isoDate: string | null | undefined, now = new Date()):
 
 export function formatTime(date: string): string {
   const d = new Date(date);
+  if (isNaN(d.getTime())) return '';
   const hours = d.getHours().toString().padStart(2, '0');
   const minutes = d.getMinutes().toString().padStart(2, '0');
   const dateFormated = `${hours}:${minutes}`

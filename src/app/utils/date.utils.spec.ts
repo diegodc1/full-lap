@@ -1,4 +1,4 @@
-import { formatDateInfo, formatWeekRange, isPastDay } from './date.utils';
+import { formatDateInfo, formatTime, formatWeekRange, isPastDay } from './date.utils';
 
 describe('formatWeekRange', () => {
   const at = (y: number, m: number, d: number) => new Date(y, m - 1, d, 12);
@@ -54,5 +54,22 @@ describe('formatDateInfo', () => {
 
   it('returns an empty text for a missing date', () => {
     expect(formatDateInfo(null as unknown as string, 'day')).toBe('');
+  });
+
+  it('returns an empty text for an invalid date instead of throwing', () => {
+    const empty = { day: '', month: '', monthLong: '', weekday: '', year: '', full: '', dayMonthLong: '' };
+    expect(formats('')).toEqual(empty);
+    expect(formats('T12:00:00')).toEqual(empty);
+    expect(formats('não é data')).toEqual(empty);
+  });
+});
+
+describe('formatTime', () => {
+  it('formats the hour of a session', () => {
+    expect(formatTime('2026-03-08T15:05:00')).toBe('15:05');
+  });
+
+  it('returns an empty text for an invalid date', () => {
+    expect(formatTime('não é data')).toBe('');
   });
 });

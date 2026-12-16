@@ -114,10 +114,10 @@ describe('DriverStandingsComponent', () => {
   };
   const tabNames = (page: HTMLElement) => Array.from(page.querySelectorAll('.tabs button')).map(b => b.textContent?.trim());
 
-  it('shows no tabs when the category has only the drivers table', () => {
+  it('shows only the drivers tab when the category has only the drivers table', () => {
     const page = render({});
-    expect(page.querySelector('.tabs')).toBeNull();
-    expect(page.querySelector('.standings-title')?.textContent).toBe('Classificação de Pilotos');
+    expect(tabNames(page)).toEqual(['Pilotos']);
+    expect(page.querySelector('.standings-title')?.textContent).toBe('Classificação');
   });
 
   it('adds a tab only for the tables that have rows and switches between them', () => {
@@ -150,7 +150,7 @@ describe('DriverStandingsComponent', () => {
     fixture.detectChanges();
     const page = fixture.nativeElement as HTMLElement;
     expect(page.textContent).toContain('Max Verstappen');
-    expect(page.querySelector('.tabs')).toBeNull();
+    expect(tabNames(page)).toEqual(['Pilotos']);
     expect(page.querySelector('.credit')).toBeNull();
   });
   it('shows the drivers without waiting for the teams and manufacturers tables', () => {
@@ -161,14 +161,18 @@ describe('DriverStandingsComponent', () => {
     component.categoryKey = 'FORMULA1';
     component.seasonYear = 2026;
     fixture.detectChanges();
+    const page = fixture.nativeElement as HTMLElement;
     expect(entriesService.getByCategoryAndSeason).not.toHaveBeenCalled();
+    // Title and tab bar are there from the start, so nothing below them moves when the other tables arrive.
+    expect(page.querySelector('.standings-title')?.textContent).toBe('Classificação');
+    expect(tabNames(page)).toEqual(['Pilotos']);
 
     drivers$.next([{ id: 'd1', position: 1, driverName: 'Max Verstappen', teamName: 'Red Bull', points: 400 } as StandingDrivers]);
     drivers$.complete();
     fixture.detectChanges();
-    const page = fixture.nativeElement as HTMLElement;
     expect(page.textContent).toContain('Max Verstappen');
-    expect(page.querySelector('.tabs')).toBeNull();
+    expect(tabNames(page)).toEqual(['Pilotos']);
+    expect(page.querySelector('.standings-title')?.textContent).toBe('Classificação');
 
     teams$.next([{ id: 't1', name: 'McLaren', position: 1, points: 800 } as StandingEntry]);
     teams$.complete();
