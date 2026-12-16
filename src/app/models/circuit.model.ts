@@ -32,6 +32,10 @@ export interface Circuit {
   lapRecords?: LapRecord[] | null;
 }
 
+/** The light form GET /circuits?view=summary sends for lists: enough for a card, the search and the sitemap. */
+export type CircuitSummary = Pick<Circuit, 'id' | 'name' | 'slug' | 'description' | 'city' | 'country' | 'pathImage'
+  | 'layoutImageUrl' | 'photoUrl' | 'photoCredit' | 'photoLicense' | 'photoSourceUrl' | 'infoUpdatedAt'>;
+
 export interface CircuitCuriosity {
   text: string;
   sourceUrl: string;

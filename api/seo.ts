@@ -189,7 +189,7 @@ function cacheTtl(result: ApiResult): number {
 
 async function sitemapResponse(siteUrl: string, getJson: GetJson, today: Date): Promise<Response> {
   const [categories, circuits, events] = await Promise.all(
-    ['/categories', '/circuits', '/events'].map(path => getJson(path, SITEMAP_TIMEOUT_MS)),
+    ['/categories', '/circuits?view=summary', '/events'].map(path => getJson(path, SITEMAP_TIMEOUT_MS)),
   );
   const xml = buildSitemap(siteUrl, {
     categories: listOf<Category>(categories),
