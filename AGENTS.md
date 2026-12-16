@@ -67,6 +67,8 @@ public/               estáticos (theme-init.js, manifest, ícones)
 - SEO: rotas públicas definem título e descrição pelo `data.seo` da rota ou pelo `SeoService`. O HTML entregue aos robôs vem de `api/seo.ts` pelos rewrites do `vercel.json`: rota pública nova precisa de rewrite e de teste em `api-tests/seo.test.ts`.
 - HTTP: o `authInterceptor` (`core/auth/auth.interceptor.ts`) é o único lugar que põe o token e renova a sessão no 401. Mensagens de falha das buscas do admin ficam em `features/admin/models/run-error.ts`; reutilize em vez de repetir o `switch` de status.
 - Links e imagens vindos da API passam por `webUrl`/`httpsUrl` (`utils/source.utils.ts`).
+- Ícones: a fonte Material Symbols Rounded é um recorte só com os ícones usados (`src/styles/fonts/`). Ao usar um ícone novo, rode `python scripts/subset-icons.py` (precisa de `fonttools` e `brotli`); nome montado em código entra em `DYNAMIC_ICONS` no script.
+- Fotos de categoria em `src/assets/categories/` são WebP em 480, 960 e 1600 px (`<nome>-<largura>.webp`), servidas com `srcset` pelo pipe `categoryImageSrcset`. Foto nova: gere as três larguras, nunca o original pesado.
 - Domínio externo novo (API, imagem, script) precisa entrar na CSP do `vercel.json`, senão o navegador bloqueia.
 
 ## Testes

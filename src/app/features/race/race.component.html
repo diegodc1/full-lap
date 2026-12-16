@@ -4,7 +4,8 @@
   <div class="race">
     <header class="hero fl-dark">
       @if ((race.category?.categoryShort | categoryImage: race.category?.imageUrl) || genericImage; as photo) {
-        <img class="hero-photo" [src]="photo" (error)="onPhotoError($event)" alt="" aria-hidden="true">
+        <img class="hero-photo" [attr.srcset]="race.category?.categoryShort | categoryImageSrcset: race.category?.imageUrl" sizes="(max-width: 1200px) 100vw, 1200px" [src]="photo"
+          width="1200" height="300" fetchpriority="high" (error)="onPhotoError($event)" alt="" aria-hidden="true">
       }
       <div class="hero-text">
         @if (race.category?.categoryShort) {

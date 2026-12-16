@@ -11,6 +11,7 @@ import { News } from '../../models/news.model';
 import { CommonModule } from '@angular/common';
 import {
   CategoryImagePipe,
+  CategoryImageSrcsetPipe,
   fallbackCategoryImage,
   GENERIC_CATEGORY_IMAGE,
 } from '../../shared/pipes/category-image.pipe';
@@ -31,6 +32,7 @@ import { NOT_FOUND_PAGE, categoryDescription, categoryTitle } from '../../core/s
     NewsCardComponent,
     CommonModule,
     CategoryImagePipe,
+    CategoryImageSrcsetPipe,
     RouterLink,
     SourceCreditComponent
   ],

@@ -9,6 +9,7 @@ import { EventService } from '../../services/event.service';
 import { EventsCalendar } from '../../models/event.model';
 import {
   CategoryImagePipe,
+  CategoryImageSrcsetPipe,
   fallbackCategoryImage,
   GENERIC_CATEGORY_IMAGE,
 } from '../../shared/pipes/category-image.pipe';
@@ -39,7 +40,7 @@ interface Circuit {
 
 @Component({
   selector: 'app-calendar',
-  imports: [CardModule, CommonModule, RouterModule, ProgressSpinnerModule, CategoryImagePipe, SectionHeaderComponent, GroupHeaderComponent],
+  imports: [CardModule, CommonModule, RouterModule, ProgressSpinnerModule, CategoryImagePipe, CategoryImageSrcsetPipe, SectionHeaderComponent, GroupHeaderComponent],
   standalone: true,
   templateUrl: './calendar.component.html',
   styleUrl: './calendar.component.scss'
