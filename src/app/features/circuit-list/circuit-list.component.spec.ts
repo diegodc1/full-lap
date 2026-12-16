@@ -3,13 +3,13 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideRouter } from '@angular/router';
 import { environment } from '../../../environments/environment';
-import { Circuit } from '../../models/circuit.model';
+import { CircuitSummary } from '../../models/circuit.model';
 import { CircuitListComponent, listableCircuits } from './circuit-list.component';
 
 const API = `${environment.apiUrl}/circuits`;
 
-const circuit = (name: string, city: string, country: string, slug: string | null = name.toLowerCase()): Circuit =>
-  ({ name, description: '', slug, city, country, length: 1, yearInauguration: 2000, qtdCurves: 10, pathImage: '' });
+const circuit = (name: string, city: string, country: string, slug: string | null = name.toLowerCase()): CircuitSummary =>
+  ({ name, description: '', slug, city, country, pathImage: '' });
 
 const CIRCUITS = [
   circuit('Monza', 'Monza', 'Itália'),
@@ -42,8 +42,8 @@ describe('CircuitListComponent', () => {
 
   afterEach(() => http.verify());
 
-  const answer = (body: Circuit[] | null, status = 200) => {
-    const req = http.expectOne(API);
+  const answer = (body: CircuitSummary[] | null, status = 200) => {
+    const req = http.expectOne(`${API}?view=summary`);
     status === 200 ? req.flush(body) : req.flush('', { status, statusText: 'x' });
     fixture.detectChanges();
   };

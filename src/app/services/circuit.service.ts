@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { Circuit } from '../models/circuit.model';
+import { Circuit, CircuitSummary } from '../models/circuit.model';
 import { RaceWeekEventRes } from '../models/event.model';
 import {environment} from '../../environments/environment';
 
@@ -13,8 +13,8 @@ export class CircuitService {
 
 constructor(private http: HttpClient) { }
 
-  getAllCircuits(): Observable<Circuit[]> {
-    return this.http.get<Circuit[]>(this.apiUrl);
+  getCircuitSummaries(): Observable<CircuitSummary[]> {
+    return this.http.get<CircuitSummary[]>(this.apiUrl, { params: { view: 'summary' } });
   }
 
   getCircuitById(id: string): Observable<Circuit> {

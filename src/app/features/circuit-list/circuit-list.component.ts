@@ -1,6 +1,6 @@
 import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Circuit } from '../../models/circuit.model';
+import { CircuitSummary } from '../../models/circuit.model';
 import { CircuitService } from '../../services/circuit.service';
 import { circuitMatches, circuitTitle } from '../../utils/circuit.utils';
 import { SectionHeaderComponent } from '../../shared/ui/section-header/section-header.component';
@@ -10,7 +10,7 @@ import { CircuitCardComponent } from '../components/circuit-card/circuit-card.co
 type LoadState = 'loading' | 'ready' | 'error';
 
 /** Only circuits with a page can be listed, in alphabetical order. */
-export const listableCircuits = (circuits: Circuit[]): Circuit[] =>
+export const listableCircuits = (circuits: CircuitSummary[]): CircuitSummary[] =>
   circuits
     .filter(c => c.slug?.trim())
     .sort((a, b) => circuitTitle(a).localeCompare(circuitTitle(b), 'pt-BR'));
@@ -28,7 +28,7 @@ export class CircuitListComponent implements OnInit {
 
   readonly state = signal<LoadState>('loading');
   readonly query = signal('');
-  private readonly circuits = signal<Circuit[]>([]);
+  private readonly circuits = signal<CircuitSummary[]>([]);
   readonly visible = computed(() => this.circuits().filter(c => circuitMatches(c, this.query())));
   readonly total = computed(() => this.circuits().length);
 
@@ -38,7 +38,7 @@ export class CircuitListComponent implements OnInit {
 
   load(): void {
     this.state.set('loading');
-    this.service.getAllCircuits().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+    this.service.getCircuitSummaries().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: circuits => {
         this.circuits.set(listableCircuits(circuits ?? []));
         this.state.set('ready');

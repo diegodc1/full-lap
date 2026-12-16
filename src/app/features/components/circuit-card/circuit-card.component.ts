@@ -1,6 +1,6 @@
 import { Component, computed, input, linkedSignal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { Circuit } from '../../../models/circuit.model';
+import { CircuitSummary } from '../../../models/circuit.model';
 import { circuitPhoto, layoutImageSources } from '../../../utils/circuit-image.utils';
 import { circuitPlace, circuitTitle } from '../../../utils/circuit.utils';
 import { ImageCreditComponent } from '../../../shared/ui/image-credit/image-credit.component';
@@ -15,7 +15,7 @@ import { RemoteImageDirective } from '../../../shared/directives/remote-image.di
   styleUrl: './circuit-card.component.scss',
 })
 export class CircuitCardComponent {
-  readonly circuit = input.required<Circuit>();
+  readonly circuit = input.required<CircuitSummary>();
 
   readonly title = computed(() => circuitTitle(this.circuit()));
   readonly place = computed(() => circuitPlace(this.circuit()));

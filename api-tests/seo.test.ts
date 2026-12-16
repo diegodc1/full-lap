@@ -253,7 +253,7 @@ test('sitemap lists fixed pages, public categories, circuits and events with las
   const hidden = { name: 'Oculta', categoryShort: 'OCULTA', visiblePublicly: false };
   const routes = {
     '/categories': [F1, hidden],
-    '/circuits': [INTERLAGOS, { name: 'Sem slug', slug: null }],
+    '/circuits?view=summary': [INTERLAGOS, { name: 'Sem slug', slug: null }],
     '/events': [
       RACE,
       { ...RACE, slug: 'formula-1-gp-2025', dateInitial: '2025-03-21', dateFinal: '2025-03-23' },
