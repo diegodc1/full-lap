@@ -14,8 +14,8 @@ import {
   viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import type { FeatureCollection, Geometry } from 'geojson';
-import type { GeoJSONSource, Map as MapLibreMap, MapLayerMouseEvent } from 'maplibre-gl';
+import type { Feature, FeatureCollection, Geometry } from 'geojson';
+import type { GeoJSONSource, Map as MapLibreMap, MapLayerMouseEvent, PointLike } from 'maplibre-gl';
 import { ThemeService } from '../../../core/services/theme.service';
 import { MapPinItem, MapRegionPaint } from '../../../models/map.model';
 import { MapService } from '../../../services/map.service';
@@ -23,6 +23,7 @@ import {
   decoratePolygonGeoJson,
   pinsToGeoJson,
   renderStripePatternData,
+  spiderOffsets,
   stripePatternId,
 } from '../../../utils/map-geo.utils';
 
@@ -45,6 +46,11 @@ const STYLES = {
 const PINS_SOURCE = 'fl-pins';
 const WORLD_SOURCE = 'fl-world-regions';
 const STATES_SOURCE = 'fl-br-states';
+const SPIDER_SOURCE = 'fl-spider';
+/** MapLibre's default max zoom: pins still clustered here sit on the same spot and fan out instead. */
+const PIN_STACK_ZOOM = 22;
+type LayerFilter = NonNullable<Parameters<MapLibreMap['setFilter']>[1]>;
+const CLUSTER_FILTER: LayerFilter = ['has', 'point_count'];
 
 /**
  * Reusable MapLibre GL map component backed by OpenFreeMap tiles and Natural Earth boundaries.
@@ -53,6 +59,7 @@ const STATES_SOURCE = 'fl-br-states';
 @Component({
   selector: 'app-fl-map',
   standalone: true,
+  host: { '(document:keydown.escape)': 'closeSpider()' },
   templateUrl: './fl-map.component.html',
   styleUrl: './fl-map.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -92,6 +99,7 @@ export class FlMapComponent {
   private statesBoundary?: FeatureCollection<Geometry>;
   private boundariesRequested = false;
   private resizeObserver?: ResizeObserver;
+  private spiderOpen = false;
   private destroyed = false;
 
   constructor() {
@@ -115,6 +123,7 @@ export class FlMapComponent {
         this.ensureBoundariesLoaded();
       }
       if (!this.map || !this.styleLoaded) return;
+      this.closeSpider();
       this.syncVisibility(regionsOn);
       if (regionsOn) {
         this.syncRegions(regs);
@@ -186,6 +195,7 @@ export class FlMapComponent {
         if (this.destroyed) return;
         this.styleLoaded = true;
         this.setupLayers();
+        this.spiderOpen = false;
         this.syncVisibility(this.showRegions());
         if (this.showRegions()) {
           this.syncRegions(this.regions());
@@ -308,7 +318,8 @@ export class FlMapComponent {
         type: 'geojson',
         data: pinsToGeoJson([]),
         cluster: this.cluster(),
-        clusterMaxZoom: 6,
+        maxzoom: PIN_STACK_ZOOM + 1,
+        clusterMaxZoom: PIN_STACK_ZOOM,
         clusterRadius: 42,
       });
     }
@@ -318,7 +329,7 @@ export class FlMapComponent {
         id: 'fl-clusters',
         type: 'circle',
         source: PINS_SOURCE,
-        filter: ['has', 'point_count'],
+        filter: CLUSTER_FILTER,
         paint: {
           'circle-color': this.theme.isDark() ? '#2459D6' : '#0B1B3F',
           'circle-radius': ['step', ['get', 'point_count'], 16, 10, 21, 30, 26],
@@ -331,7 +342,7 @@ export class FlMapComponent {
         id: 'fl-cluster-count',
         type: 'symbol',
         source: PINS_SOURCE,
-        filter: ['has', 'point_count'],
+        filter: CLUSTER_FILTER,
         layout: {
           'text-field': ['get', 'point_count_abbreviated'],
           'text-font': ['Noto Sans Regular'],
@@ -371,6 +382,41 @@ export class FlMapComponent {
           'circle-color': ['get', 'color'],
           'circle-opacity': ['case', ['==', ['get', 'approximate'], 1], 0.45, 0.96],
           'circle-stroke-width': 2.5,
+          'circle-stroke-color': '#FFFFFF',
+        },
+      });
+    }
+
+    this.addSpiderLayers(map);
+  }
+
+  private addSpiderLayers(map: MapLibreMap): void {
+    if (!map.getSource(SPIDER_SOURCE)) {
+      map.addSource(SPIDER_SOURCE, { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+    }
+    const legColor = this.theme.isDark() ? '#E2E8F0' : '#0B1B3F';
+
+    if (!map.getLayer('fl-spider-legs')) {
+      map.addLayer({
+        id: 'fl-spider-legs',
+        type: 'line',
+        source: SPIDER_SOURCE,
+        filter: ['==', ['geometry-type'], 'LineString'],
+        paint: { 'line-color': legColor, 'line-width': 1.2, 'line-opacity': 0.6 },
+      });
+    }
+
+    if (!map.getLayer('fl-spider-pins')) {
+      map.addLayer({
+        id: 'fl-spider-pins',
+        type: 'circle',
+        source: SPIDER_SOURCE,
+        filter: ['==', ['geometry-type'], 'Point'],
+        paint: {
+          'circle-radius': ['case', ['has', 'pinId'], 8, 3.5],
+          'circle-color': ['coalesce', ['get', 'color'], legColor],
+          'circle-opacity': 0.96,
+          'circle-stroke-width': ['case', ['has', 'pinId'], 2.5, 0],
           'circle-stroke-color': '#FFFFFF',
         },
       });
@@ -424,8 +470,17 @@ export class FlMapComponent {
   }
 
   private bindInteractions(map: MapLibreMap): void {
-    map.on('click', 'fl-clusters', e => void this.handleClusterClick(e));
-    map.on('click', 'fl-pins-circle', e => this.handlePinClick(e));
+    map.on('click', 'fl-clusters', e => {
+      if (!this.spiderPinAt(e.point)) void this.handleClusterClick(e);
+    });
+    map.on('click', 'fl-pins-circle', e => {
+      if (!this.spiderPinAt(e.point)) this.handlePinClick(e);
+    });
+    map.on('click', 'fl-spider-pins', e => this.handlePinClick(e));
+    map.on('click', e => {
+      if (!this.pinOrClusterAt(e.point)) this.closeSpider();
+    });
+    map.on('zoomstart', () => this.closeSpider());
     map.on('click', 'fl-states-solid', e => this.handleRegionClick(e));
     map.on('click', 'fl-states-striped', e => this.handleRegionClick(e));
     map.on('click', 'fl-world-solid', e => {
@@ -441,7 +496,7 @@ export class FlMapComponent {
     });
 
     const interactiveLayers = [
-      'fl-clusters', 'fl-pins-circle',
+      'fl-clusters', 'fl-pins-circle', 'fl-spider-pins',
       'fl-states-solid', 'fl-states-striped',
       'fl-world-solid', 'fl-world-striped',
     ];
@@ -465,11 +520,68 @@ export class FlMapComponent {
     if (!source) return;
     try {
       const nextZoom = await source.getClusterExpansionZoom(Number(clusterId));
+      if (nextZoom > PIN_STACK_ZOOM) {
+        const leaves = await source.getClusterLeaves(Number(clusterId), Infinity, 0);
+        const ids = new Set(leaves.map(leaf => leaf.properties?.['pinId']));
+        const pins = this.points().filter(p => ids.has(p.id));
+        this.openSpider(feature.geometry.coordinates as [number, number], pins, Number(clusterId));
+        return;
+      }
       map.easeTo({
         center: feature.geometry.coordinates as [number, number],
         zoom: nextZoom,
       });
     } catch {}
+  }
+
+  closeSpider(): void {
+    if (!this.spiderOpen || !this.map) return;
+    this.spiderOpen = false;
+    this.setSpiderData([]);
+    this.setClusterFilter(CLUSTER_FILTER);
+  }
+
+  private openSpider(center: [number, number], pins: readonly MapPinItem[], clusterId: number): void {
+    const map = this.map;
+    if (!map) return;
+    const origin = map.project(center);
+    const features = spiderOffsets(pins.length).flatMap(([dx, dy], i): Feature[] => {
+      const spot = map.unproject([origin.x + dx, origin.y + dy]).toArray();
+      return [
+        { type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: [center, spot] } },
+        { type: 'Feature', properties: { pinId: pins[i].id, color: pins[i].color }, geometry: { type: 'Point', coordinates: spot } },
+      ];
+    });
+    features.push({ type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: center } });
+    this.setSpiderData(features);
+    this.setClusterFilter(['all', ['has', 'point_count'], ['!=', ['get', 'cluster_id'], clusterId]]);
+    this.spiderOpen = true;
+  }
+
+  private setSpiderData(features: Feature[]): void {
+    const source = this.map?.getSource(SPIDER_SOURCE) as GeoJSONSource | undefined;
+    source?.setData({ type: 'FeatureCollection', features });
+  }
+
+  private setClusterFilter(filter: LayerFilter): void {
+    for (const id of ['fl-clusters', 'fl-cluster-count']) {
+      if (this.map?.getLayer(id)) this.map.setFilter(id, filter);
+    }
+  }
+
+  private spiderPinAt(point: PointLike): boolean {
+    return this.spiderOpen && this.featuresAt(point, ['fl-spider-pins']);
+  }
+
+  private pinOrClusterAt(point: PointLike): boolean {
+    return this.featuresAt(point, ['fl-spider-pins', 'fl-clusters', 'fl-pins-circle']);
+  }
+
+  private featuresAt(point: PointLike, layers: string[]): boolean {
+    const map = this.map;
+    if (!map) return false;
+    const present = layers.filter(id => map.getLayer(id));
+    return present.length > 0 && map.queryRenderedFeatures(point, { layers: present }).length > 0;
   }
 
   private handlePinClick(e: MapLayerMouseEvent): void {
