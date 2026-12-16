@@ -6,7 +6,7 @@ export const IMAGE_WIDTHS = [320, 640, 960, 1280, 1920] as const;
 export const IMAGE_QUALITY = 70;
 const BUCKET = 'https://jenjqjjctlnbtekaehvz.supabase.co/storage/v1/object/public/category-images/';
 /** Circuit photos, and category photos, which sit at the top of the bucket (layouts in subfolders stay as they are). */
-const RESIZABLE_PATH = /^(circuits\/photos\/[^?#]+|[^/?#]+\.(jpe?g|png|webp))$/;
+const RESIZABLE_PATH = /^(circuits\/photos\/[^?#]+|[^/%?#]+\.(jpe?g|png|webp))$/;
 const FALLBACK_WIDTH = 960;
 
 export interface ResponsiveImage {

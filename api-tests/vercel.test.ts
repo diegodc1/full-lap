@@ -57,7 +57,7 @@ test('the image optimizer accepts exactly the widths and quality the site asks f
 
 test('the image optimizer accepts circuit and category photos only, and the site resizes exactly those', () => {
   const accepted = ['circuits/photos/a.jpg', 'a349dcfd-fed3-43fa-8bfa-dab999a1bbd2.jpg', 'x.jpeg', 'x.png', 'x.webp'];
-  const refused = ['circuits/layouts/a.png', 'categories/a.jpg', 'x.svg', 'x', 'x.jpg?v=2'];
+  const refused = ['circuits/layouts/a.png', 'circuits%2Flayouts%2Fa.png', 'x%2E.jpg', 'categories/a.jpg', 'x.svg', 'x', 'x.jpg?v=2'];
   for (const file of accepted) {
     assert.ok(optimizerAccepts(BUCKET + file), file);
     assert.ok(responsiveImage(BUCKET + file), file);
