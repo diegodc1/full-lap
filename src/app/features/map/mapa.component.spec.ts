@@ -254,6 +254,7 @@ describe('MapaComponent', () => {
     // Circuit pin keeps floating card and triggers no resize.
     component.onPinSelected(component.pins()[0]);
     fixture.detectChanges();
+    httpMock.expectOne(r => r.url.endsWith('/circuits') && r.params.get('view') === 'summary').flush([]);
     expect(fixture.nativeElement.querySelector('.map-stage')?.classList).not.toContain('has-region-dock');
     expect(fixture.nativeElement.querySelector('app-map-detail-card')?.classList).not.toContain('is-docked-host');
     expect(resizeSpy).not.toHaveBeenCalled();

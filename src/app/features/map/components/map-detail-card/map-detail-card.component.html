@@ -21,7 +21,15 @@
       </p>
     }
 
-    @if (circuitLayoutUrl(); as imgSrc) {
+    @if (photoLookup.isLoading()) {
+      <div class="fl-skeleton circuit-media photo-placeholder" aria-hidden="true"></div>
+    } @else if (photo(); as p) {
+      <figure class="circuit-photo">
+        <img class="circuit-media" [appRemoteImage]="p.src" alt="Foto do circuito {{ c.name }}" width="640" height="480"
+          sizes="(min-width: 768px) 360px, 100vw" loading="lazy" (failed)="hidePhoto()" />
+        <figcaption><app-image-credit [credit]="p" label="Foto" /></figcaption>
+      </figure>
+    } @else if (circuitLayoutUrl(); as imgSrc) {
       <div class="circuit-preview">
         <img [src]="imgSrc" alt="Traçado de {{ c.name }}" loading="lazy" (error)="nextCircuitLayout()" />
       </div>

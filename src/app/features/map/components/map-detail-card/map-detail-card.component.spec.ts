@@ -1,15 +1,29 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { Subject } from 'rxjs';
+import { CircuitSummary } from '../../../../models/circuit.model';
+import { CircuitService } from '../../../../services/circuit.service';
 import { MapDetailCardComponent } from './map-detail-card.component';
 
 describe('MapDetailCardComponent', () => {
   let component: MapDetailCardComponent;
   let fixture: ComponentFixture<MapDetailCardComponent>;
+  let summaries$: Subject<CircuitSummary[]>;
+  let summaryRequests: number;
 
   beforeEach(async () => {
+    summaries$ = new Subject<CircuitSummary[]>();
+    summaryRequests = 0;
+    const circuitService = {
+      getSharedCircuitSummaries: () => {
+        summaryRequests++;
+        return summaries$;
+      },
+    };
+
     await TestBed.configureTestingModule({
       imports: [MapDetailCardComponent],
-      providers: [provideRouter([])],
+      providers: [provideRouter([]), { provide: CircuitService, useValue: circuitService }],
     }).compileComponents();
 
     fixture = TestBed.createComponent(MapDetailCardComponent);
@@ -155,5 +169,91 @@ describe('MapDetailCardComponent', () => {
     });
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('.detail-sheet')?.classList).not.toContain('is-docked');
+  });
+
+  describe('circuit media', () => {
+    const interlagos = {
+      id: 'cir-1', slug: 'interlagos', name: 'Interlagos', layoutImageUrl: 'https://cdn.test/interlagos-layout.png',
+    };
+    const summary = (extra: Partial<CircuitSummary> = {}): CircuitSummary => ({
+      id: 'cir-1', name: 'Interlagos', description: '', country: 'Brasil', pathImage: '', ...extra,
+    });
+    const withPhoto = summary({
+      photoUrl: 'https://cdn.test/interlagos.jpg',
+      photoCredit: 'Fulano',
+      photoLicense: 'CC BY-SA 4.0',
+      photoSourceUrl: 'https://commons.wikimedia.org/wiki/File:Interlagos.jpg',
+    });
+    const el = (selector: string): HTMLElement | null => fixture.nativeElement.querySelector(selector);
+
+    function openCircuit(): void {
+      fixture.componentRef.setInput('selection', { kind: 'circuit', circuit: interlagos });
+      fixture.detectChanges();
+    }
+
+    async function answer(list: CircuitSummary[]): Promise<void> {
+      summaries$.next(list);
+      summaries$.complete();
+      await fixture.whenStable();
+      fixture.detectChanges();
+    }
+
+    it('does not look for a photo on race cards', () => {
+      expect(summaryRequests).toBe(0);
+    });
+
+    it('holds the space with a placeholder while the photo is looked up', () => {
+      openCircuit();
+
+      expect(el('.photo-placeholder')).not.toBeNull();
+      expect(el('.circuit-preview')).toBeNull();
+      expect(el('.circuit-photo')).toBeNull();
+    });
+
+    it('shows the circuit photo in place of the layout, credited with author, licence and source', async () => {
+      openCircuit();
+      await answer([withPhoto]);
+
+      const img = el('.circuit-photo img') as HTMLImageElement;
+      expect(img.getAttribute('alt')).toBe('Foto do circuito Interlagos');
+      expect(img.getAttribute('loading')).toBe('lazy');
+      expect(img.getAttribute('src')).toContain('interlagos.jpg');
+      expect(el('.circuit-preview')).toBeNull();
+      expect(el('.photo-placeholder')).toBeNull();
+
+      const credit = el('.circuit-photo figcaption')!;
+      expect(credit.textContent).toContain('Fulano');
+      expect(credit.textContent).toContain('CC BY-SA 4.0');
+      expect(credit.querySelector('a')?.getAttribute('href')).toBe(withPhoto.photoSourceUrl!);
+    });
+
+    it('keeps the layout when the circuit has no photo', async () => {
+      openCircuit();
+      await answer([summary()]);
+
+      expect(el('.circuit-photo')).toBeNull();
+      expect(el('.circuit-preview img')?.getAttribute('src')).toBe(interlagos.layoutImageUrl);
+    });
+
+    it('falls back to the layout when the photo fails to load', async () => {
+      openCircuit();
+      await answer([withPhoto]);
+
+      component.hidePhoto();
+      fixture.detectChanges();
+
+      expect(el('.circuit-photo')).toBeNull();
+      expect(el('.circuit-preview img')).not.toBeNull();
+    });
+
+    it('keeps the layout when the photo lookup fails', async () => {
+      openCircuit();
+      summaries$.error(new Error('offline'));
+      await fixture.whenStable();
+      fixture.detectChanges();
+
+      expect(el('.circuit-photo')).toBeNull();
+      expect(el('.circuit-preview img')).not.toBeNull();
+    });
   });
 });

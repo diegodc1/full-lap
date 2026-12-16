@@ -80,20 +80,6 @@
   color: fl.$muted;
 }
 
-.circuit-preview {
-  padding: 0.75rem;
-  border-radius: fl.$radius-md;
-  background: fl.$night;
-  display: grid;
-  place-items: center;
-
-  img {
-    max-height: 6.5rem;
-    max-width: 100%;
-    object-fit: contain;
-  }
-}
-
 .sheet-stats {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(5.5rem, 1fr));

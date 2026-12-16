@@ -40,4 +40,19 @@ describe('CircuitService', () => {
     expect(req.request.params.keys()).toEqual([]);
     req.flush(interlagos);
   });
+
+  it('shares one summary list between callers and asks again after a failure', () => {
+    const failures: unknown[] = [];
+    service.getSharedCircuitSummaries().subscribe({ error: e => failures.push(e) });
+    service.getSharedCircuitSummaries().subscribe({ error: e => failures.push(e) });
+    backend.expectOne(r => r.url === url).flush('down', { status: 503, statusText: 'Unavailable' });
+
+    let received: CircuitSummary[] | undefined;
+    service.getSharedCircuitSummaries().subscribe(list => (received = list));
+    backend.expectOne(r => r.url === url).flush([interlagos]);
+    service.getSharedCircuitSummaries().subscribe();
+
+    expect(failures.length).toBe(2);
+    expect(received).toEqual([interlagos]);
+  });
 });
