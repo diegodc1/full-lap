@@ -1,0 +1,32 @@
+@keyframes fl-page-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes fl-page-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+
+::view-transition-group(*) {
+  animation-duration: 220ms;
+}
+
+::view-transition-old(root) {
+  animation: fl-page-out 160ms ease-in both;
+}
+
+::view-transition-new(root) {
+  animation: fl-page-in 220ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
