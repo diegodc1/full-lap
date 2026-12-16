@@ -4,12 +4,13 @@ import { Circuit } from '../../../models/circuit.model';
 import { circuitPhoto, layoutImageSources } from '../../../utils/circuit-image.utils';
 import { circuitPlace, circuitTitle } from '../../../utils/circuit.utils';
 import { ImageCreditComponent } from '../../../shared/ui/image-credit/image-credit.component';
+import { RemoteImageDirective } from '../../../shared/directives/remote-image.directive';
 
 /** A link to the circuit page: its photo when there is one, else its layout. */
 @Component({
   selector: 'app-circuit-card',
   standalone: true,
-  imports: [RouterLink, ImageCreditComponent],
+  imports: [RouterLink, ImageCreditComponent, RemoteImageDirective],
   templateUrl: './circuit-card.component.html',
   styleUrl: './circuit-card.component.scss',
 })
