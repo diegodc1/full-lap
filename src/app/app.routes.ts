@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { HomeComponent } from './features/home/home.component';
 import { analyticsFreeGuard } from './core/services/analytics.service';
 import { legacyCategoryLinkGuard } from './features/categories/legacy-category-link.guard';
 import { HOME_PAGE, LIST_PAGES } from './core/services/seo-text';
@@ -9,8 +10,8 @@ export const routes: Routes = [
     {
     path: '',
     data: { seo: HOME_PAGE },
-    loadComponent: () =>
-      import('./features/home/home.component').then(m => m.HomeComponent)
+    // Eager: the home is the main entry page and its hero photo is the LCP; a lazy chunk added a round trip.
+    component: HomeComponent
   },
 
   {

@@ -5,7 +5,6 @@ import { EventService } from '../../services/event.service';
 import { CommonModule } from '@angular/common';
 import { Session, SessionRes } from '../../models/session.model';
 import { formatDateInfo, formatTime, formatWeekRange } from '../../utils/date.utils';
-import { ProgressSpinnerModule } from 'primeng/progressspinner';
 import {RouterLink} from '@angular/router';
 import { NewsCardComponent } from '../components/news-card/news-card.component';
 import { NewsService } from '../../services/news.service';
@@ -21,7 +20,7 @@ type Featured = { event: RaceWeekEventRes; session: SessionRes };
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [CategoryGridComponent, CardRaceWeekComponent, NewsCardComponent, CommonModule, ProgressSpinnerModule, RouterLink, SectionHeaderComponent, FeaturedRaceComponent],
+  imports: [CategoryGridComponent, CardRaceWeekComponent, NewsCardComponent, CommonModule, RouterLink, SectionHeaderComponent, FeaturedRaceComponent],
   templateUrl: './home.component.html',
   styleUrl: './home.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

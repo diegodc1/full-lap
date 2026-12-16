@@ -209,11 +209,19 @@ test('a failed API call is retried after a minute', async () => {
 
 test('the static index.html points to the same site URL as the function and the app', () => {
   const index = readFileSync(new URL('../src/index.html', import.meta.url), 'utf8');
-  const urls = [...index.matchAll(/(?:href|content)="(https:\/\/[^"]*full?ap[^"]*)"/g)].map(m => m[1]);
+  const urls = [...index.matchAll(/(?:href|content)="(https:\/\/[^"/]*full?ap\.[^"]*)"/g)].map(m => m[1]);
 
   assert.ok(urls.length >= 3);
   for (const url of urls) assert.ok(url.startsWith(`${SITE_URL}/`), url);
   assert.equal(SITE, SITE_URL);
+});
+
+test('the static index.html preconnects to the production API the app calls', () => {
+  const index = readFileSync(new URL('../src/index.html', import.meta.url), 'utf8');
+  const env = readFileSync(new URL('../src/environments/environment.ts', import.meta.url), 'utf8');
+  const apiOrigin = new URL(env.match(/production \? '([^']+)'/)![1]).origin;
+
+  assert.ok(index.includes(`<link rel="preconnect" href="${apiOrigin}" crossorigin>`), apiOrigin);
 });
 
 test('a slug outside the allowed pattern never reaches the API', async () => {

@@ -42,9 +42,21 @@
   gap: 1rem;
 }
 
+// Reserves the height of the 8 news cards so the footer does not jump (CLS) when the @defer block renders.
+.news-placeholder {
+  --news-rows: 2;
+  --news-card-height: 19rem;
+  min-height: calc(var(--news-rows) * var(--news-card-height) + (var(--news-rows) - 1) * 1rem);
+}
+
 @media (max-width: 991px) {
   .news {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .news-placeholder {
+    --news-rows: 4;
+    --news-card-height: 21rem;
   }
 }
 
@@ -55,5 +67,9 @@
 
   .news {
     grid-template-columns: 1fr;
+  }
+
+  .news-placeholder {
+    --news-rows: 8;
   }
 }

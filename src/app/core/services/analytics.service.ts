@@ -41,7 +41,7 @@ export class AnalyticsService {
     if (!this.gtagLoaded && !isAdminPath(url)) this.loadGtag();
   }
 
-  /** Same snippet Google gives; the config call sends the first page view and GA follows SPA navigation itself. */
+  /** Same snippet Google gives; the config call queues the first page view and GA follows SPA navigation itself. */
   private loadGtag(): void {
     this.gtagLoaded = true;
     const win = this.document.defaultView as AnalyticsWindow;
@@ -52,7 +52,16 @@ export class AnalyticsService {
     };
     win.gtag('js', new Date());
     win.gtag('config', GA_ID);
+    this.afterPageLoad(() => this.appendGtagScript());
+  }
 
+  /** gtag.js weighs ~180 kB: it waits for the load event so it does not compete with the page; the config queued above still sends the first page view. */
+  private afterPageLoad(run: () => void): void {
+    if (this.document.readyState === 'complete') run();
+    else this.document.defaultView!.addEventListener('load', run, { once: true });
+  }
+
+  private appendGtagScript(): void {
     const script = this.document.createElement('script');
     script.async = true;
     script.src = GA_SCRIPT;

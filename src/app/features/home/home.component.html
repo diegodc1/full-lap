@@ -55,11 +55,15 @@
 
   <section>
     <app-section-header heading="Notícias" subtitle="As principais notícias do mundo do automobilismo" />
-    <div class="news">
-      <app-news-card *ngFor="let pNews of news()"
-        [title]="pNews.title" [description]="pNews.summary" [imageUrl]="pNews.imageUrl"
-        [readMoreLink]="pNews.link" [category]="pNews.category" [source]="pNews.source" [newsUrl]="pNews.link">
-      </app-news-card>
-    </div>
+    @defer (on viewport; prefetch on idle) {
+      <div class="news">
+        <app-news-card *ngFor="let pNews of news()"
+          [title]="pNews.title" [description]="pNews.summary" [imageUrl]="pNews.imageUrl"
+          [readMoreLink]="pNews.link" [category]="pNews.category" [source]="pNews.source" [newsUrl]="pNews.link">
+        </app-news-card>
+      </div>
+    } @placeholder {
+      <div class="news news-placeholder"></div>
+    }
   </section>
 </div>
