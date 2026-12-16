@@ -27,6 +27,16 @@ describe('CategoryService', () => {
     expect(service.categories()).toEqual([turismo]);
   });
 
+  it('shares one request between load() and every getAllCategories() caller', () => {
+    const received: unknown[] = [];
+    service.load();
+    service.getAllCategories().subscribe(list => received.push(list));
+    backend.expectOne(url).flush([turismo]);
+    service.getAllCategories().subscribe(list => received.push(list));
+    backend.expectNone(url);
+    expect(received).toEqual([[turismo], [turismo]]);
+  });
+
   it('retries after an error', () => {
     service.load();
     backend.expectOne(url).flush(null, { status: 500, statusText: 'Error' });

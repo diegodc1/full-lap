@@ -1,6 +1,6 @@
 import { inject, Injectable, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { BehaviorSubject, Observable } from 'rxjs';
+import { BehaviorSubject, Observable, shareReplay } from 'rxjs';
 import { Category, CategoryListStatus } from '../models/category.model';
 import { environment } from '../../environments/environment';
 
@@ -17,6 +17,7 @@ export class CategoryService {
   private readonly http = inject(HttpClient);
   private readonly apiUrl = `${environment.apiUrl}/categories`;
   private requested = false;
+  private shared$: Observable<Category[]> | null = null;
 
   private readonly selectedCategorySubject = new BehaviorSubject<CategoryData>({
     value: 'FORMULA1',
@@ -27,8 +28,10 @@ export class CategoryService {
   readonly categories = signal<Category[]>([]);
   readonly status = signal<CategoryListStatus>('loading');
 
+  /** One request per visit, shared by every caller; after a failure the next caller asks again. */
   getAllCategories(): Observable<Category[]> {
-    return this.http.get<Category[]>(this.apiUrl);
+    this.shared$ ??= this.http.get<Category[]>(this.apiUrl).pipe(shareReplay(1));
+    return this.shared$;
   }
 
   /** Fetches the list once; calling it again only retries after an error. */

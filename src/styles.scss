@@ -85,6 +85,12 @@ a, button, input, [tabindex] {
   font-feature-settings: "liga";
 }
 
+// O nome do ícone em CSS não vira texto da página: o leitor de tela e o Lighthouse
+// comparam o texto visível do botão com o aria-label.
+.material-symbols-rounded[data-icon]::before {
+  content: attr(data-icon);
+}
+
 .p-progressspinner-circle {
   stroke: fl.$accent !important;
 }
@@ -211,7 +217,8 @@ a, button, input, [tabindex] {
   @include fl.pill(fl.$text);
 
   &.live { @include fl.pill(#2459D6, true); }
-  &.success { @include fl.pill(#2E8B2A, true); }
+  // Fixa nos dois temas: o texto branco precisa de 4,5:1 (este verde dá 5,2:1).
+  &.success { @include fl.pill(#287D25, true); }
   &.danger { @include fl.pill(#D92D4B, true); }
   &.gold { @include fl.pill(fl.$gold, true); color: fl.$night; }
   &.quiet { background: fl.$quiet; color: fl.$text-soft; }

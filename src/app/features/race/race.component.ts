@@ -14,6 +14,8 @@ import { formatDateInfo, formatTime, formatCountdown, isPastDay } from '../../ut
 import { firstSessionTime, ScheduleDay, scheduleDaysOf } from '../../utils/schedule.utils';
 import { SessionRes } from '../../models/session.model';
 import { SessionService } from '../../services/session.service';
+import { PrefetchService } from '../../core/prefetch/prefetch.service';
+import { raceEventKey, raceSessionsKey } from './race.prefetch';
 import { Transmission } from '../../models/transmission.model';
 import { SeoService } from '../../core/services/seo.service';
 import { NOT_FOUND_PAGE, raceDescription, raceTitle } from '../../core/services/seo-text';
@@ -130,7 +132,8 @@ export class RaceComponent implements OnInit, OnDestroy {
     private weatherService: WeatherService,
     private sanitizer: DomSanitizer,
     private fb: FormBuilder, 
-    private messageService: MessageService
+    private messageService: MessageService,
+    private prefetch: PrefetchService,
   ) {
     this.route.paramMap.subscribe(params => {
       this.slug = params.get('slug') ?? '';
@@ -153,7 +156,7 @@ export class RaceComponent implements OnInit, OnDestroy {
   }
 
   loadRaceData() {
-    this.eventService.getEventBySlug(this.slug).subscribe({
+    this.prefetch.take(raceEventKey(this.slug), () => this.eventService.getEventBySlug(this.slug)).subscribe({
       next: (value) => {
         this.id = value.id;
         this.race = value;
@@ -183,7 +186,7 @@ export class RaceComponent implements OnInit, OnDestroy {
   }
 
   loadSessions() {
-    this.sessionService.getAllSessionsByEventId(this.id).subscribe({
+    this.prefetch.take(raceSessionsKey(this.slug), () => this.sessionService.getAllSessionsByEventId(this.id)).subscribe({
         next: (value) => {
           this.listSessions = value;
           this.scheduleDays = scheduleDaysOf(value);

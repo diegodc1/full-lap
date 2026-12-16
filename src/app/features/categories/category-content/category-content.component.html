@@ -1,58 +1,61 @@
 <div class="filters">
   <div class="fl-segmented" role="group" aria-label="Temporada">
     @for (opt of stateOptions; track opt.value) {
-      <button type="button" [attr.aria-pressed]="selectedSeasonYear === opt.value" (click)="selectSeason(opt.value)">
+      <button type="button" [attr.aria-pressed]="selectedSeasonYear() === opt.value" (click)="selectSeason(opt.value)">
         Temporada {{ opt.label }}
       </button>
     }
   </div>
-  <button type="button" class="fl-switch" role="switch" [attr.aria-checked]="!showPastRaces" (click)="togglePastRaces()">
+  <button type="button" class="fl-switch" role="switch" [attr.aria-checked]="!showPastRaces()" (click)="togglePastRaces()">
     Ocultar corridas passadas
   </button>
 </div>
 
-@if (isLoading) {
+@if (isLoading()) {
   <div class="skeleton-list" aria-busy="true" aria-label="Carregando corridas">
     @for (item of [1, 2, 3]; track item) {
       <div class="fl-skeleton skeleton-race" aria-hidden="true"></div>
     }
   </div>
-} @else if (loadError) {
+} @else if (loadError()) {
   <div class="fl-empty" role="alert">
     <span class="material-symbols-rounded" aria-hidden="true">error</span>
-    Não foi possível carregar o calendário de {{ selectedSeasonYear }}.
+    Não foi possível carregar o calendário de {{ selectedSeasonYear() }}.
   </div>
-} @else if (raceEvents.length === 0) {
+} @else if (!hasRaces()) {
   <div class="fl-empty">
     <span class="material-symbols-rounded" aria-hidden="true">event_busy</span>
-    Calendário {{ selectedSeasonYear }} ainda não publicado
+    Calendário {{ selectedSeasonYear() }} ainda não publicado
   </div>
-} @else if (filteredRaceEvents.length === 0) {
+} @else if (shownRows().length === 0) {
   <div class="fl-empty">
     <span class="material-symbols-rounded" aria-hidden="true">event_available</span>
-    Nenhuma corrida futura restante em {{ selectedSeasonYear }}
+    Nenhuma corrida futura restante em {{ selectedSeasonYear() }}
   </div>
 } @else {
   <div class="list">
-    <a *ngFor="let race of filteredRaceEvents" class="race" [class.next]="isNextRace(race.id)" [routerLink]="['/race', race.slug]">
-      <div class="date" [class.done]="isFutureRace(race.dateFinal)">
-        <span class="day">{{formatDateInfo(race.dateFinal, 'day')}}</span>
-        <span class="month">{{formatDateInfo(race.dateFinal, 'month')}}</span>
-        <span class="weekday">{{formatDateInfo(race.dateFinal, 'weekday')}}</span>
-      </div>
+    @for (row of shownRows(); track row.race.id) {
+      @let race = row.race;
+      <a class="race" [class.next]="row.next" [routerLink]="['/race', race.slug]">
+        <div class="date" [class.done]="row.done">
+          <span class="day">{{row.day}}</span>
+          <span class="month">{{row.month}}</span>
+          <span class="weekday">{{row.weekday}}</span>
+        </div>
 
-      <div class="text">
-        @if (isNextRace(race.id)) {
-          <span class="fl-tag live">Próxima corrida</span>
-        } @else if (isFutureRace(race.dateFinal)) {
-          <span class="fl-tag success"><span class="material-symbols-rounded" aria-hidden="true">flag</span>Concluída</span>
-        }
-        <span class="name">{{race.description || race.name}} <app-country-flag class="flag" [code]="race.countryFlagCode" [width]="20" [height]="15" /></span>
-        <span class="meta">{{race.circuit?.name}}</span>
-        <span class="meta">{{formatDateInfo(race.dateInitial, 'dayMonthLong')}} a {{formatDateInfo(race.dateFinal, 'dayMonthLong')}}</span>
-      </div>
+        <div class="text">
+          @if (row.next) {
+            <span class="fl-tag live">Próxima corrida</span>
+          } @else if (row.done) {
+            <span class="fl-tag success"><span class="material-symbols-rounded" aria-hidden="true">flag</span>Concluída</span>
+          }
+          <span class="name">{{race.description || race.name}} <app-country-flag class="flag" [code]="race.countryFlagCode" [width]="20" [height]="15" /></span>
+          <span class="meta">{{race.circuit?.name}}</span>
+          <span class="meta">{{row.period}}</span>
+        </div>
 
-      <span class="material-symbols-rounded arrow" aria-hidden="true">chevron_right</span>
-    </a>
+        <span class="material-symbols-rounded arrow" aria-hidden="true">chevron_right</span>
+      </a>
+    }
   </div>
 }
