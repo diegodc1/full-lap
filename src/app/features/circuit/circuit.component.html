@@ -23,7 +23,8 @@
       <figure class="cover">
         <header class="hero fl-dark" [class.with-photo]="photo()">
           @if (photo(); as p) {
-            <img class="hero-photo" [src]="p.src" alt="Foto do circuito {{ title() }}" (error)="hidePhoto()" />
+            <img class="hero-photo" [appRemoteImage]="p.src" alt="Foto do circuito {{ title() }}" width="1920" height="1440"
+              sizes="(min-width: 1200px) 1200px, 100vw" fetchpriority="high" (failed)="hidePhoto()" />
           }
           <div class="hero-text">
             <span class="eyebrow">Circuito</span>

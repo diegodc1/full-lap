@@ -1,7 +1,9 @@
 <a class="tile" [routerLink]="['/circuits', slug()]">
   <div class="picture" [class.layout]="!photo()">
     @if (photo(); as p) {
-      <img [src]="p.src" [alt]="'Foto do ' + title()" loading="lazy" (error)="hidePhoto()" />
+      <img [appRemoteImage]="p.src" [alt]="'Foto do ' + title()" width="640" height="480"
+        sizes="(min-width: 1200px) 290px, (min-width: 768px) 33vw, (min-width: 576px) 50vw, 100vw"
+        loading="lazy" (failed)="hidePhoto()" />
     } @else if (layout(); as src) {
       <img [src]="src" [alt]="'Traçado do ' + title()" loading="lazy" (error)="layoutFailed()" />
     } @else {

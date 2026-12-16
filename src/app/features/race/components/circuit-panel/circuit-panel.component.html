@@ -24,7 +24,8 @@
         <div class="media">
           @if (photo(); as p) {
             <figure class="photo">
-              <img [src]="p.src" alt="Foto do circuito {{ title() }}" loading="lazy" (error)="hidePhoto()" />
+              <img [appRemoteImage]="p.src" alt="Foto do circuito {{ title() }}" width="640" height="480"
+                sizes="(min-width: 992px) 480px, 100vw" loading="lazy" (failed)="hidePhoto()" />
               <figcaption><app-image-credit [credit]="p" label="Foto" /></figcaption>
             </figure>
           }
