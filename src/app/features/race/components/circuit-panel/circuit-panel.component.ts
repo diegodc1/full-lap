@@ -9,6 +9,7 @@ import { SourceCreditComponent } from '../../../../shared/ui/source-credit/sourc
 import { ImageCreditComponent } from '../../../../shared/ui/image-credit/image-credit.component';
 import { LapRecordComponent } from '../../../components/lap-record/lap-record.component';
 import { RecentWinnersComponent } from '../../../components/recent-winners/recent-winners.component';
+import { RemoteImageDirective } from '../../../../shared/directives/remote-image.directive';
 
 interface Stat {
   value: string;
@@ -40,7 +41,7 @@ let nextId = 0;
 @Component({
   selector: 'app-circuit-panel',
   standalone: true,
-  imports: [RouterLink, SourceCreditComponent, ImageCreditComponent, LapRecordComponent, RecentWinnersComponent],
+  imports: [RouterLink, SourceCreditComponent, ImageCreditComponent, LapRecordComponent, RecentWinnersComponent, RemoteImageDirective],
   templateUrl: './circuit-panel.component.html',
   styleUrl: './circuit-panel.component.scss',
 })

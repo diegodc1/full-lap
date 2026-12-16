@@ -18,6 +18,7 @@ import { CardRaceWeekComponent } from '../home/components/card-race-week/card-ra
 import { ImageCreditComponent } from '../../shared/ui/image-credit/image-credit.component';
 import { SectionHeaderComponent } from '../../shared/ui/section-header/section-header.component';
 import { CircuitResultsComponent } from './components/circuit-results/circuit-results.component';
+import { RemoteImageDirective } from '../../shared/directives/remote-image.directive';
 
 type LoadState = 'loading' | 'ready' | 'not-found' | 'error';
 
@@ -64,6 +65,7 @@ export function upcomingRaceOf(e: RaceWeekEventRes): UpcomingRace | null {
   standalone: true,
   imports: [
     RouterLink, CircuitPanelComponent, CircuitResultsComponent, CardRaceWeekComponent, ImageCreditComponent, SectionHeaderComponent,
+    RemoteImageDirective,
   ],
   templateUrl: './circuit.component.html',
   styleUrl: './circuit.component.scss',

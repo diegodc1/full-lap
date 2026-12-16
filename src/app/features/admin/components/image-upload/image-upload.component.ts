@@ -4,6 +4,7 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { finalize, Observable } from 'rxjs';
 import { apiErrorMessage, imageSrc } from '../../models/admin-format';
 import { AdminApiService } from '../../services/admin-api.service';
+import { RemoteImageDirective } from '../../../../shared/directives/remote-image.directive';
 
 const ACCEPTED = ['image/png', 'image/jpeg', 'image/webp'];
 const MAX_BYTES = 5 * 1024 * 1024;
@@ -14,12 +15,13 @@ export type ImageUploader = (file: File) => Observable<{ url: string | null }>;
 @Component({
   selector: 'app-image-upload',
   standalone: true,
+  imports: [RemoteImageDirective],
   providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => ImageUploadComponent), multi: true }],
   template: `
     <div class="upload">
       <div class="preview" [class.empty]="!src()" [class.dark]="dark()">
         @if (src(); as s) {
-          <img [src]="s" [alt]="label()" />
+          <img [appRemoteImage]="s" [alt]="label()" sizes="160px" />
         } @else {
           <i class="pi pi-image" aria-hidden="true"></i>
         }

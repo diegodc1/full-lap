@@ -1,6 +1,7 @@
 import { Component, computed, input, output, signal } from '@angular/core';
 import { ActionTagComponent } from '../action-tag/action-tag.component';
 import { RunWarningsComponent } from '../run-warnings/run-warnings.component';
+import { RemoteImageDirective } from '../../../../shared/directives/remote-image.directive';
 import {
   approvedFields, changeRows, CircuitDecision, CircuitInfoField, CircuitProposal, CurrentImages, verifierWarnings, wikidataPage,
 } from '../../models/circuit-info.model';
@@ -9,7 +10,7 @@ import {
 @Component({
   selector: 'app-circuit-proposal-card',
   standalone: true,
-  imports: [ActionTagComponent, RunWarningsComponent],
+  imports: [ActionTagComponent, RunWarningsComponent, RemoteImageDirective],
   templateUrl: './circuit-proposal-card.component.html',
   styleUrls: ['../proposal-card/proposal-card.component.scss', './circuit-proposal-card.component.scss'],
 })

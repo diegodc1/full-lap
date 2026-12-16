@@ -123,6 +123,16 @@ describe('CircuitComponent', () => {
     expect(el().querySelector('.cover figcaption')).toBeNull();
   });
 
+  it('loads a stored photo resized and first, as it is the largest thing on the page', () => {
+    const stored = 'https://jenjqjjctlnbtekaehvz.supabase.co/storage/v1/object/public/category-images/circuits/photos/p.jpg';
+    answer({ ...CIRCUIT, photoUrl: stored });
+    const img = el().querySelector<HTMLImageElement>('.hero-photo')!;
+    expect(img.getAttribute('src')).toContain('/_vercel/image?url=');
+    expect(img.getAttribute('srcset')).toContain('1280w');
+    expect(img.getAttribute('fetchpriority')).toBe('high');
+    expect(img.getAttribute('loading')).toBeNull();
+  });
+
   it('lists the upcoming races with date, category colour and a link to each one', () => {
     const f1 = { name: 'Fórmula 1', categoryShort: 'f1', color: '#E10600' };
     answer(CIRCUIT, [race({ category: f1 } as Partial<RaceWeekEventRes>), race({ id: 'e2', slug: null as unknown as string })]);
