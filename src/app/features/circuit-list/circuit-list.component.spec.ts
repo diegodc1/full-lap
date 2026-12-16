@@ -4,7 +4,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { provideRouter } from '@angular/router';
 import { environment } from '../../../environments/environment';
 import { CircuitSummary } from '../../models/circuit.model';
-import { CircuitListComponent, listableCircuits } from './circuit-list.component';
+import { CIRCUITS_PER_PART, CircuitListComponent, listableCircuits } from './circuit-list.component';
 
 const API = `${environment.apiUrl}/circuits`;
 
@@ -80,6 +80,41 @@ describe('CircuitListComponent', () => {
     el().querySelector<HTMLButtonElement>('.fl-empty button')!.click();
     answer(CIRCUITS);
     expect(names().length).toBe(3);
+  });
+
+  describe('with more circuits than one part', () => {
+    const many = Array.from({ length: CIRCUITS_PER_PART + 6 }, (_, i) =>
+      circuit(`Circuito ${String(i + 1).padStart(2, '0')}`, 'Cidade', 'País'));
+    const moreButton = () => el().querySelector<HTMLButtonElement>('button.more');
+
+    beforeEach(() => answer(many));
+
+    it('draws only the first part and counts the whole list', () => {
+      expect(names().length).toBe(CIRCUITS_PER_PART);
+      expect(el().querySelector('.count')?.textContent?.trim()).toBe(`${many.length} de ${many.length} circuitos`);
+      expect(moreButton()?.textContent?.trim()).toBe('Mostrar mais circuitos');
+    });
+
+    it('draws the rest on demand and then hides the button', () => {
+      moreButton()!.click();
+      fixture.detectChanges();
+      expect(names().length).toBe(many.length);
+      expect(moreButton()).toBeNull();
+    });
+
+    it('searches the whole list, not only the drawn part', () => {
+      const last = `Circuito ${many.length}`;
+      search(last);
+      expect(names()).toEqual([last]);
+      expect(moreButton()).toBeNull();
+    });
+
+    it('starts again from the first part after a new search', () => {
+      moreButton()!.click();
+      fixture.detectChanges();
+      search('circuito');
+      expect(names().length).toBe(CIRCUITS_PER_PART);
+    });
   });
 
   it('shows a message and no search when there are no circuits', () => {

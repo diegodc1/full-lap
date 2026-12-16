@@ -7,24 +7,24 @@
     <input placeholder="Buscar categoria, corrida, circuito ou país" type="search" aria-label="Buscar categoria, corrida, circuito ou país" (input)="searchRaces($event)"/>
   </label>
 
-  @if (isLoading) {
+  @if (isLoading()) {
     <div class="list" aria-busy="true">
       <div class="fl-skeleton"></div>
       <div class="fl-skeleton"></div>
     </div>
-  } @else if (listEventsOfWeek.length === 0) {
+  } @else if (listEventsOfWeek().length === 0) {
     <div class="fl-empty">
       <span class="material-symbols-rounded" aria-hidden="true">event_busy</span>
       Nenhuma corrida encontrada para esta semana
     </div>
-  } @else if (filteredEvents.length === 0 && searchTerm) {
+  } @else if (filteredEvents().length === 0 && searchTerm()) {
     <div class="fl-empty">
       <span class="material-symbols-rounded" aria-hidden="true">search_off</span>
-      Nenhuma corrida encontrada para "{{searchTerm}}"
+      Nenhuma corrida encontrada para "{{searchTerm()}}"
     </div>
   } @else {
     <div class="list">
-      <app-card-race-week *ngFor="let event of filteredEvents"
+      <app-card-race-week *ngFor="let event of filteredEvents()"
         [cardTitle]="event.category.name"
         [cardTime]="formatTime(getRaceSessionTime(event))"
         [cardRaceDay]="formatDateInfo(getRaceSessionTime(event), 'day')"
