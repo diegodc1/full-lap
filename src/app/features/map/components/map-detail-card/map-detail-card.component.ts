@@ -13,7 +13,7 @@ const REGION_RACES_PREVIEW_LIMIT = 5;
   standalone: true,
   imports: [RouterLink],
   templateUrl: './map-detail-card.component.html',
-  styleUrl: './map-detail-card.component.scss',
+  styleUrls: ['./map-detail-card.component.scss', './map-detail-card-dock.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MapDetailCardComponent {

@@ -104,17 +104,24 @@ export class MapaComponent implements OnInit {
 
   constructor() {
     let initialized = false;
+    let prevFullscreen = this.isFullscreen();
+    let prevSidebar = this.sidebarOpen();
+    let prevDocked = this.selection()?.kind === 'region';
     effect(() => {
       const fullscreen = this.isFullscreen();
-      this.sidebarOpen();
+      const sidebar = this.sidebarOpen();
+      const docked = this.selection()?.kind === 'region';
       if (fullscreen) {
         this.lockBodyScroll();
       } else {
         this.unlockBodyScroll();
       }
-      if (initialized) {
+      if (initialized && (fullscreen !== prevFullscreen || sidebar !== prevSidebar || docked !== prevDocked)) {
         this.flMap()?.resize();
       }
+      prevFullscreen = fullscreen;
+      prevSidebar = sidebar;
+      prevDocked = docked;
       initialized = true;
     });
 

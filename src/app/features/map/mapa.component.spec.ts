@@ -245,4 +245,33 @@ describe('MapaComponent', () => {
     flushBoundaries();
     expect(totalCount()).toBe(String(component.regionPaints().length));
   });
+
+  it('docks the region panel alongside the map with resize while keeping circuit and race cards floating', () => {
+    flushSuccess();
+    const flMap = fixture.debugElement.query(By.directive(FlMapComponent))?.componentInstance as FlMapComponent;
+    const resizeSpy = spyOn(flMap, 'resize');
+
+    // Circuit pin keeps floating card and triggers no resize.
+    component.onPinSelected(component.pins()[0]);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.map-stage')?.classList).not.toContain('has-region-dock');
+    expect(fixture.nativeElement.querySelector('app-map-detail-card')?.classList).not.toContain('is-docked-host');
+    expect(resizeSpy).not.toHaveBeenCalled();
+
+    // Region click docks right panel and resizes map.
+    component.setMode('categories');
+    fixture.detectChanges();
+    flushBoundaries();
+    component.onRegionSelected({ countryCode: 'BR', stateCode: 'SP', regionName: 'São Paulo' });
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('.map-stage')?.classList).toContain('has-region-dock');
+    expect(fixture.nativeElement.querySelector('app-map-detail-card')?.classList).toContain('is-docked-host');
+    expect(resizeSpy).toHaveBeenCalledTimes(1);
+
+    component.closeSelection();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.map-stage')?.classList).not.toContain('has-region-dock');
+    expect(resizeSpy).toHaveBeenCalledTimes(2);
+  });
 });

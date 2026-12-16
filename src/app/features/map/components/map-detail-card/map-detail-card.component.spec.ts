@@ -142,5 +142,18 @@ describe('MapDetailCardComponent', () => {
     expect(fixture.nativeElement.querySelector('.region-races')).toBeNull();
     expect(fixture.nativeElement.querySelector('.region-races-empty')?.textContent)
       .toContain('Nenhuma corrida');
+    expect(fixture.nativeElement.querySelector('.detail-sheet')?.classList).toContain('is-docked');
+    expect(fixture.nativeElement.querySelector('.dock-head')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('.dock-body')).not.toBeNull();
+  });
+
+  it('keeps race and circuit cards as floating cards without is-docked', () => {
+    expect(fixture.nativeElement.querySelector('.detail-sheet')?.classList).not.toContain('is-docked');
+    fixture.componentRef.setInput('selection', {
+      kind: 'circuit',
+      circuit: { id: 'cir-1', slug: 'interlagos', name: 'Interlagos' },
+    });
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.detail-sheet')?.classList).not.toContain('is-docked');
   });
 });

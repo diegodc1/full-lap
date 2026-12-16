@@ -116,6 +116,15 @@
   overflow: hidden;
   background: fl.$card;
   box-shadow: inset 0 0 0 1px fl.$border, var(--fl-shadow);
+
+  &.has-region-dock {
+    display: flex;
+
+    app-fl-map {
+      flex: 1;
+      min-width: 0;
+    }
+  }
 }
 
 .map-error {

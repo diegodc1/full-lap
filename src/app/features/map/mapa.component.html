@@ -176,7 +176,7 @@
         </aside>
       }
 
-      <div class="map-stage">
+      <div class="map-stage" [class.has-region-dock]="selection()?.kind === 'region'">
         @if (isFullscreen() && !sidebarOpen()) {
           <button
             type="button"
@@ -204,7 +204,11 @@
         }
 
         @if (selection(); as sel) {
-          <app-map-detail-card [selection]="sel" [fullscreen]="isFullscreen()" (closed)="closeSelection()" />
+          <app-map-detail-card
+            [selection]="sel"
+            [fullscreen]="isFullscreen()"
+            [class.is-docked-host]="sel.kind === 'region'"
+            (closed)="closeSelection()" />
         }
       </div>
     </div>
