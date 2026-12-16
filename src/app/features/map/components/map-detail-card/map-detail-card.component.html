@@ -118,8 +118,8 @@
     </ul>
 
     <div class="region-races-block">
-      <p class="sheet-desc region-races-heading">Próximas corridas nesta região:</p>
-      @if (reg.upcomingRaces.length) {
+      <p class="sheet-desc region-races-heading">{{ regionRacesHeading() }}</p>
+      @if (reg.races.length) {
         <ul class="region-races">
           @for (item of visibleRegionRaces(); track item.event.id) {
             <li>
@@ -150,11 +150,11 @@
         </ul>
         @if (hasMoreRegionRaces()) {
           <button type="button" class="fl-btn compact region-races-more" (click)="expandRegionRaces()">
-            Ver todas ({{ reg.upcomingRaces.length }})
+            Ver todas ({{ reg.races.length }})
           </button>
         }
       } @else {
-        <p class="sheet-desc region-races-empty">Nenhuma corrida futura programada para esta temporada.</p>
+        <p class="sheet-desc region-races-empty">Nenhuma corrida cadastrada para esta temporada.</p>
       }
     </div>
   }

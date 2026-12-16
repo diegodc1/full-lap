@@ -7,9 +7,9 @@ import {
   pinsToGeoJson,
   racePinsFromData,
   regionKey,
+  regionRaces,
   safeHexColor,
   stripePatternId,
-  upcomingRacesForRegion,
 } from './map-geo.utils';
 import { categoryByIdMap } from './map-geo.utils';
 import { MapData } from '../models/map.model';
@@ -102,24 +102,35 @@ describe('map geo utils', () => {
     expect(pins[0].categoryShort).toBeNull();
   });
 
-  it('returns only future races for a region sorted chronologically and filtered by category', () => {
+  it('returns future races chronologically when available, otherwise falls back to season races newest-first', () => {
     const events = [
       ...sampleData.events,
       { id: 'e3', slug: 'sc-sp-2', name: 'Final Stock Car SP', dateInitial: '2028-12-10', dateFinal: '2028-12-12', city: 'São Paulo', country: 'Brasil', countryCode: 'BR', stateCode: 'SP', latitude: -23.7, longitude: -46.7, approximate: false, categoryId: 'cat-sc', circuitId: 'c1' },
       { id: 'e4', slug: 'sc-sp-early', name: 'Abertura SP', dateInitial: '2028-04-10', dateFinal: '2028-04-12', city: 'São Paulo', country: 'Brasil', countryCode: 'BR', stateCode: 'SP', latitude: -23.7, longitude: -46.7, approximate: false, categoryId: 'cat-sc', circuitId: 'c1' },
       { id: 'e5', slug: 'sc-sp-past', name: 'Corrida Passada SP', dateInitial: '2021-04-10', dateFinal: '2021-04-12', city: 'São Paulo', country: 'Brasil', countryCode: 'BR', stateCode: 'SP', latitude: -23.7, longitude: -46.7, approximate: false, categoryId: 'cat-sc', circuitId: 'c1' },
+      { id: 'e6', slug: 'goiania-2026', name: 'Goiânia Fim de Temporada', dateInitial: '2026-10-01', dateFinal: '2026-10-03', city: 'Goiânia', country: 'Brasil', countryCode: 'BR', stateCode: 'GO', latitude: -16.68, longitude: -49.25, approximate: false, categoryId: 'cat-sc', circuitId: null },
     ];
     const byCat = categoryByIdMap(sampleData.categories);
     const now = new Date(2026, 11, 16, 12, 0, 0);
 
-    const spRaces = upcomingRacesForRegion(events, byCat, new Set(), 'BR', 'SP', now);
-    expect(spRaces.map(r => r.event.id)).toEqual(['e4', 'e1', 'e3']);
-    expect(spRaces[0].category?.id).toBe('cat-sc');
+    // Region with future races -> 'upcoming' sorted ascending (only future ones).
+    const spRaces = regionRaces(events, byCat, new Set(), 'BR', 'SP', now);
+    expect(spRaces.kind).toBe('upcoming');
+    expect(spRaces.races.map(r => r.event.id)).toEqual(['e4', 'e1', 'e3']);
+    expect(spRaces.races[0].category?.id).toBe('cat-sc');
 
-    const f1Only = upcomingRacesForRegion(events, byCat, new Set(['cat-f1']), 'BR', 'SP', now);
-    expect(f1Only.map(r => r.event.id)).toEqual(['e1']);
+    // Filtered by category.
+    const f1Only = regionRaces(events, byCat, new Set(['cat-f1']), 'BR', 'SP', now);
+    expect(f1Only.kind).toBe('upcoming');
+    expect(f1Only.races.map(r => r.event.id)).toEqual(['e1']);
 
-    const goPastOnly = upcomingRacesForRegion(events, byCat, new Set(), 'BR', 'GO', now);
-    expect(goPastOnly).toEqual([]);
+    // Region whose season already ended -> 'season' sorted most-recent first.
+    const goEnded = regionRaces(events, byCat, new Set(), 'BR', 'GO', now);
+    expect(goEnded.kind).toBe('season');
+    expect(goEnded.races.map(r => r.event.id)).toEqual(['e6', 'e2']);
+
+    // Region with zero races in the season -> empty list.
+    const emptyIt = regionRaces(events, byCat, new Set(), 'IT', null, now);
+    expect(emptyIt).toEqual({ kind: 'season', races: [] });
   });
 });

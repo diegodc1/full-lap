@@ -39,7 +39,7 @@ describe('MapDetailCardComponent', () => {
 
   it('shows up to 5 upcoming region races initially and expands all on "Ver todas"', () => {
     const cat = { id: 'cat-1', name: 'Stock Car', shortName: 'STOCK_CAR', color: '#009B3A', eventCount: 7, regions: [] };
-    const upcomingRaces = Array.from({ length: 7 }, (_, idx) => ({
+    const races = Array.from({ length: 7 }, (_, idx) => ({
       category: cat,
       event: {
         id: `evt-${idx + 1}`,
@@ -58,11 +58,14 @@ describe('MapDetailCardComponent', () => {
         stateCode: 'SP',
         regionName: 'São Paulo (SP, Brasil)',
         categories: [cat],
-        upcomingRaces,
+        racesKind: 'upcoming',
+        races,
       },
     });
     fixture.detectChanges();
 
+    expect(fixture.nativeElement.querySelector('.region-races-heading')?.textContent)
+      .toContain('Próximas corridas');
     let items = fixture.nativeElement.querySelectorAll('.region-races li');
     expect(items.length).toBe(5);
     expect(items[0].textContent).toContain('Etapa 1');
@@ -81,7 +84,47 @@ describe('MapDetailCardComponent', () => {
     expect(fixture.nativeElement.querySelector('.region-races-more')).toBeNull();
   });
 
-  it('renders an empty message when a clicked region has no future races', () => {
+  it('shows "Corridas da temporada" with up to 5 + "Ver todas" when a season has ended', () => {
+    const cat = { id: 'cat-1', name: 'Fórmula 1', shortName: 'FORMULA1', color: '#E10600', eventCount: 6, regions: [] };
+    const races = Array.from({ length: 6 }, (_, idx) => ({
+      category: cat,
+      event: {
+        id: `evt-past-${idx + 1}`,
+        slug: `gp-passado-${idx + 1}`,
+        name: `GP Passado ${idx + 1}`,
+        dateInitial: `2025-0${6 - idx}-10`,
+        dateFinal: `2025-0${6 - idx}-12`,
+        categoryId: 'cat-1',
+      },
+    }));
+
+    fixture.componentRef.setInput('selection', {
+      kind: 'region',
+      region: {
+        countryCode: 'US',
+        stateCode: null,
+        regionName: 'Estados Unidos',
+        categories: [cat],
+        racesKind: 'season',
+        races,
+      },
+    });
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('.region-races-heading')?.textContent)
+      .toContain('Corridas da temporada');
+    let items = fixture.nativeElement.querySelectorAll('.region-races li');
+    expect(items.length).toBe(5);
+
+    const moreBtn = fixture.nativeElement.querySelector('.region-races-more') as HTMLButtonElement;
+    expect(moreBtn?.textContent).toContain('Ver todas (6)');
+    moreBtn.click();
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelectorAll('.region-races li').length).toBe(6);
+  });
+
+  it('renders an empty message only when a clicked region has no races in the season', () => {
     const cat = { id: 'cat-1', name: 'Fórmula 1', shortName: 'FORMULA1', color: '#E10600', eventCount: 1, regions: [] };
     fixture.componentRef.setInput('selection', {
       kind: 'region',
@@ -90,13 +133,14 @@ describe('MapDetailCardComponent', () => {
         stateCode: null,
         regionName: 'Mônaco',
         categories: [cat],
-        upcomingRaces: [],
+        racesKind: 'season',
+        races: [],
       },
     });
     fixture.detectChanges();
 
     expect(fixture.nativeElement.querySelector('.region-races')).toBeNull();
     expect(fixture.nativeElement.querySelector('.region-races-empty')?.textContent)
-      .toContain('Nenhuma corrida futura');
+      .toContain('Nenhuma corrida');
   });
 });

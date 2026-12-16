@@ -92,7 +92,8 @@ export interface MapRegionSelection {
   stateCode: string | null;
   regionName: string;
   categories: MapCategory[];
-  upcomingRaces: MapRegionRace[];
+  racesKind: 'upcoming' | 'season';
+  races: MapRegionRace[];
 }
 
 export type MapSelection =

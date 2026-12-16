@@ -28,8 +28,8 @@ import {
   categoryByIdMap,
   circuitPinsFromData,
   racePinsFromData,
+  regionRaces,
   safeHexColor,
-  upcomingRacesForRegion,
 } from '../../utils/map-geo.utils';
 import { MapDetailCardComponent } from './components/map-detail-card/map-detail-card.component';
 
@@ -258,7 +258,7 @@ export class MapaComponent implements OnInit {
       ? `${click.regionName} (${click.stateCode}, Brasil)`
       : click.regionName;
 
-    const upcomingRaces = upcomingRacesForRegion(
+    const { kind: racesKind, races } = regionRaces(
       this.data().events,
       this.categoriesById(),
       selected,
@@ -273,7 +273,8 @@ export class MapaComponent implements OnInit {
         stateCode: click.stateCode,
         regionName: title,
         categories: matching,
-        upcomingRaces,
+        racesKind,
+        races,
       },
     });
   }

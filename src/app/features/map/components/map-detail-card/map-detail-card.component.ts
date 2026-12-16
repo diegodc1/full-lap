@@ -40,12 +40,18 @@ export class MapDetailCardComponent {
   });
 
   readonly visibleRegionRaces = computed(() => {
-    const races = this.region()?.upcomingRaces ?? [];
+    const races = this.region()?.races ?? [];
     return this.showAllRegionRaces() ? races : races.slice(0, REGION_RACES_PREVIEW_LIMIT);
   });
 
+  readonly regionRacesHeading = computed(() =>
+    this.region()?.racesKind === 'upcoming'
+      ? 'Próximas corridas nesta região:'
+      : 'Corridas da temporada nesta região:'
+  );
+
   readonly hasMoreRegionRaces = computed(() =>
-    !this.showAllRegionRaces() && (this.region()?.upcomingRaces.length ?? 0) > REGION_RACES_PREVIEW_LIMIT
+    !this.showAllRegionRaces() && (this.region()?.races.length ?? 0) > REGION_RACES_PREVIEW_LIMIT
   );
 
   expandRegionRaces(): void {

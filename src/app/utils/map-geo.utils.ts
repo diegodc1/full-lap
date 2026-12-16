@@ -272,42 +272,66 @@ export function categoriesForRegion(
   );
 }
 
-/** Returns future-only races occurring in the clicked country (or BR state), ordered by start date. */
-export function upcomingRacesForRegion(
+export interface RegionRacesResult {
+  kind: 'upcoming' | 'season';
+  races: MapRegionRace[];
+}
+
+/**
+ * Returns future races in chronological order when any exist for the clicked region;
+ * otherwise returns all season races in that region sorted from most recent to oldest.
+ */
+export function regionRaces(
   events: readonly MapEvent[],
   categoriesById: ReadonlyMap<string, MapCategory>,
   selectedCategoryIds: ReadonlySet<string>,
   countryCode: string,
   stateCode?: string | null,
   now = new Date()
-): MapRegionRace[] {
+): RegionRacesResult {
   const targetCountry = normalizeRegionCode(countryCode);
   const targetState = targetCountry === 'BR' ? normalizeRegionCode(stateCode) : '';
-  if (!targetCountry) return [];
+  if (!targetCountry) return { kind: 'season', races: [] };
 
-  return events
-    .filter(event => {
-      if (selectedCategoryIds.size > 0 && !selectedCategoryIds.has(event.categoryId)) {
-        return false;
-      }
-      if (isPastDay(event.dateFinal || event.dateInitial, now)) {
-        return false;
-      }
-      const cc = normalizeRegionCode(event.countryCode);
-      if (cc !== targetCountry) return false;
-      if (targetCountry === 'BR' && targetState) {
-        return normalizeRegionCode(event.stateCode) === targetState;
-      }
-      return true;
-    })
-    .sort((a, b) =>
-      (a.dateInitial || a.dateFinal).localeCompare(b.dateInitial || b.dateFinal)
-      || a.name.localeCompare(b.name, 'pt-BR')
-    )
-    .map(event => ({
-      event,
-      category: categoriesById.get(event.categoryId) ?? null,
-    }));
+  const matching = events.filter(event => {
+    if (selectedCategoryIds.size > 0 && !selectedCategoryIds.has(event.categoryId)) {
+      return false;
+    }
+    const cc = normalizeRegionCode(event.countryCode);
+    if (cc !== targetCountry) return false;
+    if (targetCountry === 'BR' && targetState) {
+      return normalizeRegionCode(event.stateCode) === targetState;
+    }
+    return true;
+  });
+
+  const toItem = (event: MapEvent): MapRegionRace => ({
+    event,
+    category: categoriesById.get(event.categoryId) ?? null,
+  });
+
+  const future = matching.filter(e => !isPastDay(e.dateFinal || e.dateInitial, now));
+  if (future.length > 0) {
+    return {
+      kind: 'upcoming',
+      races: [...future]
+        .sort((a, b) =>
+          (a.dateInitial || a.dateFinal).localeCompare(b.dateInitial || b.dateFinal)
+          || a.name.localeCompare(b.name, 'pt-BR')
+        )
+        .map(toItem),
+    };
+  }
+
+  return {
+    kind: 'season',
+    races: [...matching]
+      .sort((a, b) =>
+        (b.dateInitial || b.dateFinal).localeCompare(a.dateInitial || a.dateFinal)
+        || a.name.localeCompare(b.name, 'pt-BR')
+      )
+      .map(toItem),
+  };
 }
 
 /** Draws a crisp diagonal stripe tile so multi-category countries/states display every category color. */
