@@ -6,6 +6,8 @@ import { catchError, map, of, switchMap, tap } from 'rxjs';
 import { Circuit } from '../../models/circuit.model';
 import { RaceWeekEventRes } from '../../models/event.model';
 import { CircuitService } from '../../services/circuit.service';
+import { PrefetchService } from '../../core/prefetch/prefetch.service';
+import { circuitKey, circuitUpcomingKey } from './circuit.prefetch';
 import { SeoService } from '../../core/services/seo.service';
 import * as seoText from '../../core/services/seo-text';
 import { circuitPhoto } from '../../utils/circuit-image.utils';
@@ -69,6 +71,7 @@ export function upcomingRaceOf(e: RaceWeekEventRes): UpcomingRace | null {
 export class CircuitComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly circuits = inject(CircuitService);
+  private readonly prefetch = inject(PrefetchService);
   private readonly seo = inject(SeoService);
   private readonly destroyRef = inject(DestroyRef);
 
@@ -91,9 +94,11 @@ export class CircuitComponent implements OnInit {
     this.route.paramMap.pipe(
       map(params => params.get('slug') ?? ''),
       tap(() => this.reset()),
-      switchMap(slug => this.circuits.getCircuitBySlug(slug).pipe(catchError(err => this.fail(err)))),
-      tap(circuit => circuit && this.show(circuit)),
-      switchMap(circuit => (circuit?.id ? this.upcoming(circuit.id) : of([]))),
+      switchMap(slug => this.circuitOf(slug).pipe(
+        catchError(err => this.fail(err)),
+        tap(circuit => circuit && this.show(circuit)),
+        switchMap(circuit => (circuit?.id ? this.upcoming(slug, circuit.id) : of([]))),
+      )),
       takeUntilDestroyed(this.destroyRef),
     ).subscribe(races => this.races.set(races));
   }
@@ -134,8 +139,12 @@ export class CircuitComponent implements OnInit {
     return of(null);
   }
 
-  private upcoming(id: string) {
-    return this.circuits.getUpcomingEvents(id).pipe(
+  private circuitOf(slug: string) {
+    return this.prefetch.take(circuitKey(slug), () => this.circuits.getCircuitBySlug(slug));
+  }
+
+  private upcoming(slug: string, id: string) {
+    return this.prefetch.take(circuitUpcomingKey(slug), () => this.circuits.getUpcomingEvents(id)).pipe(
       map(events => events.map(upcomingRaceOf).filter((r): r is UpcomingRace => r !== null)),
       catchError(() => of([])),
     );

@@ -1,37 +1,46 @@
-import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
+import { ChangeDetectionStrategy, Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, computed, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { Subject, of } from 'rxjs';
 import { catchError, switchMap, tap } from 'rxjs/operators';
 import { RaceEvent } from '../../../models/event.model';
 import { EventService } from '../../../services/event.service';
-import { formatDateInfo, formatTime } from '../../../utils/date.utils';
+import { formatDateInfo } from '../../../utils/date.utils';
 import { buildSeasonOptions, currentSeasonYear } from '../season-years';
 import { CountryFlagComponent } from '../../../shared/ui/country-flag/country-flag.component';
+
+/** A race of the list with its dates already formatted, so a change check never formats again. */
+interface RaceRow {
+  race: RaceEvent;
+  day: string;
+  month: string;
+  weekday: string;
+  period: string;
+  done: boolean;
+  next: boolean;
+}
 
 @Component({
   selector: 'app-category-content',
   standalone: true,
-  imports: [CommonModule, RouterModule, CountryFlagComponent],
+  imports: [RouterModule, CountryFlagComponent],
   templateUrl: './category-content.component.html',
   styleUrl: './category-content.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CategoryContentComponent implements OnChanges {
   @Input() categoryKey: string = '';
   @Output() seasonYearChange = new EventEmitter<number>();
 
-  raceEvents: RaceEvent[] = [];
-  filteredRaceEvents: RaceEvent[] = [];
-  today: Date = new Date();
-  isLoading = true;
-  loadError = false;
-  showPastRaces = true;
-  nextRaceId: string | null = null;
-  formatDateInfo = formatDateInfo;
-  formatTime = formatTime;
-  selectedSeasonYear: number = currentSeasonYear();
-  stateOptions = buildSeasonOptions();
+  readonly stateOptions = buildSeasonOptions();
+  readonly selectedSeasonYear = signal(currentSeasonYear());
+  readonly isLoading = signal(true);
+  readonly loadError = signal(false);
+  readonly showPastRaces = signal(true);
+
+  private readonly rows = signal<RaceRow[]>([]);
+  readonly hasRaces = computed(() => this.rows().length > 0);
+  readonly shownRows = computed(() => (this.showPastRaces() ? this.rows() : this.rows().filter(row => !row.done)));
 
   private readonly loadRequests$ = new Subject<{ categoryKey: string; seasonYear: number }>();
 
@@ -39,15 +48,14 @@ export class CategoryContentComponent implements OnChanges {
     this.loadRequests$
       .pipe(
         tap(() => {
-          this.isLoading = true;
-          this.loadError = false;
-          this.showPastRaces = true;
-          this.nextRaceId = null;
+          this.isLoading.set(true);
+          this.loadError.set(false);
+          this.showPastRaces.set(true);
         }),
         switchMap(({ categoryKey, seasonYear }) =>
           this.eventsService.getAllByCategoryNameAndSeasonYear(categoryKey, seasonYear).pipe(
             catchError(() => {
-              this.loadError = true;
+              this.loadError.set(true);
               return of<RaceEvent[]>([]);
             }),
           ),
@@ -55,10 +63,8 @@ export class CategoryContentComponent implements OnChanges {
         takeUntilDestroyed(),
       )
       .subscribe(events => {
-        this.raceEvents = events;
-        this.identifyNextRace();
-        this.applyFilter();
-        this.isLoading = false;
+        this.rows.set(raceRows(events));
+        this.isLoading.set(false);
       });
   }
 
@@ -68,69 +74,42 @@ export class CategoryContentComponent implements OnChanges {
     }
   }
 
-  onSeasonYearChange(): void {
-    this.seasonYearChange.emit(this.selectedSeasonYear);
+  selectSeason(year: number): void {
+    if (year === this.selectedSeasonYear()) return;
+    this.selectedSeasonYear.set(year);
+    this.seasonYearChange.emit(year);
     if (this.categoryKey) {
       this.requestLoad();
     }
   }
 
-  private requestLoad(): void {
-    this.loadRequests$.next({ categoryKey: this.categoryKey, seasonYear: this.selectedSeasonYear });
-  }
-
-  formatTextCountry(text: string): string {
-    return text.toLowerCase();
-  }
-
-  isFutureRace(dateFinal: string): boolean {
-    const dateAtual = new Date();
-    const dateFinalF = new Date(dateFinal.includes('T') ? dateFinal : `${dateFinal}T12:00:00`);
-    return dateFinalF < dateAtual;
-  }
-
-  identifyNextRace(): void {
-    this.nextRaceId = null;
-    const currentDate = new Date();
-    const futureRaces = this.raceEvents.filter(race => {
-      const raceDate = new Date(race.dateFinal.includes('T') ? race.dateFinal : `${race.dateFinal}T12:00:00`);
-      return raceDate >= currentDate;
-    });
-
-    if (futureRaces.length > 0) {
-      futureRaces.sort((a, b) => {
-        const dateA = new Date(a.dateFinal.includes('T') ? a.dateFinal : `${a.dateFinal}T12:00:00`);
-        const dateB = new Date(b.dateFinal.includes('T') ? b.dateFinal : `${b.dateFinal}T12:00:00`);
-        return dateA.getTime() - dateB.getTime();
-      });
-      this.nextRaceId = futureRaces[0].id;
-    }
-  }
-
-  selectSeason(year: number): void {
-    if (year === this.selectedSeasonYear) return;
-    this.selectedSeasonYear = year;
-    this.onSeasonYearChange();
-  }
-
   togglePastRaces(): void {
-    this.showPastRaces = !this.showPastRaces;
-    this.applyFilter();
+    this.showPastRaces.update(show => !show);
   }
 
-  applyFilter(): void {
-    if (this.showPastRaces) {
-      this.filteredRaceEvents = this.raceEvents;
-    } else {
-      const currentDate = new Date();
-      this.filteredRaceEvents = this.raceEvents.filter(race => {
-        const raceDate = new Date(race.dateFinal.includes('T') ? race.dateFinal : `${race.dateFinal}T12:00:00`);
-        return raceDate >= currentDate;
-      });
-    }
-  }
-
-  isNextRace(raceId: string): boolean {
-    return this.nextRaceId === raceId;
+  private requestLoad(): void {
+    this.loadRequests$.next({ categoryKey: this.categoryKey, seasonYear: this.selectedSeasonYear() });
   }
 }
+
+function raceRows(events: RaceEvent[], now = new Date()): RaceRow[] {
+  const nextId = nextRaceId(events, now);
+  return events.map(race => ({
+    race,
+    day: formatDateInfo(race.dateFinal, 'day'),
+    month: formatDateInfo(race.dateFinal, 'month'),
+    weekday: formatDateInfo(race.dateFinal, 'weekday'),
+    period: `${formatDateInfo(race.dateInitial, 'dayMonthLong')} a ${formatDateInfo(race.dateFinal, 'dayMonthLong')}`,
+    done: raceDate(race) < now,
+    next: race.id === nextId,
+  }));
+}
+
+function nextRaceId(events: RaceEvent[], now: Date): string | null {
+  const upcoming = events.filter(race => raceDate(race) >= now);
+  upcoming.sort((a, b) => raceDate(a).getTime() - raceDate(b).getTime());
+  return upcoming[0]?.id ?? null;
+}
+
+const raceDate = (race: RaceEvent) =>
+  new Date(race.dateFinal.includes('T') ? race.dateFinal : `${race.dateFinal}T12:00:00`);

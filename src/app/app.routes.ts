@@ -2,6 +2,8 @@ import { Routes } from '@angular/router';
 import { analyticsFreeGuard } from './core/services/analytics.service';
 import { legacyCategoryLinkGuard } from './features/categories/legacy-category-link.guard';
 import { HOME_PAGE, LIST_PAGES } from './core/services/seo-text';
+import { prefetchRace } from './features/race/race.prefetch';
+import { prefetchCircuit } from './features/circuit/circuit.prefetch';
 
 export const routes: Routes = [
     {
@@ -13,6 +15,7 @@ export const routes: Routes = [
 
   {
     path: 'race/:slug',
+    resolve: { prefetch: prefetchRace },
     loadComponent: () =>
       import('./features/race/race.component').then(m => m.RaceComponent)
   },
@@ -32,6 +35,7 @@ export const routes: Routes = [
 
   {
     path: 'circuits/:slug',
+    resolve: { prefetch: prefetchCircuit },
     loadComponent: () =>
       import('./features/circuit/circuit.component').then(m => m.CircuitComponent)
   },

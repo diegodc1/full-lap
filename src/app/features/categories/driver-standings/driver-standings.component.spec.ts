@@ -67,7 +67,7 @@ describe('DriverStandingsComponent', () => {
     component.seasonYear = 2026;
     fixture.detectChanges();
 
-    expect(component.isLoading).toBeTrue();
+    expect(component.isLoading()).toBeTrue();
     expect(fixture.nativeElement.querySelector('.loading-container')).not.toBeNull();
 
     req2026$.next([
@@ -76,14 +76,14 @@ describe('DriverStandingsComponent', () => {
     req2026$.complete();
     fixture.detectChanges();
 
-    expect(component.isLoading).toBeFalse();
+    expect(component.isLoading()).toBeFalse();
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('Max Verstappen');
 
     // Switch to 2025 (stays pending), then rapidly to 2027 (no season yet)
     component.seasonYear = 2025;
     component.ngOnChanges({ seasonYear: new SimpleChange(2026, 2025, false) });
     fixture.detectChanges();
-    expect(component.isLoading).toBeTrue();
+    expect(component.isLoading()).toBeTrue();
 
     component.seasonYear = 2027;
     component.ngOnChanges({ seasonYear: new SimpleChange(2025, 2027, false) });
@@ -96,8 +96,8 @@ describe('DriverStandingsComponent', () => {
     req2025$.complete();
     fixture.detectChanges();
 
-    expect(component.isLoading).toBeFalse();
-    expect(component.tables.drivers.rows).toEqual([]);
+    expect(component.isLoading()).toBeFalse();
+    expect(component.tables().drivers.rows).toEqual([]);
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('Nenhum dado de classificação disponível');
   });
 
@@ -152,5 +152,41 @@ describe('DriverStandingsComponent', () => {
     expect(page.textContent).toContain('Max Verstappen');
     expect(page.querySelector('.tabs')).toBeNull();
     expect(page.querySelector('.credit')).toBeNull();
+  });
+  it('shows the drivers without waiting for the teams and manufacturers tables', () => {
+    const drivers$ = new Subject<StandingDrivers[]>();
+    const teams$ = new Subject<StandingEntry[]>();
+    standingsService.getByCategoryAndSeason.and.returnValue(drivers$);
+    entriesService.getByCategoryAndSeason.and.callFake((table: StandingTable) => (table === 'teams' ? teams$ : of([])));
+    component.categoryKey = 'FORMULA1';
+    component.seasonYear = 2026;
+    fixture.detectChanges();
+    expect(entriesService.getByCategoryAndSeason).not.toHaveBeenCalled();
+
+    drivers$.next([{ id: 'd1', position: 1, driverName: 'Max Verstappen', teamName: 'Red Bull', points: 400 } as StandingDrivers]);
+    drivers$.complete();
+    fixture.detectChanges();
+    const page = fixture.nativeElement as HTMLElement;
+    expect(page.textContent).toContain('Max Verstappen');
+    expect(page.querySelector('.tabs')).toBeNull();
+
+    teams$.next([{ id: 't1', name: 'McLaren', position: 1, points: 800 } as StandingEntry]);
+    teams$.complete();
+    fixture.detectChanges();
+    expect(tabNames(page)).toEqual(['Pilotos', 'Equipes']);
+    expect(page.querySelector('.table-body')?.textContent).not.toContain('McLaren');
+  });
+
+  it('asks for categories and seasons at the same time', () => {
+    const categories$ = new Subject<Category[]>();
+    categoryService.getAllCategories.and.returnValue(categories$);
+    standingsService.getByCategoryAndSeason.and.returnValue(of([]));
+    component.categoryKey = 'FORMULA1';
+    component.seasonYear = 2026;
+    fixture.detectChanges();
+    expect(seasonService.getAllSeasons).toHaveBeenCalled();
+    categories$.next([F1]);
+    categories$.complete();
+    expect(standingsService.getByCategoryAndSeason).toHaveBeenCalledWith('cat-f1', jasmine.any(String));
   });
 });

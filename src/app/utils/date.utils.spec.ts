@@ -1,4 +1,4 @@
-import { formatWeekRange, isPastDay } from './date.utils';
+import { formatDateInfo, formatWeekRange, isPastDay } from './date.utils';
 
 describe('formatWeekRange', () => {
   const at = (y: number, m: number, d: number) => new Date(y, m - 1, d, 12);
@@ -28,5 +28,31 @@ describe('isPastDay', () => {
   it('is not past without a date', () => {
     expect(isPastDay(null, now)).toBeFalse();
     expect(isPastDay('', now)).toBeFalse();
+  });
+});
+
+describe('formatDateInfo', () => {
+  const formats = (date: string) => ({
+    day: formatDateInfo(date, 'day'),
+    month: formatDateInfo(date, 'month'),
+    monthLong: formatDateInfo(date, 'monthLong'),
+    weekday: formatDateInfo(date, 'weekday'),
+    year: formatDateInfo(date, 'year'),
+    full: formatDateInfo(date, 'full'),
+    dayMonthLong: formatDateInfo(date, 'dayMonthLong'),
+  });
+
+  it('formats each part of a race day in pt-BR', () => {
+    expect(formats('2026-03-08')).toEqual({
+      day: '08', month: 'MAR.', monthLong: 'MARÇO', weekday: 'Domingo', year: '2026', full: '08/03/2026', dayMonthLong: '08 de março',
+    });
+  });
+
+  it('reads a date with time as it is', () => {
+    expect(formatDateInfo('2026-11-08T17:00:00', 'full')).toBe('08/11/2026');
+  });
+
+  it('returns an empty text for a missing date', () => {
+    expect(formatDateInfo(null as unknown as string, 'day')).toBe('');
   });
 });

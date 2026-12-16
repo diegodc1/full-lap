@@ -17,6 +17,15 @@ describe('CountryFlagComponent', () => {
     expect(render('AR')?.getAttribute('src')).toBe('https://flagcdn.com/w40/ar.png');
   });
 
+  it('offers sharper copies for high density screens, sized to the box', () => {
+    const img = render('au')!;
+    expect(img.getAttribute('srcset')).toBe(
+      'https://flagcdn.com/w40/au.png 40w, https://flagcdn.com/w80/au.png 80w, https://flagcdn.com/w160/au.png 160w',
+    );
+    expect(img.getAttribute('sizes')).toBe('24px');
+    expect(getComputedStyle(img).objectFit).toBe('contain');
+  });
+
   it('renders nothing for a missing or invalid code', () => {
     expect(render(null)).toBeNull();
     expect(render('')).toBeNull();
