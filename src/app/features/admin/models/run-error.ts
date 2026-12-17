@@ -25,3 +25,17 @@ export function automationError(status: number): string {
       return 'Não deu certo. Tente de novo.';
   }
 }
+
+/** Why a photo choice, discard or "search others" failed. */
+export function photoError(status: number): string {
+  switch (status) {
+    case 404:
+      return 'Nenhuma foto nova encontrada para este circuito.';
+    case 409:
+      return 'Esta proposta mudou ou já foi decidida. Atualize a página.';
+    case 0:
+      return runError(status);
+    default:
+      return 'Não deu certo. Tente de novo.';
+  }
+}

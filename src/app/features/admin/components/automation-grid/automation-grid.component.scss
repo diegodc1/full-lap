@@ -11,6 +11,9 @@
 .schedule { display: inline-flex; align-items: center; gap: 0.35rem; color: fl.$muted; font-size: 0.85rem; }
 .server-off { display: inline-flex; align-items: center; gap: 0.35rem; color: fl.$amber; font-size: 0.8rem; font-weight: 700; }
 .run { @include fl.pill(fl.$accent); min-height: 2.25rem; font-size: 0.85rem; align-self: flex-start; }
+.photo-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
+.review { display: inline-flex; align-items: center; gap: 0.35rem; color: fl.$accent; font-size: 0.85rem; font-weight: 700; text-decoration: none; @include fl.focus-ring; }
+.review:hover { text-decoration: underline; }
 
 .grid-wrap { @include fl.card; overflow-x: auto; }
 .grid { width: 100%; border-collapse: collapse; font-size: 0.85rem; }

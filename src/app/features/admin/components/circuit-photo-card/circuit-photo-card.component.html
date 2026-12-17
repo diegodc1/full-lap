@@ -1,0 +1,53 @@
+<article class="panel" [attr.aria-busy]="busy()">
+  <header class="head">
+    <h2>{{ proposal().circuitName }}</h2>
+    <span class="hint">Escolha uma foto e salve. Ela substitui a atual no site.</span>
+  </header>
+
+  <div class="photos">
+    <figure class="current">
+      <span class="tag">Foto atual</span>
+      @if (currentSrc(); as src) {
+        <img [appRemoteImage]="src" [alt]="'Foto atual de ' + proposal().circuitName" loading="lazy" />
+        @if (currentCredit(); as credit) {
+          <figcaption><app-image-credit [credit]="credit" label="Foto" /></figcaption>
+        }
+      } @else {
+        <div class="no-photo"><i class="pi pi-image" aria-hidden="true"></i>Sem foto</div>
+      }
+    </figure>
+
+    <div class="options" role="radiogroup" [attr.aria-label]="'Opções de foto de ' + proposal().circuitName">
+      @for (option of options(); track option.fileName; let i = $index) {
+        <figure class="option" [class.picked]="picked() === option.fileName">
+          <button type="button" role="radio" class="pick" [attr.aria-checked]="picked() === option.fileName"
+            [disabled]="busy()" (click)="pick(option.fileName)" [attr.aria-label]="'Escolher a opção ' + (i + 1)">
+            @if (option.src) {
+              <img [src]="option.src" [alt]="'Opção ' + (i + 1) + ': ' + option.fileName" loading="lazy" referrerpolicy="no-referrer" />
+            }
+            <span class="mark"><i class="pi pi-check" aria-hidden="true"></i></span>
+          </button>
+          <figcaption>
+            <span class="tag">Opção {{ i + 1 }}</span>
+            <app-image-credit [credit]="option.credit" label="Foto" />
+          </figcaption>
+        </figure>
+      }
+      @if (options().length < 3) {
+        <p class="few">Só {{ options().length }} {{ options().length === 1 ? 'foto encontrada' : 'fotos encontradas' }} com licença livre.</p>
+      }
+    </div>
+  </div>
+
+  <footer class="actions">
+    <button type="button" class="ghost" [disabled]="busy()" (click)="askOthers()">
+      <i class="pi pi-refresh" aria-hidden="true"></i>Buscar outras
+    </button>
+    <button type="button" class="ghost danger" [disabled]="busy()" (click)="discard.emit()">
+      <i class="pi pi-times" aria-hidden="true"></i>Descartar
+    </button>
+    <button type="button" class="primary" [disabled]="busy() || !picked()" (click)="save()">
+      <i [class]="busy() ? 'pi pi-spin pi-spinner' : 'pi pi-check'" aria-hidden="true"></i>Salvar foto escolhida
+    </button>
+  </footer>
+</article>

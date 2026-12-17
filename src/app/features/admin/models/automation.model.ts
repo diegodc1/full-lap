@@ -1,4 +1,5 @@
-export type AutomationJob = 'CALENDAR_IMPORT' | 'SESSION_TIMES' | 'STANDINGS' | 'RACE_RESULTS' | 'CIRCUIT_INFO';
+export type AutomationJob = 'CALENDAR_IMPORT' | 'SESSION_TIMES' | 'STANDINGS' | 'RACE_RESULTS' | 'CIRCUIT_INFO'
+  | 'CIRCUIT_PHOTOS';
 export type AutomationStatus = 'SUCCESS' | 'ERROR' | 'NOTHING_TO_DO' | 'SKIPPED';
 export type AutomationTrigger = 'SCHEDULE' | 'STARTUP' | 'MANUAL';
 

@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
+import { provideRouter } from '@angular/router';
 import { MessageService } from 'primeng/api';
 import { environment } from '../../../../../environments/environment';
 import { JOBS, ROWS } from '../../testing/automations';
@@ -25,7 +26,7 @@ describe('AutomationGridComponent', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [AutomationGridComponent],
-      providers: [provideHttpClient(), provideHttpClientTesting(), provideNoopAnimations(), MessageService],
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideNoopAnimations(), provideRouter([]), MessageService],
     });
     backend = TestBed.inject(HttpTestingController);
     messages = TestBed.inject(MessageService);
@@ -139,6 +140,32 @@ describe('AutomationGridComponent', () => {
     const running = grid.rows().map(r => r.functions.find(f => f.job === 'CALENDAR_IMPORT')!.running ?? false);
     expect(running).toEqual([true, false]);
     expect(grid.jobs().find(j => j.job === 'CALENDAR_IMPORT')!.running).toBeTrue();
+  });
+
+  it('asks which circuits to search before the photo search runs, and links to the approval page', () => {
+    const fixture = TestBed.createComponent(AutomationGridComponent);
+    fixture.componentRef.setInput('jobs', [
+      { job: 'CIRCUIT_PHOTOS', label: 'Fotos dos circuitos', schedule: 'Só manual', globallyEnabled: true, perCategory: false },
+    ]);
+    fixture.componentRef.setInput('rows', []);
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+
+    (el.querySelector('.job .run') as HTMLButtonElement).click();
+
+    backend.expectOne(`${environment.apiUrl}/admin/circuits`).flush([]);
+    backend.expectNone(url('/run'));
+    expect(el.querySelector('.review')!.getAttribute('href')).toBe('/admin/fotos-circuitos');
+  });
+
+  it('shows the photo search as running once the admin starts it', () => {
+    const grid = render().componentInstance;
+    grid.jobs.set([{ job: 'CIRCUIT_PHOTOS', label: 'Fotos dos circuitos', schedule: 'Só manual', globallyEnabled: true, perCategory: false }]);
+
+    grid.photoSearchStarted();
+
+    expect(grid.jobs()[0].running).toBeTrue();
+    expect(messages.add).toHaveBeenCalledWith(jasmine.objectContaining({ summary: 'Busca de fotos iniciada' }));
   });
 
   it('runs a whole job from its card', () => {

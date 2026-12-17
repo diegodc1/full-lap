@@ -43,6 +43,11 @@ export const ADMIN_ROUTES: Routes = [
           import('./pages/circuit-proposals/circuit-proposals-page.component').then(m => m.CircuitProposalsPageComponent),
       },
       {
+        path: 'fotos-circuitos',
+        loadComponent: () =>
+          import('./pages/circuit-photos/circuit-photos-page.component').then(m => m.CircuitPhotosPageComponent),
+      },
+      {
         path: 'categorias',
         loadComponent: () => import('./pages/categories/categories-page.component').then(m => m.CategoriesPageComponent),
       },
