@@ -101,15 +101,17 @@ describe('RaceComponent', () => {
     expect(pair?.lastElementChild?.tagName).toBe('APP-RACE-MAP');
   });
 
-  it('ends the small cards with the countdown, right after the alert', () => {
+  it('orders the small cards as where to watch, forecast, alert and countdown', () => {
     component.isRacePast = false;
     component.showWeather = true;
     component.showCountdown = true;
     component.mapTransmissionArray = [{ name: 'Band', transmission: { name: 'Band' } as never }];
     const cards = Array.from(render(imported()).querySelectorAll('.small-cards > *'));
 
-    expect(cards.map(card => card.classList.contains('countdown') ? 'countdown' : card.tagName === 'APP-RACE-ALERT' ? 'alert' : 'other'))
-      .toEqual(['other', 'other', 'alert', 'countdown']);
+    const kinds = ['where-to-watch', 'forecast', 'reminder', 'countdown'];
+
+    expect(cards.map(card => kinds.find(kind => card.classList.contains(kind))))
+      .toEqual(kinds);
   });
 
   it('opens the alert over the page without changing its height', async () => {
