@@ -1,5 +1,8 @@
 @use 'theme' as fl;
 
+// Abaixo do cabeçalho e da barra de categorias, que também ficam fixos.
+$aside-top: 8rem;
+
 .race {
   display: flex;
   flex-direction: column;
@@ -93,15 +96,53 @@ a.eyebrow:hover {
 
 .layout {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr) 22rem;
   gap: 1.25rem;
   align-items: start;
 }
 
-.main {
+.main,
+.aside {
   display: flex;
   flex-direction: column;
   gap: 1rem;
+}
+
+.aside {
+  position: sticky;
+  top: $aside-top;
+}
+
+// Mapa e cards pequenos dividem a linha; o mais baixo dos dois estica, sem buraco.
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+
+  &.map-only {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  &.cards-only .small-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+}
+
+.small-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+
+  > * {
+    flex: 1 0 auto;
+  }
+}
+
+.reminder {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 
 .facts {
@@ -130,6 +171,7 @@ a.eyebrow:hover {
 .countdown {
   display: flex;
   flex-direction: column;
+  justify-content: center;
   gap: 0.3rem;
   @include fl.on-ink;
   box-shadow: none;
@@ -237,9 +279,35 @@ fieldset legend {
   gap: 0.6rem;
 }
 
+// Uma coluna em ordem de importância: os blocos saem dos seus grupos para receber a ordem.
 @media (max-width: 991px) {
   .layout {
-    grid-template-columns: 1fr;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    align-items: stretch;
+  }
+
+  .main,
+  .aside,
+  .pair,
+  .small-cards {
+    display: contents;
+  }
+
+  .countdown { order: 1; }
+  .facts { order: 2; }
+  app-race-result { order: 3; }
+  .schedule { order: 4; }
+  .forecast { order: 5; }
+  .reminder { order: 6; }
+  .where-to-watch { order: 7; }
+  .race-videos { order: 8; }
+  app-race-map { order: 9; }
+  // O host do painel é display: contents, que ignora order.
+  app-circuit-panel {
+    display: block;
+    order: 10;
   }
 }
 

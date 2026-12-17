@@ -1,5 +1,7 @@
 @use 'theme' as fl;
 
+$category: var(--category-color, #{fl.$accent});
+
 :host {
   display: block;
 }
@@ -8,120 +10,140 @@
   @include fl.card;
   display: flex;
   flex-direction: column;
-  gap: 1rem;
-  padding: 1.1rem;
+  gap: 0.35rem;
+  padding: 1.35rem 1.1rem 1.1rem;
+  // Filete no fundo, não na sombra: no tema escuro --fl-shadow é none e anularia a lista de sombras.
+  background: linear-gradient($category, $category) top / 100% 4px no-repeat, fl.$card;
+
+  p,
+  dl,
+  dd {
+    margin: 0;
+  }
 }
 
-.card-title {
+.kicker {
   margin: 0;
-  @include fl.card-title;
-}
-
-.label {
   @include fl.label;
   color: fl.$muted;
 }
 
-.winner {
+.headline {
   display: flex;
-  align-items: center;
-  gap: 0.9rem;
-
-  div {
-    display: flex;
-    flex-direction: column;
-    gap: 0.2rem;
-    min-width: 0;
-  }
+  flex-direction: column;
 }
 
-.trophy {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 3rem;
-  height: 3rem;
-  border-radius: fl.$radius-md;
-  font-size: 1.7rem;
-  color: fl.$on-gold;
-  background: fl.$gold;
+.first-name {
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: fl.$text-soft;
 }
 
-.winner-name {
-  font-size: clamp(1.2rem, 1rem + 0.8vw, 1.5rem);
-  font-weight: 800;
-  line-height: 1.15;
+.last-name {
+  font-size: clamp(2rem, 1.6rem + 1.2vw, 2.5rem);
+  font-weight: 900;
+  line-height: 0.95;
+  letter-spacing: -0.5px;
+  text-transform: uppercase;
   color: fl.$text;
+  overflow-wrap: anywhere;
 }
 
 .team {
-  font-size: 0.85rem;
-  color: fl.$muted;
-}
-
-.podium {
   display: flex;
-  flex-direction: column;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.2rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: fl.$text-soft;
 
-  li {
-    display: flex;
-    align-items: baseline;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    padding: 0.5rem 0;
-    box-shadow: inset 0 1px 0 fl.$border;
+  &::before {
+    content: '';
+    width: 1.25rem;
+    height: 3px;
+    border-radius: 2px;
+    background: $category;
   }
 }
 
-.place {
-  min-width: 2rem;
-  font-weight: 800;
-
-  &.silver { color: var(--fl-medal-silver); }
-  &.bronze { color: var(--fl-medal-bronze); }
+.stats,
+.podium,
+.credit,
+app-source-credit {
+  margin-top: 0.85rem;
 }
 
-.driver {
-  font-weight: 700;
-  color: fl.$text;
+.stats,
+.podium {
+  box-shadow: inset 0 1px 0 fl.$border;
 }
 
 .stats {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.75rem;
-  margin: 0;
 }
 
 .stat {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
-  padding: 0.7rem 0.8rem;
-  border-radius: fl.$radius-sm;
-  background: fl.$raised;
+  justify-content: flex-end;
+  gap: 0.15rem;
+  padding: 0.75rem 0.75rem 0 0;
+
+  &:nth-child(even) {
+    padding-left: 0.85rem;
+    box-shadow: inset 1px 0 0 fl.$border;
+  }
+
+  dt {
+    font-size: 0.75rem;
+    color: fl.$muted;
+  }
 
   dd {
-    display: flex;
-    flex-direction: column;
-    margin: 0;
-    font-weight: 700;
+    font-size: 1.3rem;
+    font-weight: 800;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
     color: fl.$text;
     overflow-wrap: anywhere;
   }
+}
 
-  small {
-    font-weight: 400;
-    font-size: 0.8rem;
-    color: fl.$muted;
-  }
+.detail {
+  display: block;
+  margin-top: 0.1rem;
+  font-weight: 600;
+  color: fl.$text-soft;
+}
+
+.podium {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1rem;
+  padding: 0.75rem 0 0;
+  list-style: none;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.driver {
+  color: fl.$text;
+}
+
+.place {
+  margin-right: 0.2rem;
+  color: fl.$muted;
+}
+
+.driver-team {
+  margin-left: 0.3rem;
+  font-weight: 500;
+  color: fl.$muted;
 }
 
 .credit {
-  margin: 0;
   font-size: 0.8rem;
   color: fl.$muted;
 }
