@@ -175,4 +175,30 @@ describe('RaceComponent', () => {
     const link = withCircuit.querySelector('app-race-map .race-map a') as HTMLAnchorElement | null;
     expect(link?.href).toContain('google.com/maps/search/?api=1&query=-23.7036,-46.6997');
   });
+
+  describe('hero banner', () => {
+    const suzuka = {
+      photoUrl: 'https://upload.wikimedia.org/suzuka.jpg', photoCredit: 'Autor', photoLicense: 'CC BY-SA 4.0',
+    } as RaceEvent['circuit'];
+    const heroPhoto = (page: HTMLElement) => page.querySelector<HTMLImageElement>('.hero .hero-photo');
+
+    it('shows the circuit photo', () => {
+      expect(heroPhoto(render(imported({ circuit: suzuka })))?.getAttribute('src')).toBe(suzuka!.photoUrl!);
+    });
+
+    it('has no image when the circuit has no photo', () => {
+      expect(heroPhoto(render(imported({ circuit: { ...suzuka, photoUrl: null } as RaceEvent['circuit'] })))).toBeNull();
+    });
+
+    it('has no image when the race has no circuit', () => {
+      expect(heroPhoto(render(imported()))).toBeNull();
+    });
+
+    it('drops the photo when it fails to load', () => {
+      const page = render(imported({ circuit: suzuka }));
+      heroPhoto(page)!.dispatchEvent(new Event('error'));
+      fixture.detectChanges();
+      expect(heroPhoto(page)).toBeNull();
+    });
+  });
 });
