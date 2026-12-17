@@ -93,6 +93,46 @@ describe('RaceComponent', () => {
     expect(pair?.querySelector('.small-cards .where-to-watch')).not.toBeNull();
   });
 
+  it('puts the small cards on the left and the map on the right', () => {
+    component.isRacePast = false;
+    const pair = render(imported({ circuit: interlagos })).querySelector('.pair');
+
+    expect(pair?.firstElementChild?.classList).toContain('small-cards');
+    expect(pair?.lastElementChild?.tagName).toBe('APP-RACE-MAP');
+  });
+
+  it('orders the small cards as where to watch, forecast, alert and countdown', () => {
+    component.isRacePast = false;
+    component.showWeather = true;
+    component.showCountdown = true;
+    component.mapTransmissionArray = [{ name: 'Band', transmission: { name: 'Band' } as never }];
+    const cards = Array.from(render(imported()).querySelectorAll('.small-cards > *'));
+
+    const kinds = ['where-to-watch', 'forecast', 'reminder', 'countdown'];
+
+    expect(cards.map(card => kinds.find(kind => card.classList.contains(kind))))
+      .toEqual(kinds);
+  });
+
+  it('opens the alert over the page without changing its height', async () => {
+    component.isRacePast = false;
+    component.showCountdown = true;
+    const page = render(imported());
+    const layout = page.querySelector('.race') as HTMLElement;
+    const height = layout.offsetHeight;
+
+    (page.querySelector('app-race-alert .toggle') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(page.querySelector('app-race-alert .alert-popover')).not.toBeNull();
+    expect(layout.offsetHeight).toBe(height);
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(page.querySelector('app-race-alert .alert-popover')).toBeNull();
+  });
+
   it('gives the whole row to the map when there are no small cards', () => {
     component.isRacePast = true;
     const pair = render(imported({ circuit: interlagos })).querySelector('.pair');

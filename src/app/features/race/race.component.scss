@@ -139,12 +139,6 @@ a.eyebrow:hover {
   }
 }
 
-.reminder {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-}
-
 .facts {
   display: flex;
   flex-direction: column;
@@ -178,66 +172,12 @@ a.eyebrow:hover {
 }
 
 .timer {
-  font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2rem);
+  font-size: clamp(1.2rem, 1rem + 0.6vw, 1.5rem);
   font-weight: 800;
 }
 
 .weather strong {
   font-size: 1.2rem;
-}
-
-.alert-toggle {
-  width: 100%;
-  background: transparent;
-  text-align: left;
-  cursor: pointer;
-}
-
-.chevron {
-  transition: transform 0.2s ease;
-
-  &.open {
-    transform: rotate(180deg);
-  }
-}
-
-.alert-form {
-  display: flex;
-  flex-direction: column;
-  gap: 1.1rem;
-  margin-top: 1.1rem;
-  padding-top: 1.1rem;
-  box-shadow: inset 0 1px 0 fl.$border;
-  overflow: hidden;
-}
-
-.field {
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-}
-
-fieldset legend {
-  margin-bottom: 0.5rem;
-  font-size: 0.72rem;
-}
-
-.options {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
-  gap: 0.5rem;
-}
-
-.split {
-  grid-template-columns: none;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
-}
-
-.actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 0.5rem;
 }
 
 .block {
@@ -295,13 +235,13 @@ fieldset legend {
     display: contents;
   }
 
-  .countdown { order: 1; }
-  .facts { order: 2; }
-  app-race-result { order: 3; }
-  .schedule { order: 4; }
+  .facts { order: 1; }
+  app-race-result { order: 2; }
+  .schedule { order: 3; }
+  .where-to-watch { order: 4; }
   .forecast { order: 5; }
   .reminder { order: 6; }
-  .where-to-watch { order: 7; }
+  .countdown { order: 7; }
   .race-videos { order: 8; }
   app-race-map { order: 9; }
   // O host do painel é display: contents, que ignora order.

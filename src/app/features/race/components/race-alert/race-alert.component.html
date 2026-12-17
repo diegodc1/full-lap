@@ -1,0 +1,40 @@
+<button #toggleButton type="button" class="toggle" (click)="toggle()"
+  aria-haspopup="dialog" [attr.aria-expanded]="open()" [attr.aria-controls]="popoverId">
+  <span class="fl-icon-tile material-symbols-rounded" aria-hidden="true">notification_add</span>
+  <span class="text"><span class="label">Configurar Alerta</span>Receba lembretes antes da corrida começar</span>
+  <span class="material-symbols-rounded chevron" [class.open]="open()" aria-hidden="true">expand_more</span>
+</button>
+
+@if (open()) {
+  <form class="alert-popover" role="dialog" aria-label="Configurar alerta" [id]="popoverId" [formGroup]="form" (ngSubmit)="submit()" @popover>
+    <label class="field">
+      <span class="label">Seu e-mail</span>
+      <input #emailInput class="fl-input" type="email" name="email" formControlName="email" placeholder="Digite seu e-mail" />
+    </label>
+
+    <fieldset>
+      <legend class="label">Quando deseja ser avisado?</legend>
+      <div class="options">
+        @for (opt of alertTimes; track opt.value) {
+          <button type="button" class="fl-btn" [class.selected]="form.value.time === opt.value"
+            [attr.aria-pressed]="form.value.time === opt.value" (click)="choose('time', opt.value)">{{opt.label}}</button>
+        }
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend class="label">Qual tipo de alerta você deseja?</legend>
+      <div class="options split">
+        @for (opt of alertTypes; track opt.value) {
+          <button type="button" class="fl-btn" [class.selected]="form.value.allRaces === opt.value"
+            [attr.aria-pressed]="form.value.allRaces === opt.value" (click)="choose('allRaces', opt.value)">{{opt.label}}</button>
+        }
+      </div>
+    </fieldset>
+
+    <div class="actions">
+      <button type="button" class="fl-btn" (click)="cancel()">Cancelar</button>
+      <button type="submit" class="fl-btn primary">Salvar Alerta</button>
+    </div>
+  </form>
+}
