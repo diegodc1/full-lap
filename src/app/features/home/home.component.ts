@@ -12,6 +12,7 @@ import { News } from '../../models/news.model';
 import { SectionHeaderComponent } from '../../shared/ui/section-header/section-header.component';
 import { FeaturedRaceComponent } from './components/featured-race/featured-race.component';
 import { CategoryGridComponent } from '../components/category-grid/category-grid.component';
+import { RandomCategoryImageUrlPipe } from '../../shared/pipes/category-image.pipe';
 
 const NEWS_COUNT = 8;
 
@@ -20,7 +21,7 @@ type Featured = { event: RaceWeekEventRes; session: SessionRes };
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [CategoryGridComponent, CardRaceWeekComponent, NewsCardComponent, CommonModule, RouterLink, SectionHeaderComponent, FeaturedRaceComponent],
+  imports: [CategoryGridComponent, CardRaceWeekComponent, NewsCardComponent, CommonModule, RouterLink, SectionHeaderComponent, FeaturedRaceComponent, RandomCategoryImageUrlPipe],
   templateUrl: './home.component.html',
   styleUrl: './home.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

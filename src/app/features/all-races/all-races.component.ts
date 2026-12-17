@@ -8,11 +8,12 @@ import { CardRaceWeekComponent } from '../home/components/card-race-week/card-ra
 import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { SectionHeaderComponent } from '../../shared/ui/section-header/section-header.component';
+import { RandomCategoryImageUrlPipe } from '../../shared/pipes/category-image.pipe';
 
 @Component({
   selector: 'app-all-races',
   standalone: true,
-  imports: [CommonModule, ProgressSpinnerModule, CardRaceWeekComponent, RouterLink, FormsModule, SectionHeaderComponent],
+  imports: [CommonModule, ProgressSpinnerModule, CardRaceWeekComponent, RouterLink, FormsModule, SectionHeaderComponent, RandomCategoryImageUrlPipe],
   templateUrl: './all-races.component.html',
   styleUrl: './all-races.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

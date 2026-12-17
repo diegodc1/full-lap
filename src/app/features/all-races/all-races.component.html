@@ -31,7 +31,7 @@
         [cardRaceMonth]="formatDateInfo(getRaceSessionTime(event), 'month')"
         [cardRaceWeekDay]="formatDateInfo(getRaceSessionTime(event), 'weekday')"
         [cardImagePath]="event.category.categoryShort"
-        [cardCategoryImageUrl]="event.category.imageUrl"
+        [cardCategoryImageUrl]="event.category | randomCategoryImageUrl"
         [cardRaceName]="event.name"
         [cardCircuit]="event.circuitName"
           [cardCountry]="event.country"

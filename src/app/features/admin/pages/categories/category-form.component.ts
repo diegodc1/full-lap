@@ -4,19 +4,21 @@ import { InputTextModule } from 'primeng/inputtext';
 import { SelectModule } from 'primeng/select';
 import { TextareaModule } from 'primeng/textarea';
 import { ToggleSwitchModule } from 'primeng/toggleswitch';
-import { ImageUploadComponent } from '../../components/image-upload/image-upload.component';
+import { ImageListUploadComponent } from '../../components/image-list-upload/image-list-upload.component';
 import { AdminCategory, CategoryKey, CategoryRequest } from '../../models/admin.model';
 import { CATEGORY_TYPES } from '../../models/admin-options';
 import { keyChoices } from '../../models/category-keys';
 import { AdminApiService } from '../../services/admin-api.service';
 import { emptyToNull, fromLines, toLines, urlLines } from '../../models/admin-format';
+import { categoryImageUrls } from '../../../../shared/pipes/category-image.pipe';
 
 const HEX = /^#[0-9a-fA-F]{6}$/;
+export const MAX_CATEGORY_PHOTOS = 10;
 
 @Component({
   selector: 'app-category-form',
   standalone: true,
-  imports: [ReactiveFormsModule, InputTextModule, SelectModule, TextareaModule, ToggleSwitchModule, ImageUploadComponent],
+  imports: [ReactiveFormsModule, InputTextModule, SelectModule, TextareaModule, ToggleSwitchModule, ImageListUploadComponent],
   templateUrl: './category-form.component.html',
   styleUrls: ['../../components/admin-form.scss', './category-form.component.scss'],
 })
@@ -32,6 +34,7 @@ export class CategoryFormComponent implements OnInit {
   readonly keys = signal<CategoryKey[]>([]);
   readonly keysState = signal<'loading' | 'ready' | 'error'>('loading');
   readonly types = CATEGORY_TYPES;
+  readonly maxPhotos = MAX_CATEGORY_PHOTOS;
 
   readonly form = inject(FormBuilder).nonNullable.group({
     name: ['', [Validators.required, Validators.maxLength(120)]],
@@ -39,7 +42,7 @@ export class CategoryFormComponent implements OnInit {
     type: ['CAR', Validators.required],
     country: ['', Validators.maxLength(100)],
     visible: [true],
-    imageUrl: [null as string | null],
+    imageUrls: [[] as string[]],
     color: ['#5B8CFF', Validators.pattern(HEX)],
     secondaryColor: ['#0B1B3F', Validators.pattern(HEX)],
     displayOrder: [1, [Validators.required, Validators.min(0)]],
@@ -59,6 +62,7 @@ export class CategoryFormComponent implements OnInit {
       country: c.country ?? '',
       color: c.color ?? '#5B8CFF',
       secondaryColor: c.secondaryColor ?? '#0B1B3F',
+      imageUrls: categoryImageUrls(c),
       officialUrls: toLines(c.officialUrls),
     });
     this.form.controls.categoryShort.disable();
@@ -86,6 +90,7 @@ export class CategoryFormComponent implements OnInit {
       name: v.name.trim(),
       type: v.type as CategoryRequest['type'],
       country: emptyToNull(v.country),
+      imageUrl: v.imageUrls[0] ?? null,
       officialUrls: fromLines(v.officialUrls),
     });
   }

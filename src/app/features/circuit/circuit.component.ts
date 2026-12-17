@@ -19,6 +19,7 @@ import { ImageCreditComponent } from '../../shared/ui/image-credit/image-credit.
 import { SectionHeaderComponent } from '../../shared/ui/section-header/section-header.component';
 import { CircuitResultsComponent } from './components/circuit-results/circuit-results.component';
 import { RemoteImageDirective } from '../../shared/directives/remote-image.directive';
+import { randomCategoryImageUrl } from '../../shared/pipes/category-image.pipe';
 
 type LoadState = 'loading' | 'ready' | 'not-found' | 'error';
 
@@ -48,7 +49,7 @@ export function upcomingRaceOf(e: RaceWeekEventRes): UpcomingRace | null {
     name: e.name,
     category: e.category?.name ?? '',
     categoryKey: e.category?.categoryShort ?? '',
-    categoryImageUrl: e.category?.imageUrl ?? null,
+    categoryImageUrl: randomCategoryImageUrl(e.category),
     categoryColor: e.category?.color ?? null,
     circuit: e.circuitDescription || e.circuitName || '',
     country: e.country ?? '',

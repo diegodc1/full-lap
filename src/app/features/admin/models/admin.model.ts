@@ -29,6 +29,7 @@ export interface AdminCategory extends AdminRecord {
   type: CategoryType;
   visible: boolean;
   imageUrl: string | null;
+  imageUrls: string[];
   color: string | null;
   secondaryColor: string | null;
   displayOrder: number;

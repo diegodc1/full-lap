@@ -1,0 +1,26 @@
+<ul class="photos" [attr.aria-label]="label()">
+  @for (url of value(); track url; let i = $index, first = $first, last = $last) {
+    <li class="photo">
+      @if (srcOf(url); as src) {
+        <img [appRemoteImage]="src" [alt]="label() + ' ' + (i + 1)" sizes="160px" />
+      }
+      @if (first) { <span class="main">Principal</span> }
+      <div class="actions">
+        <button type="button" [disabled]="first || disabled()" (click)="move(i, -1)" aria-label="Mover para antes" title="Mover para antes">
+          <i class="pi pi-arrow-left" aria-hidden="true"></i>
+        </button>
+        <button type="button" [disabled]="last || disabled()" (click)="move(i, 1)" aria-label="Mover para depois" title="Mover para depois">
+          <i class="pi pi-arrow-right" aria-hidden="true"></i>
+        </button>
+        <button type="button" class="remove" [disabled]="disabled()" (click)="remove(i)" aria-label="Remover foto" title="Remover foto">
+          <i class="pi pi-trash" aria-hidden="true"></i>
+        </button>
+      </div>
+    </li>
+  }
+</ul>
+@if (value().length < max()) {
+  <app-image-upload [formControl]="adder" [label]="label()" />
+} @else {
+  <small class="limit">Limite de {{ max() }} fotos atingido.</small>
+}

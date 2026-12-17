@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnInit, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, computed, signal } from '@angular/core';
 import { CardModule } from 'primeng/card';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
@@ -12,6 +12,7 @@ import {
   CategoryImageSrcsetPipe,
   fallbackCategoryImage,
   GENERIC_CATEGORY_IMAGE,
+  randomCategoryImageUrl,
 } from '../../shared/pipes/category-image.pipe';
 import { CategoryService } from '../../services/category.service';
 import { ProgressSpinnerModule } from 'primeng/progressspinner';
@@ -76,8 +77,11 @@ export class CalendarComponent implements OnInit{
     this.loadEventsByMonth(this.currentMonthDate);
   }
 
+  private readonly categoryPhotos = computed(() => new Map(
+    this.categoryService.categories().map(c => [c.categoryShort, randomCategoryImageUrl(c)])));
+
   categoryImageUrl(categoryShort: string): string | null | undefined {
-    return this.categoryService.categories().find(c => c.categoryShort === categoryShort)?.imageUrl;
+    return this.categoryPhotos().get(categoryShort);
   }
 
   onPhotoError(event: Event, categoryShort: string): void {
