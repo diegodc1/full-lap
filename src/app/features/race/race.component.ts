@@ -7,7 +7,7 @@ import { SessionRowComponent } from './components/session-row/session-row.compon
 import { CircuitPanelComponent } from './components/circuit-panel/circuit-panel.component';
 import { RaceResultComponent } from './components/race-result/race-result.component';
 import { RaceMapComponent } from './components/race-map/race-map.component';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { RaceAlertComponent } from './components/race-alert/race-alert.component';
 import { RaceEvent } from '../../models/event.model';
 import { EventService } from '../../services/event.service';
 import { ProgressSpinnerModule } from 'primeng/progressspinner';
@@ -22,11 +22,7 @@ import { SeoService } from '../../core/services/seo.service';
 import { NOT_FOUND_PAGE, raceDescription, raceTitle } from '../../core/services/seo-text';
 import { HttpErrorResponse } from '@angular/common/http';
 import { WeatherService, WeatherData } from '../../services/weather.service';
-import { trigger, transition, style, animate } from '@angular/animations';
-import { ReactiveFormsModule } from '@angular/forms';
-import { RaceAlertService } from '../../services/race-alert.service';
 import { ToastModule } from 'primeng/toast';
-import { ButtonModule } from 'primeng/button';
 import { MessageService } from 'primeng/api';
 import {
   CategoryImagePipe,
@@ -45,37 +41,14 @@ import { circuitPlace, hasValidCoordinates } from '../../utils/circuit.utils';
 @Component({
   selector: 'app-race',
   standalone: true,
-  imports: [CommonModule, CardWatchComponent, ProgressSpinnerModule, ReactiveFormsModule, ToastModule, ButtonModule, CategoryImagePipe, CategoryImageSrcsetPipe, SectionHeaderComponent, GroupHeaderComponent, SessionRowComponent, CircuitPanelComponent, RaceResultComponent, RaceMapComponent, CountryFlagComponent, RouterLink],
+  imports: [CommonModule, CardWatchComponent, ProgressSpinnerModule, ToastModule, CategoryImagePipe, CategoryImageSrcsetPipe, SectionHeaderComponent, GroupHeaderComponent, SessionRowComponent, CircuitPanelComponent, RaceResultComponent, RaceMapComponent, RaceAlertComponent, CountryFlagComponent, RouterLink],
   templateUrl: './race.component.html',
   styleUrl: './race.component.scss',
   providers: [MessageService],
-  animations: [
-    trigger('toggleRaceAlert', [
-      transition(':enter', [
-        style({opacity: 0, transform: 'translateY(-12px)', maxHeight: 0}),
-        animate('300ms ease-out', style({opacity: 1, transform: 'translateY(0)', maxHeight: '500px'}))
-      ]),
-      transition(':leave', [
-        animate('50ms ease-in', style({opacity: 0, transform: 'translateY(-12px)', maxHeight: 0}))
-      ])
-    ])
-  ]
 })
 export class RaceComponent implements OnInit, OnDestroy {
   id = '';
   slug = '';
-  readonly alertTimes = [
-    { value: '180', label: '3 horas antes' },
-    { value: '120', label: '2 horas antes' },
-    { value: '60', label: '1 hora antes' },
-    { value: '30', label: '30 minutos antes' },
-    { value: '15', label: '15 minutos antes' },
-    { value: '5', label: '5 minutos antes' }
-  ];
-  readonly alertTypes = [
-    { value: 'false', label: 'Individual (Somente para esta corrida)' },
-    { value: 'true', label: 'Categoria (Para todas as corridas desta categoria)' }
-  ];
   readonly genericImage = GENERIC_CATEGORY_IMAGE;
   race: RaceEvent | undefined;
 
@@ -107,15 +80,11 @@ export class RaceComponent implements OnInit, OnDestroy {
   mapTransmission: Map<string, Transmission> = new Map();
   mapTransmissionArray: { name: string, transmission: Transmission }[] = [];
   sessionsLoaded: boolean = false;
-  alertForm!: FormGroup; 
 
   eventDayInitial: string = '';
   eventDayFinal: string = '';
   eventMonth: string = '';
   eventYear: string = '';
-
-  // Race alert properties
-  showAlertBox: boolean = false;
 
   // Countdown timer properties
   countdownTarget: Date | null = null;
@@ -131,8 +100,6 @@ export class RaceComponent implements OnInit, OnDestroy {
   // Race status
   isRacePast: boolean = false;
 
-  userEmail: string = '';
-
   formatDateInfo = formatDateInfo;
   formatTime = formatTime;
 
@@ -140,12 +107,9 @@ export class RaceComponent implements OnInit, OnDestroy {
     private route: ActivatedRoute,
     private eventService: EventService,
     private sessionService: SessionService,
-    private raceAlertService: RaceAlertService,
     private seoService: SeoService,
     private weatherService: WeatherService,
     private sanitizer: DomSanitizer,
-    private fb: FormBuilder, 
-    private messageService: MessageService,
     private prefetch: PrefetchService,
   ) {
     this.route.paramMap.subscribe(params => {
@@ -157,15 +121,6 @@ export class RaceComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     window.scrollTo(0, 0);
     this.loadRaceData();
-    this.initializerRaceAlertForm();
-  }
-
-  initializerRaceAlertForm(): void {
-    this.alertForm = this.fb.group({
-      email: ['', Validators.required],
-      time: ['', Validators.required],
-      allRaces: ['', Validators.required],
-    })
   }
 
   loadRaceData() {
@@ -330,64 +285,6 @@ export class RaceComponent implements OnInit, OnDestroy {
       });
    }
 
-  public clickRaceAlert() {
-    this.showAlertBox = !this.showAlertBox;
-  }
-
-  public selectTime(value: string): void {
-    this.alertForm.patchValue({
-      time: value
-    });
-  }
-
-  public selectAllRaces(value: string): void {
-    this.alertForm.patchValue({
-      allRaces: value
-    });
-  }
-
-
-  onSubmit(): void {
-    if (this.alertForm.invalid) {
-      this.alertForm.markAllAsTouched();
-      return;
-    }
-    const alertData = this.alertForm.value;
-
-    this.raceAlertService.createAlert({
-      eventId: this.id,
-      email: alertData.email, 
-      time: alertData.time,
-      allRaces: alertData.allRaces,
-    }).subscribe({
-      next: (response) => {
-        this.showSuccess("Alerta criado com sucesso!", "Você receberá um e-mail antes da corrida.");
-        this.closeAlert();
-      },
-      error: (error) => {
-        if (error.status === 409) {
-          console.log(error)
-          this.showWarnError(
-            'Não foi possível criar o alerta',
-            error.error || 'Alerta já existente'
-          );
-          return;
-        }
-        this.showError("Erro ao criar alerta", "Por favor, tente novamente mais tarde.");
-        this.showAlertError(error.message);
-      }
-    })
-  }
-
-  closeAlert(): void {
-    this.showAlertBox = false;
-    this.alertForm.reset();
-  }
-
-  showAlertError(message: string): void {
-    alert(`Erro ao criar alerta: ${message}`);
-  }
-   
   getYouTubeVideoId(url: string): string {
     const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
     const match = url.match(regExp);
@@ -398,18 +295,5 @@ export class RaceComponent implements OnInit, OnDestroy {
     const videoId = this.getYouTubeVideoId(videoUrl);
     const embedUrl = `https://www.youtube.com/embed/${videoId}`;
     return this.sanitizer.bypassSecurityTrustResourceUrl(embedUrl);
-  }
-
-  
-  showSuccess(summary: string, message: string) {
-    this.messageService.add({ severity: 'success', summary: summary, detail: message});
-  }
-
-  showWarnError(summary: string, message: string) {
-    this.messageService.add({ severity: 'warn', summary: summary, detail: message});
-  }
-
-  showError(summary: string, message: string) {
-    this.messageService.add({ severity: 'error',  summary: summary, detail: message});
   }
 }

@@ -45,26 +45,8 @@
 
         @if (raceLocation || !isRacePast) {
           <div class="pair" [class.map-only]="isRacePast" [class.cards-only]="!raceLocation">
-            @if (raceLocation; as loc) {
-              <app-race-map
-                [latitude]="loc.latitude"
-                [longitude]="loc.longitude"
-                [title]="race.circuit?.name || race.description || race.name"
-                [place]="racePlace"
-                [categoryColor]="race.category?.color"
-                [approximate]="loc.approximate"
-                [fill]="true" />
-            }
-
             @if (!isRacePast) {
               <div class="small-cards">
-                @if (showCountdown) {
-                  <div class="panel countdown">
-                    <span class="fact-label">Contagem regressiva até a corrida</span>
-                    <span class="timer">{{countdownDisplay}}</span>
-                  </div>
-                }
-
                 @if (showWeather) {
                   <div class="panel fact forecast">
                     @if (weatherLoading) {
@@ -83,48 +65,6 @@
                   </div>
                 }
 
-                <div class="panel reminder">
-                  <button type="button" class="alert-toggle fact" (click)="clickRaceAlert()" [attr.aria-expanded]="showAlertBox">
-                    <span class="fl-icon-tile material-symbols-rounded" aria-hidden="true">notification_add</span>
-                    <div><span class="fact-label">Configurar Alerta</span>Receba lembretes antes da corrida começar</div>
-                    <span class="material-symbols-rounded chevron" [class.open]="showAlertBox" aria-hidden="true">expand_more</span>
-                  </button>
-
-                  @if (showAlertBox) {
-                    <form [formGroup]="alertForm" (ngSubmit)="onSubmit()" class="alert-form" @toggleRaceAlert>
-                      <label class="field">
-                        <span class="fact-label">Seu e-mail</span>
-                        <input class="fl-input" type="email" name="email" formControlName="email" placeholder="Digite seu e-mail" />
-                      </label>
-
-                      <fieldset>
-                        <legend class="fact-label">Quando deseja ser avisado?</legend>
-                        <div class="options">
-                          @for (opt of alertTimes; track opt.value) {
-                            <button type="button" class="fl-btn" [class.selected]="alertForm.value.time === opt.value"
-                              [attr.aria-pressed]="alertForm.value.time === opt.value" (click)="selectTime(opt.value)">{{opt.label}}</button>
-                          }
-                        </div>
-                      </fieldset>
-
-                      <fieldset>
-                        <legend class="fact-label">Qual tipo de alerta você deseja?</legend>
-                        <div class="options split">
-                          @for (opt of alertTypes; track opt.value) {
-                            <button type="button" class="fl-btn" [class.selected]="alertForm.value.allRaces === opt.value"
-                              [attr.aria-pressed]="alertForm.value.allRaces === opt.value" (click)="selectAllRaces(opt.value)">{{opt.label}}</button>
-                          }
-                        </div>
-                      </fieldset>
-
-                      <div class="actions">
-                        <button type="button" class="fl-btn" (click)="closeAlert()">Cancelar</button>
-                        <button type="submit" class="fl-btn primary">Salvar Alerta</button>
-                      </div>
-                    </form>
-                  }
-                </div>
-
                 @if (mapTransmissionArray.length > 0) {
                   <section class="block where-to-watch">
                     <h2 class="block-title">Onde Assistir</h2>
@@ -133,7 +73,27 @@
                     </div>
                   </section>
                 }
+
+                <app-race-alert class="panel reminder" [eventId]="id" />
+
+                @if (showCountdown) {
+                  <div class="panel countdown">
+                    <span class="fact-label">Contagem regressiva até a corrida</span>
+                    <span class="timer">{{countdownDisplay}}</span>
+                  </div>
+                }
               </div>
+            }
+
+            @if (raceLocation; as loc) {
+              <app-race-map
+                [latitude]="loc.latitude"
+                [longitude]="loc.longitude"
+                [title]="race.circuit?.name || race.description || race.name"
+                [place]="racePlace"
+                [categoryColor]="race.category?.color"
+                [approximate]="loc.approximate"
+                [fill]="true" />
             }
           </div>
         }
