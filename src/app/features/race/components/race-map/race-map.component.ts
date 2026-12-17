@@ -11,6 +11,7 @@ import { safeHexColor } from '../../../../utils/map-geo.utils';
   templateUrl: './race-map.component.html',
   styleUrl: './race-map.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '[class.fill]': 'fill()' },
 })
 export class RaceMapComponent {
   readonly latitude = input<number | null | undefined>(null);
@@ -19,6 +20,7 @@ export class RaceMapComponent {
   readonly place = input<string>('');
   readonly categoryColor = input<string | null | undefined>(null);
   readonly approximate = input<boolean>(false);
+  readonly fill = input<boolean>(false);
 
   readonly hasCoords = computed(() => hasValidCoordinates(this.latitude(), this.longitude()));
 

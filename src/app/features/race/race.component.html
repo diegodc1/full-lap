@@ -43,90 +43,103 @@
           }
         </div>
 
-        @if (isRacePast && race.result; as result) {
-          <app-race-result [result]="result" />
-        }
-
-        @if (showWeather) {
-          <div class="panel fact">
-            @if (weatherLoading) {
-              <p-progressSpinner [style]="{width: '24px', height: '24px'}"></p-progressSpinner>
-            } @else {
-              <span class="fl-icon-tile material-symbols-rounded" aria-hidden="true">{{weatherData?.icon || 'cloud'}}</span>
-              @if (weatherData) {
-                <div>
-                  <span class="fact-label">Previsão para o dia da corrida</span>
-                  <span class="weather"><strong>{{weatherData.temperature}}°C</strong> {{weatherData.description}} · Vento: {{weatherData.windSpeed}} km/h</span>
-                </div>
-              } @else {
-                <div><span class="fact-label">Previsão do tempo</span>Ainda não é possível obter a previsão para esta corrida</div>
-              }
+        @if (raceLocation || !isRacePast) {
+          <div class="pair" [class.map-only]="isRacePast" [class.cards-only]="!raceLocation">
+            @if (raceLocation; as loc) {
+              <app-race-map
+                [latitude]="loc.latitude"
+                [longitude]="loc.longitude"
+                [title]="race.circuit?.name || race.description || race.name"
+                [place]="racePlace"
+                [categoryColor]="race.category?.color"
+                [approximate]="loc.approximate"
+                [fill]="true" />
             }
-          </div>
-        }
 
-        @if (!isRacePast) {
-          <div class="panel reminder">
-            <button type="button" class="alert-toggle fact" (click)="clickRaceAlert()" [attr.aria-expanded]="showAlertBox">
-              <span class="fl-icon-tile material-symbols-rounded" aria-hidden="true">notification_add</span>
-              <div><span class="fact-label">Configurar Alerta</span>Receba lembretes antes da corrida começar</div>
-              <span class="material-symbols-rounded chevron" [class.open]="showAlertBox" aria-hidden="true">expand_more</span>
-            </button>
+            @if (!isRacePast) {
+              <div class="small-cards">
+                @if (showCountdown) {
+                  <div class="panel countdown">
+                    <span class="fact-label">Contagem regressiva até a corrida</span>
+                    <span class="timer">{{countdownDisplay}}</span>
+                  </div>
+                }
 
-            @if (showAlertBox) {
-              <form [formGroup]="alertForm" (ngSubmit)="onSubmit()" class="alert-form" @toggleRaceAlert>
-                <label class="field">
-                  <span class="fact-label">Seu e-mail</span>
-                  <input class="fl-input" type="email" name="email" formControlName="email" placeholder="Digite seu e-mail" />
-                </label>
-
-                <fieldset>
-                  <legend class="fact-label">Quando deseja ser avisado?</legend>
-                  <div class="options">
-                    @for (opt of alertTimes; track opt.value) {
-                      <button type="button" class="fl-btn" [class.selected]="alertForm.value.time === opt.value"
-                        [attr.aria-pressed]="alertForm.value.time === opt.value" (click)="selectTime(opt.value)">{{opt.label}}</button>
+                @if (showWeather) {
+                  <div class="panel fact forecast">
+                    @if (weatherLoading) {
+                      <p-progressSpinner [style]="{width: '24px', height: '24px'}"></p-progressSpinner>
+                    } @else {
+                      <span class="fl-icon-tile material-symbols-rounded" aria-hidden="true">{{weatherData?.icon || 'cloud'}}</span>
+                      @if (weatherData) {
+                        <div>
+                          <span class="fact-label">Previsão para o dia da corrida</span>
+                          <span class="weather"><strong>{{weatherData.temperature}}°C</strong> {{weatherData.description}} · Vento: {{weatherData.windSpeed}} km/h</span>
+                        </div>
+                      } @else {
+                        <div><span class="fact-label">Previsão do tempo</span>Ainda não é possível obter a previsão para esta corrida</div>
+                      }
                     }
                   </div>
-                </fieldset>
+                }
 
-                <fieldset>
-                  <legend class="fact-label">Qual tipo de alerta você deseja?</legend>
-                  <div class="options split">
-                    @for (opt of alertTypes; track opt.value) {
-                      <button type="button" class="fl-btn" [class.selected]="alertForm.value.allRaces === opt.value"
-                        [attr.aria-pressed]="alertForm.value.allRaces === opt.value" (click)="selectAllRaces(opt.value)">{{opt.label}}</button>
-                    }
-                  </div>
-                </fieldset>
+                <div class="panel reminder">
+                  <button type="button" class="alert-toggle fact" (click)="clickRaceAlert()" [attr.aria-expanded]="showAlertBox">
+                    <span class="fl-icon-tile material-symbols-rounded" aria-hidden="true">notification_add</span>
+                    <div><span class="fact-label">Configurar Alerta</span>Receba lembretes antes da corrida começar</div>
+                    <span class="material-symbols-rounded chevron" [class.open]="showAlertBox" aria-hidden="true">expand_more</span>
+                  </button>
 
-                <div class="actions">
-                  <button type="button" class="fl-btn" (click)="closeAlert()">Cancelar</button>
-                  <button type="submit" class="fl-btn primary">Salvar Alerta</button>
+                  @if (showAlertBox) {
+                    <form [formGroup]="alertForm" (ngSubmit)="onSubmit()" class="alert-form" @toggleRaceAlert>
+                      <label class="field">
+                        <span class="fact-label">Seu e-mail</span>
+                        <input class="fl-input" type="email" name="email" formControlName="email" placeholder="Digite seu e-mail" />
+                      </label>
+
+                      <fieldset>
+                        <legend class="fact-label">Quando deseja ser avisado?</legend>
+                        <div class="options">
+                          @for (opt of alertTimes; track opt.value) {
+                            <button type="button" class="fl-btn" [class.selected]="alertForm.value.time === opt.value"
+                              [attr.aria-pressed]="alertForm.value.time === opt.value" (click)="selectTime(opt.value)">{{opt.label}}</button>
+                          }
+                        </div>
+                      </fieldset>
+
+                      <fieldset>
+                        <legend class="fact-label">Qual tipo de alerta você deseja?</legend>
+                        <div class="options split">
+                          @for (opt of alertTypes; track opt.value) {
+                            <button type="button" class="fl-btn" [class.selected]="alertForm.value.allRaces === opt.value"
+                              [attr.aria-pressed]="alertForm.value.allRaces === opt.value" (click)="selectAllRaces(opt.value)">{{opt.label}}</button>
+                          }
+                        </div>
+                      </fieldset>
+
+                      <div class="actions">
+                        <button type="button" class="fl-btn" (click)="closeAlert()">Cancelar</button>
+                        <button type="submit" class="fl-btn primary">Salvar Alerta</button>
+                      </div>
+                    </form>
+                  }
                 </div>
-              </form>
+
+                @if (mapTransmissionArray.length > 0) {
+                  <section class="block where-to-watch">
+                    <h2 class="block-title">Onde Assistir</h2>
+                    <div class="watch">
+                      <app-card-watch *ngFor="let trans of mapTransmissionArray" [watchTitle]="trans.name" [type]="trans.transmission.platformType" [url]="trans.transmission.url" [watchColor]="trans.transmission.color"></app-card-watch>
+                    </div>
+                  </section>
+                }
+              </div>
             }
           </div>
-        }
-
-        @if (showCountdown) {
-          <div class="panel countdown">
-            <span class="fact-label">Contagem regressiva até a corrida</span>
-            <span class="timer">{{countdownDisplay}}</span>
-          </div>
-        }
-
-        @if (mapTransmissionArray.length > 0 && !isRacePast) {
-          <section class="block">
-            <h2 class="block-title">Onde Assistir</h2>
-            <div class="watch">
-              <app-card-watch *ngFor="let trans of mapTransmissionArray" [watchTitle]="trans.name" [type]="trans.transmission.platformType" [url]="trans.transmission.url" [watchColor]="trans.transmission.color"></app-card-watch>
-            </div>
-          </section>
         }
 
         @if (isRacePast && race.youtubeVideoUrls?.length) {
-          <section class="block">
+          <section class="block race-videos">
             <h2 class="block-title">Veja como foi</h2>
             <div class="videos">
               <iframe *ngFor="let videoUrl of race.youtubeVideoUrls" [src]="getSafeUrl(videoUrl)" title="Vídeo da corrida" width="100%" height="315" frameborder="0" allowfullscreen></iframe>
@@ -134,46 +147,42 @@
           </section>
         }
 
-        @if (raceLocation; as loc) {
-          <app-race-map
-            [latitude]="loc.latitude"
-            [longitude]="loc.longitude"
-            [title]="race.circuit?.name || race.description || race.name"
-            [place]="racePlace"
-            [categoryColor]="race.category?.color"
-            [approximate]="loc.approximate" />
+        @if (race.circuit; as circuit) {
+          <app-circuit-panel [circuit]="circuit" [category]="race.category" />
         }
       </div>
 
-      <section class="schedule">
-        <app-section-header heading="Programação Completa" subtitle="Horário de Brasília" />
-
-        @if (!sessionsLoaded) {
-          <div class="fl-skeleton"></div>
-        } @else if (scheduleDays.length === 0) {
-          <div class="fl-empty no-schedule">
-            <span class="material-symbols-rounded" aria-hidden="true">event_busy</span>
-            <strong>Programação ainda não divulgada</strong>
-            Os horários das sessões aparecem aqui assim que forem confirmados.
-          </div>
-        } @else {
-          <div class="days">
-            @for (day of scheduleDays; track day.key) {
-              <div class="day">
-                <app-group-header [heading]="day.heading" [caption]="day.caption" />
-                @for (ses of day.sessions; track $index) {
-                  <app-session-row [name]="ses.name" [datetime]="ses.datetime" [transmissions]="ses.transmissions" />
-                }
-              </div>
-            }
-          </div>
+      <aside class="aside">
+        @if (isRacePast && race.result; as result) {
+          <app-race-result [result]="result" [color]="race.category?.color" />
         }
-      </section>
-    </div>
 
-    @if (race.circuit; as circuit) {
-      <app-circuit-panel [circuit]="circuit" [category]="race.category" />
-    }
+        <section class="schedule">
+          <app-section-header heading="Programação Completa" subtitle="Horário de Brasília" />
+
+          @if (!sessionsLoaded) {
+            <div class="fl-skeleton"></div>
+          } @else if (scheduleDays.length === 0) {
+            <div class="fl-empty no-schedule">
+              <span class="material-symbols-rounded" aria-hidden="true">event_busy</span>
+              <strong>Programação ainda não divulgada</strong>
+              Os horários das sessões aparecem aqui assim que forem confirmados.
+            </div>
+          } @else {
+            <div class="days">
+              @for (day of scheduleDays; track day.key) {
+                <div class="day">
+                  <app-group-header [heading]="day.heading" [caption]="day.caption" />
+                  @for (ses of day.sessions; track $index) {
+                    <app-session-row [name]="ses.name" [datetime]="ses.datetime" [transmissions]="ses.transmissions" />
+                  }
+                </div>
+              }
+            </div>
+          }
+        </section>
+      </aside>
+    </div>
   </div>
 } @else {
   <div class="fl-skeleton" aria-busy="true"></div>

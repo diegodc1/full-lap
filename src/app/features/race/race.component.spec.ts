@@ -70,13 +70,55 @@ describe('RaceComponent', () => {
     expect(empty?.textContent).toContain('Programação ainda não divulgada');
   });
 
-  it('shows the result right below the date and place card once the race is over', () => {
+  const interlagos = { name: 'Interlagos', city: 'São Paulo', country: 'Brasil', latitude: -23.7036, longitude: -46.6997 } as RaceEvent['circuit'];
+
+  it('puts the result above the schedule in the side column once the race is over', () => {
     const result = { winner: { position: 1, driver: 'Lando Norris', team: 'McLaren' } };
     component.isRacePast = true;
     const page = render(imported({ result }));
 
-    const card = page.querySelector('.facts + app-race-result');
-    expect(card?.querySelector('.winner-name')?.textContent).toBe('Lando Norris');
+    const card = page.querySelector('.aside > app-race-result:first-child');
+    expect(card?.querySelector('.last-name')?.textContent).toBe('Norris');
+    expect(card?.nextElementSibling?.classList).toContain('schedule');
+  });
+
+  it('pairs the stretched map with the small cards before the race', () => {
+    component.isRacePast = false;
+    component.mapTransmissionArray = [{ name: 'Band', transmission: { name: 'Band' } as never }];
+    const pair = render(imported({ circuit: interlagos })).querySelector('.main > .facts + .pair');
+
+    expect(pair?.classList).not.toContain('map-only');
+    expect(pair?.querySelector('app-race-map')?.classList).toContain('fill');
+    expect(pair?.querySelector('.small-cards .reminder')).not.toBeNull();
+    expect(pair?.querySelector('.small-cards .where-to-watch')).not.toBeNull();
+  });
+
+  it('gives the whole row to the map when there are no small cards', () => {
+    component.isRacePast = true;
+    const pair = render(imported({ circuit: interlagos })).querySelector('.pair');
+
+    expect(pair?.classList).toContain('map-only');
+    expect(pair?.querySelector('app-race-map')).not.toBeNull();
+    expect(pair?.querySelector('.small-cards')).toBeNull();
+  });
+
+  it('gives the whole row to the small cards when there is no map', () => {
+    component.isRacePast = false;
+    const pair = render(imported()).querySelector('.pair');
+
+    expect(pair?.classList).toContain('cards-only');
+    expect(pair?.querySelector('app-race-map')).toBeNull();
+    expect(pair?.querySelector('.small-cards .reminder')).not.toBeNull();
+  });
+
+  it('leaves out the map row when there is neither map nor small card', () => {
+    component.isRacePast = true;
+    expect(render(imported()).querySelector('.pair')).toBeNull();
+  });
+
+  it('keeps the circuit in the main column below the map row', () => {
+    const page = render(imported({ circuit: interlagos }));
+    expect(page.querySelector('.main > .pair ~ app-circuit-panel')).not.toBeNull();
   });
 
   it('shows no result card before the race or when there is no result', () => {
@@ -89,9 +131,7 @@ describe('RaceComponent', () => {
   it('shows the mini map with Google Maps link only when circuit or race coordinates exist', () => {
     expect(render(imported()).querySelector('app-race-map .race-map')).toBeNull();
 
-    const withCircuit = render(imported({
-      circuit: { name: 'Interlagos', city: 'São Paulo', country: 'Brasil', latitude: -23.7036, longitude: -46.6997 } as RaceEvent['circuit'],
-    }));
+    const withCircuit = render(imported({ circuit: interlagos }));
     const link = withCircuit.querySelector('app-race-map .race-map a') as HTMLAnchorElement | null;
     expect(link?.href).toContain('google.com/maps/search/?api=1&query=-23.7036,-46.6997');
   });
