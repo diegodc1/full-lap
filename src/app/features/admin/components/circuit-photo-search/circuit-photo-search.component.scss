@@ -1,0 +1,8 @@
+@use 'admin' as fl;
+
+.hint { margin: 0; color: fl.$text-soft; font-size: 0.9rem; }
+.count { margin-left: 0.4rem; color: fl.$muted; text-transform: none; letter-spacing: 0; font-weight: 600; }
+.choice { align-items: center; }
+.category-info { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.25rem 0.75rem; }
+.no-photo { color: fl.$amber; font-size: 0.76rem; font-weight: 700; }
+.empty { margin: 0; color: fl.$muted; }

@@ -1,0 +1,10 @@
+@use 'admin' as fl;
+
+.page { display: flex; flex-direction: column; gap: 1.5rem; width: 100%; margin: 0 auto; color: fl.$text; }
+.refresh { @include fl.pill(fl.$accent); }
+.search-btn { @include fl.pill(fl.$ink, true); color: #fff; min-height: 3rem; padding: 0 1.5rem; }
+.search-btn i { color: #fff; }
+
+@media (max-width: 576px) {
+  .refresh, .search-btn { flex: 1 1 100%; }
+}

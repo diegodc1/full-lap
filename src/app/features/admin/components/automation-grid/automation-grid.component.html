@@ -9,10 +9,20 @@
         }
       </div>
       <app-run-status [lastRun]="job.lastRun" [running]="!!job.running" [detailed]="true" />
-      <button type="button" class="run" [disabled]="isStarting(job.job, null) || job.running" (click)="runNow(job.job)"
-        [attr.aria-label]="'Rodar agora: ' + job.label + (job.perCategory ? ', todas as categorias' : '')">
-        <i [class]="isStarting(job.job, null) ? 'pi pi-spin pi-spinner' : 'pi pi-play'" aria-hidden="true"></i>Rodar agora
-      </button>
+      @if (job.job === 'CIRCUIT_PHOTOS') {
+        <div class="photo-actions">
+          <button type="button" class="run" [disabled]="job.running" (click)="photoSearch.open()"
+            [attr.aria-label]="'Rodar agora: ' + job.label + ', escolhendo os circuitos'">
+            <i class="pi pi-play" aria-hidden="true"></i>Rodar agora
+          </button>
+          <a class="review" routerLink="/admin/fotos-circuitos">Ver fotos para aprovar<i class="pi pi-arrow-right" aria-hidden="true"></i></a>
+        </div>
+      } @else {
+        <button type="button" class="run" [disabled]="isStarting(job.job, null) || job.running" (click)="runNow(job.job)"
+          [attr.aria-label]="'Rodar agora: ' + job.label + (job.perCategory ? ', todas as categorias' : '')">
+          <i [class]="isStarting(job.job, null) ? 'pi pi-spin pi-spinner' : 'pi pi-play'" aria-hidden="true"></i>Rodar agora
+        </button>
+      }
     </li>
   }
 </ul>
@@ -68,3 +78,5 @@
     </table>
   </div>
 }
+
+<app-circuit-photo-search #photoSearch (started)="photoSearchStarted()" />

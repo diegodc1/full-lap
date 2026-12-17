@@ -2,6 +2,7 @@ import { discardPeriodicTasks, fakeAsync, TestBed, tick } from '@angular/core/te
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
+import { provideRouter } from '@angular/router';
 import { MessageService } from 'primeng/api';
 import { environment } from '../../../../../environments/environment';
 import { JOBS, page, ROWS } from '../../testing/automations';
@@ -27,7 +28,7 @@ describe('AutomationsPageComponent', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [AutomationsPageComponent],
-      providers: [provideHttpClient(), provideHttpClientTesting(), provideNoopAnimations(), MessageService],
+      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting(), provideNoopAnimations(), MessageService],
     });
     backend = TestBed.inject(HttpTestingController);
   });

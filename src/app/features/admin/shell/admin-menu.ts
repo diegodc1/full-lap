@@ -17,6 +17,7 @@ export const ADMIN_MENU: MenuGroup[] = [
       { label: 'Importações', icon: 'pi pi-cloud-download', path: 'importacoes' },
       { label: 'Classificações', icon: 'pi pi-trophy', path: 'classificacoes' },
       { label: 'Propostas de circuito', icon: 'pi pi-map-marker', path: 'propostas-circuitos' },
+      { label: 'Fotos dos circuitos', icon: 'pi pi-images', path: 'fotos-circuitos' },
       { label: 'Automações', icon: 'pi pi-cog', path: 'automacoes' },
     ],
   },

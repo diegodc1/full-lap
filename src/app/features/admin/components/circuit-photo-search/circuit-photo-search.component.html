@@ -1,0 +1,46 @@
+<p-dialog header="Buscar fotos dos circuitos" [modal]="true" [(visible)]="visible" [draggable]="false"
+  [breakpoints]="{ '640px': '94vw' }" [style]="{ width: '36rem' }">
+  @if (loading()) {
+    <div class="state"><p-progress-spinner ariaLabel="Carregando circuitos" styleClass="spinner" /></div>
+  } @else {
+    <div class="form-sections">
+      <p class="hint">Para cada circuito marcado, a busca traz 3 fotos reais do Wikimedia Commons com licença livre. Nada muda no site até você escolher.</p>
+      <app-search-field label="Buscar circuito pelo nome" placeholder="Buscar circuito" [(value)]="query" />
+
+      <fieldset class="section">
+        <legend>Quais circuitos buscar? <span class="count">{{ chosen().size }} marcados</span></legend>
+        <div class="choices">
+          <label class="choice all" for="circuit-all">
+            <p-checkbox inputId="circuit-all" [binary]="true" [ngModel]="allShownChosen()"
+              [disabled]="shown().length === 0" (onChange)="toggleAllShown()" />
+            <span>{{ query() ? 'Marcar todos os encontrados' : 'Marcar todos' }} ({{ shown().length }})</span>
+          </label>
+          @for (c of shown(); track c.id) {
+            <label class="choice" [for]="'circuit-' + c.id">
+              <p-checkbox [inputId]="'circuit-' + c.id" [binary]="true" [ngModel]="chosen().has(c.id)"
+                (onChange)="toggle(c.id)" />
+              <span class="category-info">
+                <span class="category-name">{{ c.name }}</span>
+                @if (!c.photoUrl) {
+                  <span class="no-photo">Sem foto</span>
+                }
+              </span>
+            </label>
+          } @empty {
+            <p class="empty">Nenhum circuito com esse nome.</p>
+          }
+        </div>
+      </fieldset>
+    </div>
+  }
+
+  @if (error(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  }
+
+  <ng-template #footer>
+    <p-button label="Cancelar" severity="secondary" [text]="true" (onClick)="visible.set(false)" />
+    <p-button [label]="'Buscar fotos (' + chosen().size + ')'" icon="pi pi-images" [loading]="starting()"
+      [disabled]="chosen().size === 0 || loading()" (onClick)="search()" />
+  </ng-template>
+</p-dialog>

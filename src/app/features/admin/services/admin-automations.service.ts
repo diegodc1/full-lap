@@ -38,4 +38,8 @@ export class AdminAutomationsService {
   run(job: AutomationJob, category: string | null = null): Observable<{ runId: string }> {
     return this.http.post<{ runId: string }>(`${this.url}/run`, category ? { job, category } : { job });
   }
+
+  runCircuitPhotos(circuitIds: string[]): Observable<{ runId: string }> {
+    return this.http.post<{ runId: string }>(`${this.url}/run`, { job: 'CIRCUIT_PHOTOS', circuitIds });
+  }
 }

@@ -1,12 +1,14 @@
 import { Component, computed, inject, model, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { MessageService } from 'primeng/api';
 import { ToggleSwitchModule } from 'primeng/toggleswitch';
 import { AutomationJob, AutomationJobInfo, CategoryAutomations } from '../../models/automation.model';
 import { automationError } from '../../models/run-error';
 import { AdminAutomationsService } from '../../services/admin-automations.service';
+import { CircuitPhotoSearchComponent } from '../circuit-photo-search/circuit-photo-search.component';
 import { RunStatusComponent } from '../run-status/run-status.component';
 
 const key = (job: AutomationJob, category: string | null) => `${job}:${category ?? '*'}`;
@@ -15,7 +17,7 @@ const key = (job: AutomationJob, category: string | null) => `${job}:${category 
 @Component({
   selector: 'app-automation-grid',
   standalone: true,
-  imports: [FormsModule, RunStatusComponent, ToggleSwitchModule],
+  imports: [FormsModule, RouterLink, CircuitPhotoSearchComponent, RunStatusComponent, ToggleSwitchModule],
   templateUrl: './automation-grid.component.html',
   styleUrl: './automation-grid.component.scss',
 })
@@ -62,6 +64,11 @@ export class AutomationGridComponent {
         },
         error: (err: HttpErrorResponse) => this.fail(err, err.status === 409 ? 'Já está rodando' : 'Não deu para rodar'),
       });
+  }
+
+  photoSearchStarted(): void {
+    this.markRunning('CIRCUIT_PHOTOS', null);
+    this.toast('info', 'Busca de fotos iniciada', 'Quando terminar, escolha as fotos em Fotos dos circuitos.');
   }
 
   jobLabel(job: AutomationJob): string {
