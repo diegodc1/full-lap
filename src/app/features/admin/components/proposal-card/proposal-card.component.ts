@@ -4,11 +4,13 @@ import { InputTextModule } from 'primeng/inputtext';
 import { eventName } from '../../models/decisions';
 import { Decision, Proposal } from '../../models/import.model';
 import { dateRange, diffRows } from '../../models/snapshot-diff';
+import { withZone, zoneOf } from '../../models/source-zone';
 import { hasManySources, proposalDivergences, SourceChoice, sourcesOf } from '../../models/sources';
 import { ActionTagComponent } from '../action-tag/action-tag.component';
 import { ChangeListComponent } from '../change-list/change-list.component';
 import { SourceBadgeComponent } from '../source-badge/source-badge.component';
 import { SourceCompareComponent } from '../source-compare/source-compare.component';
+import { SourceZoneComponent } from '../source-zone/source-zone.component';
 
 const KEYS: Record<string, Decision> = { a: 'APPROVE', r: 'REJECT' };
 const CARD = 'app-proposal-card > article';
@@ -17,7 +19,7 @@ const CARD = 'app-proposal-card > article';
 @Component({
   selector: 'app-proposal-card',
   standalone: true,
-  imports: [FormsModule, InputTextModule, ActionTagComponent, ChangeListComponent, SourceBadgeComponent, SourceCompareComponent],
+  imports: [FormsModule, InputTextModule, ActionTagComponent, ChangeListComponent, SourceBadgeComponent, SourceCompareComponent, SourceZoneComponent],
   templateUrl: './proposal-card.component.html',
   styleUrl: './proposal-card.component.scss',
 })
@@ -28,7 +30,9 @@ export class ProposalCardComponent implements OnInit {
   readonly decision = input<Decision | null>(null);
   readonly disabled = input(false);
   readonly choice = input<SourceChoice | null>(null);
+  readonly zone = input<string | null>(null);
   readonly choiceChange = output<SourceChoice>();
+  readonly zoneChange = output<string>();
   readonly decide = output<Decision | null>();
   readonly rename = output<string | undefined>();
 
@@ -38,7 +42,9 @@ export class ProposalCardComponent implements OnInit {
     return p.after ?? p.before ?? sourcesOf(p)[0]?.snapshot ?? null;
   });
   readonly dates = computed(() => dateRange(this.event()));
-  readonly rows = computed(() => diffRows(this.proposal().before, this.proposal().after));
+  readonly rows = computed(() => diffRows(this.proposal().before, withZone(this.proposal().after, this.zone())));
+  readonly sourceZone = computed(() => zoneOf(this.proposal()));
+  readonly zoneSessions = computed(() => this.proposal().after?.sessions ?? this.sources()[0]?.snapshot?.sessions ?? []);
   readonly sources = computed(() => sourcesOf(this.proposal()));
   readonly divergences = computed(() => proposalDivergences(this.proposal()));
   readonly compare = computed(() => hasManySources(this.proposal()) && !!this.choice());

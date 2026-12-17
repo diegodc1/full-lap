@@ -1,11 +1,14 @@
 import { DecideRequest, Decision, Proposal, ProposalAction } from './import.model';
 import { categoryLabel } from './import-labels';
 import { approveFields, SourceChoice } from './sources';
+import { zoneOf } from './source-zone';
 
 /** Decisions picked on screen and not saved yet, by proposal id. */
 export type Drafts = ReadonlyMap<string, Decision>;
 /** New names for NEW events, by proposal id. */
 export type Names = ReadonlyMap<string, string>;
+/** Source zones picked by the admin, by proposal id; only where the zone was not confirmed. */
+export type Zones = ReadonlyMap<string, string>;
 /** Source picks, only for proposals with two or more sources. */
 export type Choices = ReadonlyMap<string, SourceChoice>;
 
@@ -39,12 +42,21 @@ export function onlyListed<T>(map: ReadonlyMap<string, T>, proposals: Proposal[]
   return new Map([...map].filter(([id]) => ids.has(id)));
 }
 
-export function toRequest(drafts: Drafts, names: Names, choices: Choices = new Map()): DecideRequest {
+/** Keeps the pick only when it differs from the zone the API guessed. */
+export function withZone(zones: Zones, proposal: Proposal | undefined, zone: string): Zones {
+  const next = new Map(zones);
+  const source = proposal && zoneOf(proposal);
+  if (!source || source.certainty !== 'UNCERTAIN' || zone === source.id) next.delete(proposal?.id ?? '');
+  else next.set(proposal!.id, zone);
+  return next;
+}
+
+export function toRequest(drafts: Drafts, names: Names, choices: Choices = new Map(), zones: Zones = new Map()): DecideRequest {
   const ids = (decision: Decision) => [...drafts].filter(([, d]) => d === decision).map(([id]) => id);
   return {
     approve: ids('APPROVE').map(id => {
       const choice = choices.get(id);
-      return { id, ...(names.has(id) && { name: names.get(id) }), ...(choice && approveFields(choice)) };
+      return { id, ...(names.has(id) && { name: names.get(id) }), ...(choice && approveFields(choice)), ...(zones.has(id) && { sourceZone: zones.get(id) }) };
     }),
     reject: ids('REJECT'),
   };

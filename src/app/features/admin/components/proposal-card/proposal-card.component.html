@@ -54,6 +54,11 @@
         <app-change-list [rows]="rows()" [action]="proposal().action" />
       }
 
+      @if (sourceZone(); as sz) {
+        <app-source-zone [zone]="sz" [sessions]="zoneSessions()" [selected]="zone()" [disabled]="disabled()"
+          (pick)="zoneChange.emit($event)" />
+      }
+
       @if (isNew()) {
         <label class="rename" [for]="'name-' + proposal().id">
           <span>Nome no calendário</span>

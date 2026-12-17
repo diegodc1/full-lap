@@ -1,0 +1,20 @@
+@use 'admin' as fl;
+
+.zone { display: flex; flex-direction: column; gap: 0.75rem; min-width: 0; }
+.zone.uncertain { padding: 0.75rem 0.9rem; border-radius: fl.$radius-md; background: fl.fade(fl.$amber, 10%); @include fl.edge(fl.fade(fl.$amber, 45%)); }
+.line { display: flex; align-items: center; gap: 0.5rem; margin: 0; font-size: 0.9rem; color: fl.$text-soft; overflow-wrap: anywhere; }
+.line i { color: fl.$muted; }
+.uncertain .line, .uncertain .line i { color: fl.$amber; }
+.line strong { color: fl.$text; }
+
+.picker { display: flex; flex-direction: column; gap: 0.35rem; max-width: 24rem; }
+.picker span { @include fl.label; color: fl.$muted; }
+:host ::ng-deep .picker-select { width: 100%; }
+
+.preview { display: flex; flex-direction: column; gap: 0.35rem; font-size: 0.86rem; }
+.preview strong { color: fl.$text; }
+.preview ul { display: flex; flex-direction: column; gap: 0.25rem; margin: 0; padding: 0; list-style: none; }
+.preview li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.25rem 1rem; color: fl.$text-soft; }
+.preview .name { overflow-wrap: anywhere; }
+.preview .time { font-variant-numeric: tabular-nums; }
+.preview b { color: fl.$text; }

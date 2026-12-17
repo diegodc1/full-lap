@@ -61,9 +61,9 @@
           </div>
         </header>
         @for (p of g.proposals; track p.id) {
-          <app-proposal-card [proposal]="p" [decision]="drafts().get(p.id) ?? null" [choice]="choices().get(p.id) ?? null"
+          <app-proposal-card [proposal]="p" [decision]="drafts().get(p.id) ?? null" [choice]="choices().get(p.id) ?? null" [zone]="zones().get(p.id) ?? null"
             [disabled]="saving()" (decide)="decide(p.id, $event)" (rename)="rename(p.id, $event)"
-            (choiceChange)="choose(p.id, $event)" />
+            (choiceChange)="choose(p.id, $event)" (zoneChange)="pickZone(p.id, $event)" />
         }
       </section>
     } @empty {

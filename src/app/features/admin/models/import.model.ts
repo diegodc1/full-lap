@@ -10,6 +10,17 @@ export interface SessionSnapshot {
   name: string;
   type: string;
   datetime: string;
+  /** The time as the source shows it, with no zone. */
+  sourceLocal?: string | null;
+}
+
+export type ZoneCertainty = 'CONFIRMED' | 'UNCERTAIN';
+
+/** The zone a source shows its times in. `id` is the guess when `certainty` is UNCERTAIN. */
+export interface SourceZone {
+  id: string | null;
+  certainty: ZoneCertainty;
+  trackZoneId: string | null;
 }
 
 export interface EventSnapshot {
@@ -20,6 +31,7 @@ export interface EventSnapshot {
   dateFinal: string;
   sessions: SessionSnapshot[];
   divergences?: string[];
+  sourceZone?: SourceZone | null;
 }
 
 export interface Proposal {
@@ -73,6 +85,7 @@ export interface ApproveItem {
   name?: string;
   sourceKey?: string;
   merge?: { base: string; fields: Record<string, string> };
+  sourceZone?: string;
 }
 
 export interface ImportRunWarning {

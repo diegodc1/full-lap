@@ -1,4 +1,5 @@
-import { onlyListed, summarize, toRequest, withDecision, withName } from './decisions';
+import { onlyListed, summarize, toRequest, withDecision, withName, withZone } from './decisions';
+import { zoneProposal } from '../testing/source-proposal';
 import { Proposal, ProposalAction } from './import.model';
 
 const proposal = (id: string, action: ProposalAction, name: string): Proposal => ({
@@ -54,5 +55,24 @@ describe('decisions', () => {
   it('forgets picks for proposals that left the list', () => {
     const drafts = withDecision(new Map(), ['a', 'gone'], 'REJECT');
     expect([...onlyListed(drafts, list).keys()]).toEqual(['a']);
+  });
+
+  describe('source zone', () => {
+    const uncertain = zoneProposal('UNCERTAIN');
+
+    it('sends the zone the admin picked with the approval', () => {
+      const zones = withZone(new Map(), uncertain, 'UTC');
+      const request = toRequest(withDecision(new Map(), ['z1'], 'APPROVE'), new Map(), new Map(), zones);
+      expect(request.approve).toEqual([{ id: 'z1', sourceZone: 'UTC' }]);
+    });
+
+    it('sends nothing when the pick is back on the guess', () => {
+      const picked = withZone(new Map(), uncertain, 'UTC');
+      expect(withZone(picked, uncertain, 'Asia/Bangkok').size).toBe(0);
+    });
+
+    it('never keeps a pick for a confirmed zone', () => {
+      expect(withZone(new Map(), zoneProposal('CONFIRMED'), 'UTC').size).toBe(0);
+    });
   });
 });

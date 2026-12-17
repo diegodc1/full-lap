@@ -53,3 +53,32 @@ export function twoSourceProposal(): Proposal {
     },
   };
 }
+
+/** A NEW proposal from one AI source whose times are in the circuit's zone, with the zone `certainty`. */
+export function zoneProposal(certainty: 'CONFIRMED' | 'UNCERTAIN'): Proposal {
+  const snapshot: EventSnapshot = {
+    name: 'GP da Tailândia',
+    circuit: 'Chang International Circuit',
+    location: 'Buriram',
+    dateInitial: '2027-03-05',
+    dateFinal: '2027-03-07',
+    sourceZone: { id: 'Asia/Bangkok', certainty, trackZoneId: 'Asia/Bangkok' },
+    sessions: [
+      { name: 'Treino Livre 1', type: 'PRACTICE', datetime: '2027-03-05T02:00:00', sourceLocal: '2027-03-05T12:00:00' },
+      { name: 'Corrida', type: 'RACE', datetime: '2027-03-07T05:00:00', sourceLocal: '2027-03-07T15:00:00' },
+    ],
+  };
+  return {
+    id: 'z1',
+    category: 'MOTO_GP',
+    seasonYear: 2027,
+    action: 'NEW',
+    status: 'PENDING',
+    eventId: null,
+    before: null,
+    after: snapshot,
+    createdAt: '',
+    decidedAt: null,
+    sources: [{ sourceKey: 'ai:motogp.com', label: 'IA · motogp.com', url: 'https://www.motogp.com', confidence: 'MEDIUM', fetchedAt: '', snapshot }],
+  };
+}
