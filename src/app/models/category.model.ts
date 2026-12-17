@@ -5,6 +5,7 @@ export interface Category {
   categoryShort: string;
   type: string;
   imageUrl?: string | null;
+  imageUrls?: string[] | null;
   color?: string | null;
   secondaryColor?: string | null;
   officialUrls?: string[] | null;

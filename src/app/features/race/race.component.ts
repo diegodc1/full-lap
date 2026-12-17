@@ -29,6 +29,7 @@ import {
   CategoryImageSrcsetPipe,
   fallbackCategoryImage,
   GENERIC_CATEGORY_IMAGE,
+  randomCategoryImageUrl,
 } from '../../shared/pipes/category-image.pipe';
 import { SectionHeaderComponent } from '../../shared/ui/section-header/section-header.component';
 import { GroupHeaderComponent } from '../../shared/ui/group-header/group-header.component';
@@ -51,6 +52,7 @@ export class RaceComponent implements OnInit, OnDestroy {
   slug = '';
   readonly genericImage = GENERIC_CATEGORY_IMAGE;
   race: RaceEvent | undefined;
+  heroImageUrl: string | null = null;
 
   get racePlace(): string {
     const race = this.race;
@@ -73,7 +75,7 @@ export class RaceComponent implements OnInit, OnDestroy {
   }
 
   onPhotoError(event: Event): void {
-    fallbackCategoryImage(event, this.race?.category?.categoryShort, this.race?.category?.imageUrl);
+    fallbackCategoryImage(event, this.race?.category?.categoryShort, this.heroImageUrl);
   }
   listSessions: SessionRes[] | undefined;
   scheduleDays: ScheduleDay[] = [];
@@ -128,6 +130,7 @@ export class RaceComponent implements OnInit, OnDestroy {
       next: (value) => {
         this.id = value.id;
         this.race = value;
+        this.heroImageUrl = randomCategoryImageUrl(value.category);
         this.isRacePast = isPastDay(value.dateFinal);
         this.eventDayInitial = formatDateInfo(value.dateInitial, 'day')
         this.eventDayFinal = formatDateInfo(value.dateFinal, 'day')

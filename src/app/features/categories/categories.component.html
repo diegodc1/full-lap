@@ -12,8 +12,8 @@
     </div>
   } @else {
     <header class="head hero fl-dark">
-      @if ((selectedCategory | categoryImage: selectedCategoryImageUrl) || genericImage; as photo) {
-        <img class="hero-photo" [attr.srcset]="selectedCategory | categoryImageSrcset: selectedCategoryImageUrl" sizes="(max-width: 1200px) 100vw, 1200px" [src]="photo"
+      @if ((selectedCategory | categoryImage: selectedCategoryImageUrl()) || genericImage; as photo) {
+        <img class="hero-photo" [attr.srcset]="selectedCategory | categoryImageSrcset: selectedCategoryImageUrl()" sizes="(max-width: 1200px) 100vw, 1200px" [src]="photo"
           width="1200" height="300" fetchpriority="high" (error)="onPhotoError($event)" alt="" aria-hidden="true">
       }
       <h1 class="title">{{nameCategorySelected}}</h1>

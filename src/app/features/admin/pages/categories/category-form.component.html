@@ -43,8 +43,9 @@
   </label>
 
   <div class="field full">
-    <span>Foto do card</span>
-    <app-image-upload formControlName="imageUrl" label="Foto do card" />
+    <span>Fotos do card</span>
+    <app-image-list-upload formControlName="imageUrls" label="Foto do card" [max]="maxPhotos" />
+    <small class="hint">O site mostra uma delas ao acaso. A primeira é a principal.</small>
   </div>
 
   <label class="field">

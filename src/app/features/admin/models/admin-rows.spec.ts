@@ -3,7 +3,7 @@ import { byOrder, categoryRow, eventRow, sessionRow } from './admin-rows';
 
 const category = (over: Partial<AdminCategory> = {}): AdminCategory => ({
   id: 'c1', name: 'Fórmula 1', categoryShort: 'FORMULA1', country: 'Internacional', type: 'CAR', visible: true,
-  imageUrl: null, color: '#E10600', secondaryColor: null, displayOrder: 1, aiEnabled: true, officialUrls: [], ...over,
+  imageUrl: null, imageUrls: [], color: '#E10600', secondaryColor: null, displayOrder: 1, aiEnabled: true, officialUrls: [], ...over,
 });
 
 describe('admin-rows', () => {

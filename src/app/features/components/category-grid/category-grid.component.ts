@@ -1,6 +1,7 @@
 import { afterNextRender, Component, computed, DestroyRef, effect, ElementRef, inject, Injector, input, OnInit, signal } from '@angular/core';
 import { CategoryService } from '../../../services/category.service';
 import { CardCategoryComponent } from '../../home/components/card-category/card-category.component';
+import { RandomCategoryImageUrlPipe } from '../../../shared/pipes/category-image.pipe';
 
 /** Counts the columns of a CSS grid from its computed `grid-template-columns` (one track per space-separated size). */
 export function countGridColumns(template: string): number {
@@ -15,7 +16,7 @@ export function countGridColumns(template: string): number {
 @Component({
   selector: 'app-category-grid',
   standalone: true,
-  imports: [CardCategoryComponent],
+  imports: [CardCategoryComponent, RandomCategoryImageUrlPipe],
   templateUrl: './category-grid.component.html',
   styleUrl: './category-grid.component.scss'
 })

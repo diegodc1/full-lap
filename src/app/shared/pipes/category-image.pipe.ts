@@ -31,6 +31,24 @@ export function resolveCategoryImageUrl(imageUrl: string | null | undefined): st
   return isHttps(trimmed) ? trimmed : null;
 }
 
+export interface CategoryPhotos {
+  imageUrl?: string | null;
+  imageUrls?: readonly string[] | null;
+}
+
+/** The category's photos in the admin's order; responses without imageUrls fall back to imageUrl. */
+export function categoryImageUrls(category: CategoryPhotos | null | undefined): string[] {
+  const urls = category?.imageUrls?.filter(url => !!url?.trim()) ?? [];
+  if (urls.length) return urls;
+  return category?.imageUrl?.trim() ? [category.imageUrl] : [];
+}
+
+/** One of the category's photos, drawn at random; null when it has none. */
+export function randomCategoryImageUrl(category: CategoryPhotos | null | undefined): string | null {
+  const urls = categoryImageUrls(category);
+  return urls.length ? urls[Math.floor(Math.random() * urls.length)] : null;
+}
+
 /** The admin's photo when valid (https or /api/...), resized when we can, else the bundled photo of the key, else ''. */
 export function categoryImage(key: string | null | undefined, imageUrl?: string | null): string {
   const resolved = resolveCategoryImageUrl(imageUrl);
@@ -87,6 +105,18 @@ export class CategoryImageSrcsetPipe implements PipeTransform {
 
   transform(category: string | null | undefined, imageUrl?: string | null): string | null {
     return categoryImageSrcset(category, imageUrl);
+  }
+
+}
+
+/** Pure, so each binding draws once and keeps its photo until it gets another category object. */
+@Pipe({
+  name: 'randomCategoryImageUrl'
+})
+export class RandomCategoryImageUrlPipe implements PipeTransform {
+
+  transform(category: CategoryPhotos | null | undefined): string | null {
+    return randomCategoryImageUrl(category);
   }
 
 }

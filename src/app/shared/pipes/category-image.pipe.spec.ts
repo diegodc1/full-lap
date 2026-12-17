@@ -3,6 +3,9 @@ import { resizedImageUrl, responsiveImage } from '../../utils/remote-image.utils
 import {
   CategoryImagePipe,
   categoryImageSrcset,
+  categoryImageUrls,
+  randomCategoryImageUrl,
+  RandomCategoryImageUrlPipe,
   fallbackCategoryImage,
   GENERIC_CATEGORY_IMAGE,
 } from './category-image.pipe';
@@ -89,5 +92,45 @@ describe('categoryImageSrcset', () => {
 
   it('keeps the bundled sizes when the admin address is unsafe', () => {
     expect(categoryImageSrcset('FORMULA1', 'http://cdn.example.com/f1.jpg')).toContain('ferrari-480.webp 480w');
+  });
+});
+
+describe('categoryImageUrls', () => {
+  it('keeps the admin order and skips blank addresses', () => {
+    expect(categoryImageUrls({ imageUrl: 'a', imageUrls: ['a', ' ', 'b'] })).toEqual(['a', 'b']);
+  });
+
+  it('falls back to imageUrl when the API sends no list', () => {
+    expect(categoryImageUrls({ imageUrl: 'a' })).toEqual(['a']);
+    expect(categoryImageUrls({ imageUrl: 'a', imageUrls: [] })).toEqual(['a']);
+  });
+
+  it('is empty without any photo', () => {
+    expect(categoryImageUrls({ imageUrl: ' ', imageUrls: null })).toEqual([]);
+    expect(categoryImageUrls(undefined)).toEqual([]);
+  });
+});
+
+describe('randomCategoryImageUrl', () => {
+  const category = { imageUrl: 'a', imageUrls: ['a', 'b', 'c'] };
+
+  it('draws any of the photos', () => {
+    const random = spyOn(Math, 'random');
+    random.and.returnValue(0);
+    expect(randomCategoryImageUrl(category)).toBe('a');
+    random.and.returnValue(0.5);
+    expect(randomCategoryImageUrl(category)).toBe('b');
+    random.and.returnValue(0.99);
+    expect(randomCategoryImageUrl(category)).toBe('c');
+  });
+
+  it('is null for a category without photos, so the bundled photo is used', () => {
+    expect(randomCategoryImageUrl({ imageUrls: [] })).toBeNull();
+    expect(randomCategoryImageUrl(null)).toBeNull();
+  });
+
+  it('is offered to templates as a pipe', () => {
+    spyOn(Math, 'random').and.returnValue(0.99);
+    expect(new RandomCategoryImageUrlPipe().transform(category)).toBe('c');
   });
 });

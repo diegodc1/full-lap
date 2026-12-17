@@ -14,6 +14,7 @@ import {
   CategoryImageSrcsetPipe,
   fallbackCategoryImage,
   GENERIC_CATEGORY_IMAGE,
+  randomCategoryImageUrl,
 } from '../../shared/pipes/category-image.pipe';
 import { currentSeasonYear } from './season-years';
 import { SourceCreditComponent } from '../../shared/ui/source-credit/source-credit.component';
@@ -94,23 +95,16 @@ export class CategoriesComponent implements OnInit, OnDestroy {
     this.selectedSeasonYear = year;
   }
 
-  get selectedCategoryImageUrl(): string | null | undefined {
-    return this.selected?.imageUrl;
-  }
-
   /** Computed, so the binding gets the same object until the category or its URLs change. */
   readonly calendarSource = computed<Source | null>(() => officialSite(this.selectedCat()?.officialUrls));
 
   private readonly selectedKey = signal('FORMULA1');
   private readonly selectedCat = computed<Category | undefined>(() =>
     this.categoryService.categories().find(c => c.categoryShort === this.selectedKey()));
-
-  private get selected(): Category | undefined {
-    return this.selectedCat();
-  }
+  readonly selectedCategoryImageUrl = computed(() => randomCategoryImageUrl(this.selectedCat()));
 
   onPhotoError(event: Event): void {
-    fallbackCategoryImage(event, this.selectedCategory, this.selectedCategoryImageUrl);
+    fallbackCategoryImage(event, this.selectedCategory, this.selectedCategoryImageUrl());
   }
 
 
