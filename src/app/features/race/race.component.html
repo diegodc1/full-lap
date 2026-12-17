@@ -3,9 +3,9 @@
 @if (race) {
   <div class="race">
     <header class="hero fl-dark">
-      @if ((race.category?.categoryShort | categoryImage: heroImageUrl) || genericImage; as photo) {
-        <img class="hero-photo" [attr.srcset]="race.category?.categoryShort | categoryImageSrcset: heroImageUrl" sizes="(max-width: 1200px) 100vw, 1200px" [src]="photo"
-          width="1200" height="300" fetchpriority="high" (error)="onPhotoError($event)" alt="" aria-hidden="true">
+      @if (heroPhoto; as photo) {
+        <img class="hero-photo" [appRemoteImage]="photo" sizes="(max-width: 1200px) 100vw, 1200px"
+          width="1200" height="300" fetchpriority="high" (failed)="heroPhotoFailed = true" alt="" aria-hidden="true">
       }
       <div class="hero-text">
         @if (race.category?.categoryShort) {

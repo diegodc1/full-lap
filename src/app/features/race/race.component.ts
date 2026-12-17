@@ -24,17 +24,12 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { WeatherService, WeatherData } from '../../services/weather.service';
 import { ToastModule } from 'primeng/toast';
 import { MessageService } from 'primeng/api';
-import {
-  CategoryImagePipe,
-  CategoryImageSrcsetPipe,
-  fallbackCategoryImage,
-  GENERIC_CATEGORY_IMAGE,
-  randomCategoryImageUrl,
-} from '../../shared/pipes/category-image.pipe';
 import { SectionHeaderComponent } from '../../shared/ui/section-header/section-header.component';
 import { GroupHeaderComponent } from '../../shared/ui/group-header/group-header.component';
 import { CountryFlagComponent } from '../../shared/ui/country-flag/country-flag.component';
 import { circuitPlace, hasValidCoordinates } from '../../utils/circuit.utils';
+import { circuitPhoto } from '../../utils/circuit-image.utils';
+import { RemoteImageDirective } from '../../shared/directives/remote-image.directive';
 
 
 
@@ -42,7 +37,7 @@ import { circuitPlace, hasValidCoordinates } from '../../utils/circuit.utils';
 @Component({
   selector: 'app-race',
   standalone: true,
-  imports: [CommonModule, CardWatchComponent, ProgressSpinnerModule, ToastModule, CategoryImagePipe, CategoryImageSrcsetPipe, SectionHeaderComponent, GroupHeaderComponent, SessionRowComponent, CircuitPanelComponent, RaceResultComponent, RaceMapComponent, RaceAlertComponent, CountryFlagComponent, RouterLink],
+  imports: [CommonModule, CardWatchComponent, ProgressSpinnerModule, ToastModule, RemoteImageDirective, SectionHeaderComponent, GroupHeaderComponent, SessionRowComponent, CircuitPanelComponent, RaceResultComponent, RaceMapComponent, RaceAlertComponent, CountryFlagComponent, RouterLink],
   templateUrl: './race.component.html',
   styleUrl: './race.component.scss',
   providers: [MessageService],
@@ -50,9 +45,13 @@ import { circuitPlace, hasValidCoordinates } from '../../utils/circuit.utils';
 export class RaceComponent implements OnInit, OnDestroy {
   id = '';
   slug = '';
-  readonly genericImage = GENERIC_CATEGORY_IMAGE;
   race: RaceEvent | undefined;
-  heroImageUrl: string | null = null;
+  heroPhotoFailed = false;
+
+  get heroPhoto(): string | null {
+    const circuit = this.race?.circuit;
+    return circuit && !this.heroPhotoFailed ? circuitPhoto(circuit)?.src ?? null : null;
+  }
 
   get racePlace(): string {
     const race = this.race;
@@ -74,9 +73,6 @@ export class RaceComponent implements OnInit, OnDestroy {
     return null;
   }
 
-  onPhotoError(event: Event): void {
-    fallbackCategoryImage(event, this.race?.category?.categoryShort, this.heroImageUrl);
-  }
   listSessions: SessionRes[] | undefined;
   scheduleDays: ScheduleDay[] = [];
   mapTransmission: Map<string, Transmission> = new Map();
@@ -130,7 +126,6 @@ export class RaceComponent implements OnInit, OnDestroy {
       next: (value) => {
         this.id = value.id;
         this.race = value;
-        this.heroImageUrl = randomCategoryImageUrl(value.category);
         this.isRacePast = isPastDay(value.dateFinal);
         this.eventDayInitial = formatDateInfo(value.dateInitial, 'day')
         this.eventDayFinal = formatDateInfo(value.dateFinal, 'day')
