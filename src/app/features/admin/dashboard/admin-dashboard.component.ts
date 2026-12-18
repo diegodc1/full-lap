@@ -13,7 +13,7 @@ import { ProposalCardComponent } from '../components/proposal-card/proposal-card
 import { ReviewSummaryComponent } from '../components/review-summary/review-summary.component';
 import { RunHistoryComponent } from '../components/run-history/run-history.component';
 import { SearchDialogComponent } from '../components/search-dialog/search-dialog.component';
-import { Choices, Drafts, eventName, Names, onlyListed, summarize, toRequest, withDecision, withName } from '../models/decisions';
+import { Choices, Drafts, eventName, Names, onlyListed, summarize, toRequest, withDecision, withName, withZone, Zones } from '../models/decisions';
 import { defaultChoice, hasManySources, SourceChoice } from '../models/sources';
 import { DecideError, Decision, ImportRun, Proposal, ProposalAction } from '../models/import.model';
 import { categoryLabel } from '../models/import-labels';
@@ -44,6 +44,7 @@ export class AdminDashboardComponent implements OnInit {
   readonly drafts = signal<Drafts>(new Map());
   readonly names = signal<Names>(new Map());
   readonly choices = signal<Choices>(new Map());
+  readonly zones = signal<Zones>(new Map());
   readonly category = signal<string | null>(null);
   readonly action = signal<ProposalAction | null>(null);
 
@@ -88,6 +89,10 @@ export class AdminDashboardComponent implements OnInit {
     this.names.update(n => withName(n, id, name));
   }
 
+  pickZone(id: string, zone: string): void {
+    this.zones.update(z => withZone(z, this.proposals().find(p => p.id === id), zone));
+  }
+
   choose(id: string, choice: SourceChoice): void {
     this.choices.update(c => new Map(c).set(id, choice));
   }
@@ -111,7 +116,7 @@ export class AdminDashboardComponent implements OnInit {
 
   save(): void {
     this.saving.set(true);
-    this.api.decide(toRequest(this.drafts(), this.names(), this.choices()))
+    this.api.decide(toRequest(this.drafts(), this.names(), this.choices(), this.zones()))
       .pipe(finalize(() => this.saving.set(false)))
       .subscribe({
         next: () => this.saved(),
@@ -124,6 +129,7 @@ export class AdminDashboardComponent implements OnInit {
     this.runs.set(runs);
     this.drafts.update(d => onlyListed(d, proposals));
     this.names.update(n => onlyListed(n, proposals));
+    this.zones.update(z => onlyListed(z, proposals));
     this.choices.update(c => new Map(proposals.filter(hasManySources).map(p => [p.id, c.get(p.id) ?? defaultChoice(p)])));
   }
 

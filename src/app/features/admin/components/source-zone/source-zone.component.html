@@ -1,0 +1,26 @@
+<section class="zone" [class.uncertain]="uncertain()">
+  @if (uncertain()) {
+    <p class="line">
+      <i class="pi pi-exclamation-triangle" aria-hidden="true"></i>
+      <span>Fuso da fonte: <strong>{{ label() }}</strong> (não confirmado)</span>
+    </p>
+    <label class="picker" [for]="'zone-' + zone().id">
+      <span>Em que fuso a fonte mostra os horários?</span>
+      <p-select [inputId]="'zone-' + zone().id" [options]="options()" optionLabel="label" optionValue="id"
+        [ngModel]="current()" (ngModelChange)="pick.emit($event)" [filter]="true" filterBy="label"
+        placeholder="Escolha o fuso" [disabled]="disabled()" appendTo="body" styleClass="picker-select" />
+    </label>
+    @if (rows().length > 0) {
+      <div class="preview" role="group" aria-label="Sessões recalculadas em Brasília">
+        <strong>Ficará assim em Brasília</strong>
+        <ul>
+          @for (row of rows(); track $index) {
+            <li><span class="name">{{ row.name }}</span><span class="time">{{ row.source }} → <b>{{ row.brasilia }}</b></span></li>
+          }
+        </ul>
+      </div>
+    }
+  } @else {
+    <p class="line"><i class="pi pi-clock" aria-hidden="true"></i><span>Fuso da fonte: <strong>{{ label() }}</strong></span></p>
+  }
+</section>
