@@ -84,13 +84,26 @@ describe('RaceComponent', () => {
 
   it('pairs the stretched map with the small cards before the race', () => {
     component.isRacePast = false;
-    component.mapTransmissionArray = [{ name: 'Band', transmission: { name: 'Band' } as never }];
+    component.watchGroups = [{ key: 'all', label: null, links: [{ name: 'Band', platformType: 'TV', color: '#000000', href: 'https://band.com.br/', live: false }] }];
     const pair = render(imported({ circuit: interlagos })).querySelector('.main > .facts + .pair');
 
     expect(pair?.classList).not.toContain('map-only');
     expect(pair?.querySelector('app-race-map')?.classList).toContain('fill');
     expect(pair?.querySelector('.small-cards .reminder')).not.toBeNull();
     expect(pair?.querySelector('.small-cards .where-to-watch')).not.toBeNull();
+  });
+
+  it('titles each session when the channels differ between sessions', () => {
+    component.isRacePast = false;
+    const link = (name: string) => ({ name, platformType: 'INTERNET', color: '#000000', href: `https://${name}.com/`, live: true });
+    component.watchGroups = [
+      { key: 's1', label: 'Treino · 10:00', links: [link('band')] },
+      { key: 's2', label: 'Corrida · 15:00', links: [link('f1tv')] },
+    ];
+    const page = render(imported({ circuit: interlagos }));
+
+    expect(Array.from(page.querySelectorAll('.watch-session')).map(h => h.textContent)).toEqual(['Treino · 10:00', 'Corrida · 15:00']);
+    expect(page.querySelector('.watch-group:last-child a')?.getAttribute('href')).toBe('https://f1tv.com/');
   });
 
   it('puts the small cards on the left and the map on the right', () => {
@@ -105,7 +118,7 @@ describe('RaceComponent', () => {
     component.isRacePast = false;
     component.showWeather = true;
     component.showCountdown = true;
-    component.mapTransmissionArray = [{ name: 'Band', transmission: { name: 'Band' } as never }];
+    component.watchGroups = [{ key: 'all', label: null, links: [{ name: 'Band', platformType: 'TV', color: '#000000', href: 'https://band.com.br/', live: false }] }];
     const cards = Array.from(render(imported()).querySelectorAll('.small-cards > *'));
 
     const kinds = ['where-to-watch', 'forecast', 'reminder', 'countdown'];

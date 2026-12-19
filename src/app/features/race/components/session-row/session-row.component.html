@@ -6,7 +6,7 @@
       <span class="fl-tag" [class.success]="done" [class.quiet]="!done">{{ done ? 'Concluída' : 'Agendada' }}</span>
     }
     @for (trans of transmissions; track $index) {
-      <a [href]="trans.url" target="_blank" rel="noopener">{{ trans.name }}</a>
+      <a [href]="link(trans).href" target="_blank" rel="noopener">{{ trans.name }}</a>
     }
   </span>
 </div>

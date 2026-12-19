@@ -192,6 +192,19 @@ a.eyebrow:hover {
   font-size: 1.2rem;
 }
 
+.watch-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.watch-session {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: fl.$text-soft;
+}
+
 .watch {
   display: flex;
   flex-wrap: wrap;

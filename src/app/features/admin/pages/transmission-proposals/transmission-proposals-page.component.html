@@ -1,0 +1,40 @@
+<div class="page" [class.with-bar]="drafts().size > 0">
+  <app-page-header title="Propostas de transmissão"
+    text="A IA e o YouTube sugerem em que canal e link passa cada sessão. Confira a fonte e aprove: só então o site muda.">
+    <button type="button" class="refresh" [disabled]="loading()" (click)="load()">
+      <i [class]="loading() ? 'pi pi-spin pi-spinner' : 'pi pi-refresh'" aria-hidden="true"></i>Atualizar
+    </button>
+    @if (proposals().length > 0) {
+      <button type="button" class="all approve" [disabled]="saving()" (click)="decideAll('APPROVE')">
+        <i class="pi pi-check" aria-hidden="true"></i>Aprovar todas
+      </button>
+      <button type="button" class="all reject" [disabled]="saving()" (click)="decideAll('REJECT')">
+        <i class="pi pi-times" aria-hidden="true"></i>Rejeitar todas
+      </button>
+    }
+  </app-page-header>
+
+  @if (error()) {
+    <app-empty-state icon="pi pi-exclamation-triangle" title="Não foi possível ler as propostas" [text]="error()!">
+      <button type="button" class="refresh" (click)="load()">Tentar de novo</button>
+    </app-empty-state>
+  } @else if (loading() && proposals().length === 0) {
+    <div class="d-flex flex-column gap-3" aria-busy="true" aria-label="Carregando propostas">
+      @for (i of [1, 2]; track i) {
+        <p-skeleton height="11rem" borderRadius="20px" />
+      }
+    </div>
+  } @else if (proposals().length === 0) {
+    <app-empty-state icon="pi pi-video" title="Nada para revisar"
+      text="Rode a automação Onde assistir em Automações. Os canais sugeridos aparecem aqui." />
+  } @else {
+    @for (p of proposals(); track p.id) {
+      <app-transmission-proposal-card [proposal]="p" [decision]="drafts().get(p.id) ?? null" [disabled]="saving()"
+        (decide)="decide(p.id, $event)" />
+    }
+  }
+
+  @if (drafts().size > 0) {
+    <app-confirm-bar [stats]="stats()" [picked]="drafts().size" [saving]="saving()" (undo)="clearDrafts()" (confirm)="save()" />
+  }
+</div>

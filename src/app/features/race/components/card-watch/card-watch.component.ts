@@ -12,12 +12,13 @@ export class CardWatchComponent {
   @Input({alias: 'watchColor', required: true}) watchColor = "";
   @Input({alias: 'type', required: true}) type = "";
   @Input({alias: 'url', required: true}) url = "";
+  @Input() live = false;
 
   icon = '';
   isDisabled = false;
 
    ngOnChanges(changes: SimpleChanges) {
-    if (changes['type']) {
+    if (changes['type'] || changes['live'] || changes['url']) {
       this.setImagePath();
     }
   }
@@ -26,7 +27,7 @@ export class CardWatchComponent {
     switch (this.type) {
       case 'TV':
         this.icon = 'tv';
-        this.isDisabled = true;
+        this.isDisabled = !this.live;
         break;
       case 'YOUTUBE':
         this.icon = 'smart_display';
@@ -41,8 +42,13 @@ export class CardWatchComponent {
         this.isDisabled = false;
         break;
     }
+    this.disableWithoutLink();
   }
   
+  private disableWithoutLink() {
+    this.isDisabled = this.isDisabled || !this.url;
+  }
+
   handleClick(event: MouseEvent) {
     if (this.isDisabled) {
       event.preventDefault();
