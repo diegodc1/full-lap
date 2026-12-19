@@ -1,58 +1,19 @@
-import { Component, Input, SimpleChanges } from '@angular/core';
+import { Component, Input } from '@angular/core';
+
+const ICONS: Record<string, string> = { TV: 'tv', YOUTUBE: 'smart_display', INTERNET: 'captive_portal' };
 
 @Component({
   selector: 'app-card-watch',
   standalone: true,
-  imports: [],
   templateUrl: './card-watch.component.html',
   styleUrl: './card-watch.component.scss'
 })
 export class CardWatchComponent {
-  @Input({alias: 'watchTitle', required: true}) watchTitle = "";
-  @Input({alias: 'watchColor', required: true}) watchColor = "";
-  @Input({alias: 'type', required: true}) type = "";
-  @Input({alias: 'url', required: true}) url = "";
-  @Input() live = false;
+  @Input({ required: true }) watchTitle = '';
+  @Input({ required: true }) type = '';
+  @Input({ required: true }) url = '';
 
-  icon = '';
-  isDisabled = false;
-
-   ngOnChanges(changes: SimpleChanges) {
-    if (changes['type'] || changes['live'] || changes['url']) {
-      this.setImagePath();
-    }
+  get icon(): string {
+    return ICONS[this.type] ?? 'tv';
   }
-  
-  private setImagePath() {
-    switch (this.type) {
-      case 'TV':
-        this.icon = 'tv';
-        this.isDisabled = !this.live;
-        break;
-      case 'YOUTUBE':
-        this.icon = 'smart_display';
-        this.isDisabled = false;
-        break;
-      case 'INTERNET':
-        this.icon = 'captive_portal';
-        this.isDisabled = false;
-        break;
-      default:
-        this.icon = 'tv';
-        this.isDisabled = false;
-        break;
-    }
-    this.disableWithoutLink();
-  }
-  
-  private disableWithoutLink() {
-    this.isDisabled = this.isDisabled || !this.url;
-  }
-
-  handleClick(event: MouseEvent) {
-    if (this.isDisabled) {
-      event.preventDefault();
-    }
-  }
-  
 }

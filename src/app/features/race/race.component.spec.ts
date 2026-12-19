@@ -84,7 +84,7 @@ describe('RaceComponent', () => {
 
   it('pairs the stretched map with the small cards before the race', () => {
     component.isRacePast = false;
-    component.watchGroups = [{ key: 'all', label: null, links: [{ name: 'Band', platformType: 'TV', color: '#000000', href: 'https://band.com.br/', live: false }] }];
+    component.channels = [{ name: 'Band', platformType: 'TV', color: '#000000', href: 'https://band.com.br/' }];
     const pair = render(imported({ circuit: interlagos })).querySelector('.main > .facts + .pair');
 
     expect(pair?.classList).not.toContain('map-only');
@@ -93,17 +93,15 @@ describe('RaceComponent', () => {
     expect(pair?.querySelector('.small-cards .where-to-watch')).not.toBeNull();
   });
 
-  it('titles each session when the channels differ between sessions', () => {
+  it('lists every channel once in the where to watch card', () => {
     component.isRacePast = false;
-    const link = (name: string) => ({ name, platformType: 'INTERNET', color: '#000000', href: `https://${name}.com/`, live: true });
-    component.watchGroups = [
-      { key: 's1', label: 'Treino · 10:00', links: [link('band')] },
-      { key: 's2', label: 'Corrida · 15:00', links: [link('f1tv')] },
-    ];
-    const page = render(imported({ circuit: interlagos }));
+    const link = (name: string) => ({ name, platformType: 'INTERNET', color: '#000000', href: `https://${name}.com/` });
+    component.channels = [link('band'), link('f1tv')];
+    const card = render(imported({ circuit: interlagos })).querySelector('.where-to-watch');
 
-    expect(Array.from(page.querySelectorAll('.watch-session')).map(h => h.textContent)).toEqual(['Treino · 10:00', 'Corrida · 15:00']);
-    expect(page.querySelector('.watch-group:last-child a')?.getAttribute('href')).toBe('https://f1tv.com/');
+    expect(card?.classList).toContain('panel');
+    expect(card?.querySelector('.fl-icon-tile')).not.toBeNull();
+    expect(Array.from(card!.querySelectorAll('a')).map(a => a.getAttribute('href'))).toEqual(['https://band.com/', 'https://f1tv.com/']);
   });
 
   it('puts the small cards on the left and the map on the right', () => {
@@ -118,7 +116,7 @@ describe('RaceComponent', () => {
     component.isRacePast = false;
     component.showWeather = true;
     component.showCountdown = true;
-    component.watchGroups = [{ key: 'all', label: null, links: [{ name: 'Band', platformType: 'TV', color: '#000000', href: 'https://band.com.br/', live: false }] }];
+    component.channels = [{ name: 'Band', platformType: 'TV', color: '#000000', href: 'https://band.com.br/' }];
     const cards = Array.from(render(imported()).querySelectorAll('.small-cards > *'));
 
     const kinds = ['where-to-watch', 'forecast', 'reminder', 'countdown'];

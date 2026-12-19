@@ -1,8 +1,8 @@
 import { Component, ElementRef, Injector, afterNextRender, inject, input, signal, viewChild } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
-import { animate, style, transition, trigger } from '@angular/animations';
 import { MessageService } from 'primeng/api';
+import { popover } from '../../../../shared/ui/popover.animation';
 import { RaceAlertService } from '../../../../services/race-alert.service';
 
 let nextId = 0;
@@ -17,15 +17,7 @@ let nextId = 0;
     '(document:click)': 'onDocumentClick($event)',
     '(document:keydown.escape)': 'onEscape()',
   },
-  animations: [
-    trigger('popover', [
-      transition(':enter', [
-        style({ opacity: 0, transform: 'translateY(-0.5rem)' }),
-        animate('150ms ease-out', style({ opacity: 1, transform: 'none' })),
-      ]),
-      transition(':leave', [animate('100ms ease-in', style({ opacity: 0 }))]),
-    ]),
-  ],
+  animations: [popover],
 })
 export class RaceAlertComponent {
   readonly eventId = input.required<string>();

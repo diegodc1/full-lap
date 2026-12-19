@@ -47,21 +47,17 @@
           <div class="pair" [class.map-only]="isRacePast" [class.cards-only]="!raceLocation">
             @if (!isRacePast) {
               <div class="small-cards">
-                @if (watchGroups.length > 0) {
-                  <section class="block where-to-watch">
-                    <h2 class="block-title">Onde Assistir</h2>
-                    @for (group of watchGroups; track group.key) {
-                      <div class="watch-group">
-                        @if (group.label) {
-                          <h3 class="watch-session">{{ group.label }}</h3>
+                @if (channels.length > 0) {
+                  <section class="panel fact where-to-watch">
+                    <span class="fl-icon-tile material-symbols-rounded" aria-hidden="true">tv</span>
+                    <div>
+                      <h2 class="fact-label">Onde assistir</h2>
+                      <div class="watch">
+                        @for (link of channels; track link.name) {
+                          <app-card-watch [watchTitle]="link.name" [type]="link.platformType" [url]="link.href" />
                         }
-                        <div class="watch">
-                          @for (link of group.links; track link.name) {
-                            <app-card-watch [watchTitle]="link.name" [type]="link.platformType" [url]="link.href" [live]="link.live" [watchColor]="link.color"></app-card-watch>
-                          }
-                        </div>
                       </div>
-                    }
+                    </div>
                   </section>
                 }
 

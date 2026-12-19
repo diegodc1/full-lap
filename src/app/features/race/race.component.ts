@@ -17,7 +17,7 @@ import { SessionRes } from '../../models/session.model';
 import { SessionService } from '../../services/session.service';
 import { PrefetchService } from '../../core/prefetch/prefetch.service';
 import { raceEventKey, raceSessionsKey } from './race.prefetch';
-import { WatchGroup, watchGroups } from '../../utils/watch.utils';
+import { WatchLink, channelLinks } from '../../utils/watch.utils';
 import { SeoService } from '../../core/services/seo.service';
 import { NOT_FOUND_PAGE, raceDescription, raceTitle } from '../../core/services/seo-text';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -75,7 +75,7 @@ export class RaceComponent implements OnInit, OnDestroy {
 
   listSessions: SessionRes[] | undefined;
   scheduleDays: ScheduleDay[] = [];
-  watchGroups: WatchGroup[] = [];
+  channels: WatchLink[] = [];
   sessionsLoaded: boolean = false;
 
   eventDayInitial: string = '';
@@ -155,7 +155,7 @@ export class RaceComponent implements OnInit, OnDestroy {
         next: (value) => {
           this.listSessions = value;
           this.scheduleDays = scheduleDaysOf(value);
-          this.watchGroups = watchGroups(value);
+          this.channels = channelLinks(value);
           this.setupCountdown();
           this.sessionsLoaded = true;
         },
