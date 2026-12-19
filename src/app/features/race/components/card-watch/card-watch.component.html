@@ -1,10 +1,5 @@
-<a class="card-watch d-flex gap-2"
-   [href]="isDisabled ? 'javascript:void(0)' : url"
-   [attr.aria-disabled]="isDisabled"
-   [class.disabled]="isDisabled"
-   [attr.target]="isDisabled ? null : '_blank'"
-   (click)="handleClick($event)"
-   >
-    <span class="material-symbols-rounded">{{icon}}</span>
-    <span class="watch-title">{{watchTitle}}</span>
+<a class="card-watch" [attr.href]="url || null" [attr.aria-disabled]="!url" [class.disabled]="!url"
+   [attr.target]="url ? '_blank' : null" [attr.rel]="url ? 'noopener' : null">
+  <span class="material-symbols-rounded" aria-hidden="true">{{icon}}</span>
+  <span class="watch-title">{{watchTitle}}</span>
 </a>

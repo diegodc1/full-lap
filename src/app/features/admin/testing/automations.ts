@@ -10,6 +10,7 @@ export const JOBS: AutomationJobInfo[] = [
     },
   },
   { job: 'CIRCUIT_INFO', label: 'Circuitos', schedule: 'Todo dia 1º', globallyEnabled: true, perCategory: false },
+  { job: 'TRANSMISSIONS', label: 'Onde assistir', schedule: 'Seg às 6h', globallyEnabled: true, perCategory: false },
 ];
 
 export const ROWS: CategoryAutomations[] = [

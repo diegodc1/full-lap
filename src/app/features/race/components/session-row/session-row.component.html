@@ -1,12 +1,20 @@
 <span class="time" [class.empty]="!time">{{ time || '--:--' }}</span>
 <div class="text">
   <span class="name">{{ name }}</span>
-  <span class="channels">
-    @if (time) {
-      <span class="fl-tag" [class.success]="done" [class.quiet]="!done">{{ done ? 'Concluída' : 'Agendada' }}</span>
-    }
-    @for (trans of transmissions; track $index) {
-      <a [href]="trans.url" target="_blank" rel="noopener">{{ trans.name }}</a>
-    }
-  </span>
+  @if (time) {
+    <span class="fl-tag" [class.success]="done" [class.quiet]="!done">{{ done ? 'Concluída' : 'Agendada' }}</span>
+  }
 </div>
+@if (links.length) {
+  <button type="button" class="watch-toggle" (click)="toggle()" [attr.aria-expanded]="open()" [attr.aria-controls]="panelId">
+    Onde assistir
+    <span class="material-symbols-rounded chevron" [class.open]="open()" aria-hidden="true">expand_more</span>
+  </button>
+  @if (open()) {
+    <div class="watch-panel" role="group" aria-label="Onde assistir" [id]="panelId" @popover>
+      @for (link of links; track link.name) {
+        <app-card-watch [watchTitle]="link.name" [type]="link.platformType" [url]="link.href" />
+      }
+    </div>
+  }
+}

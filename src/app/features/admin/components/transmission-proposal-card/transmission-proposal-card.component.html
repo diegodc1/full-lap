@@ -1,0 +1,75 @@
+<article [class]="cardClass()" [attr.aria-labelledby]="'title-' + proposal().id">
+  <header class="head">
+    <div class="titles">
+      <span class="tags">
+        <span class="chip origin"><i [class]="originIcon()" aria-hidden="true"></i>{{ origin() }}</span>
+        <span class="chip confidence">{{ confidence() }}</span>
+        @if (channel().isNew) {
+          <span class="chip fresh"><i class="pi pi-plus" aria-hidden="true"></i>Canal novo</span>
+        }
+      </span>
+      <h3 class="title" [id]="'title-' + proposal().id">{{ proposal().session.name }} · {{ proposal().event.name }}</h3>
+      <p class="meta">
+        <span><i class="pi pi-tag" aria-hidden="true"></i>{{ proposal().category.name }} · {{ kind() }}</span>
+        @if (when()) {
+          <span><i class="pi pi-calendar" aria-hidden="true"></i>{{ when() }}</span>
+        }
+      </p>
+    </div>
+    @if (decision(); as d) {
+      <span class="stamp" role="status">
+        <i [class]="d === 'APPROVE' ? 'pi pi-check-circle' : 'pi pi-times-circle'" aria-hidden="true"></i>
+        {{ d === 'APPROVE' ? 'Vai aprovar' : 'Vai rejeitar' }}
+      </span>
+    }
+  </header>
+
+  @if (!decision()) {
+    <dl class="facts">
+      <div class="fact">
+        <dt>{{ channel().isNew ? 'Canal novo sugerido' : 'Canal' }}</dt>
+        <dd>
+          <strong>{{ channel().name }}</strong> · {{ channel().platform }}
+          @if (channel().isNew && channel().address; as address) {
+            <a [href]="address" target="_blank" rel="noopener noreferrer">{{ address }}</a>
+          }
+        </dd>
+      </div>
+      <div class="fact">
+        <dt>Link da transmissão</dt>
+        <dd>
+          @if (link(); as href) {
+            <a [href]="href" target="_blank" rel="noopener noreferrer"><i class="pi pi-external-link" aria-hidden="true"></i>{{ href }}</a>
+          } @else {
+            <span class="none">Sem link exato: abre o endereço do canal.</span>
+          }
+        </dd>
+      </div>
+      <div class="fact">
+        <dt>Fonte</dt>
+        <dd>
+          @if (source(); as href) {
+            <a [href]="href" target="_blank" rel="noopener noreferrer"><i class="pi pi-globe" aria-hidden="true"></i>{{ sourceHost() }}</a>
+          } @else {
+            <span class="none">Sem fonte</span>
+          }
+        </dd>
+      </div>
+    </dl>
+  }
+
+  <footer class="actions" role="group" [attr.aria-label]="'Decisão sobre ' + channel().name + ' em ' + proposal().session.name">
+    @if (decision()) {
+      <button type="button" class="undo" [disabled]="disabled()" (click)="decide.emit(null)">
+        <i class="pi pi-undo" aria-hidden="true"></i>Desfazer
+      </button>
+    } @else {
+      <button type="button" class="reject-btn" [disabled]="disabled()" (click)="decide.emit('REJECT')">
+        <i class="pi pi-times" aria-hidden="true"></i>Rejeitar
+      </button>
+      <button type="button" class="approve-btn" [disabled]="disabled()" (click)="decide.emit('APPROVE')">
+        <i class="pi pi-check" aria-hidden="true"></i>Aprovar
+      </button>
+    }
+  </footer>
+</article>

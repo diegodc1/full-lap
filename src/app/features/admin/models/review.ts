@@ -1,5 +1,5 @@
 import { Drafts, eventName } from './decisions';
-import { Proposal, ProposalAction } from './import.model';
+import { Decision, Proposal, ProposalAction } from './import.model';
 import { categoryLabel } from './import-labels';
 
 export interface CategoryGroup {
@@ -35,6 +35,17 @@ export function reviewStats(proposals: Proposal[], drafts: Drafts): ReviewStats 
     byAction,
     approving: picks.filter(d => d === 'APPROVE').length,
     rejecting: picks.filter(d => d === 'REJECT').length,
+  };
+}
+
+/** The tally of the confirm bar for proposals that are all just approved or rejected. */
+export function draftStats(total: number, picks: Iterable<Decision>): ReviewStats {
+  const list = [...picks];
+  return {
+    total,
+    byAction: { NEW: 0, CHANGED: total, REMOVED: 0 },
+    approving: list.filter(d => d === 'APPROVE').length,
+    rejecting: list.filter(d => d === 'REJECT').length,
   };
 }
 

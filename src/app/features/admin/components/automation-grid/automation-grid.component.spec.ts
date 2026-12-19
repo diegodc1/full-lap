@@ -98,6 +98,18 @@ describe('AutomationGridComponent', () => {
     expect(messages.add).toHaveBeenCalledWith(jasmine.objectContaining({ summary: 'Execução iniciada' }));
   });
 
+  it('runs Onde assistir by hand and links to its proposals', () => {
+    const fixture = render();
+    const link = (fixture.nativeElement as HTMLElement).querySelector('a[href="/admin/propostas-transmissoes"]');
+    expect(link).not.toBeNull();
+
+    fixture.componentInstance.runNow('TRANSMISSIONS');
+    const req = backend.expectOne(url('/run'));
+    expect(req.request.body).toEqual({ job: 'TRANSMISSIONS' });
+    req.flush({ runId: 'x' }, { status: 202, statusText: 'Accepted' });
+    expect(fixture.componentInstance.jobs().find(j => j.job === 'TRANSMISSIONS')!.running).toBeTrue();
+  });
+
   it('says the job is already running on 409', () => {
     const grid = render().componentInstance;
     grid.runNow('CIRCUIT_INFO');

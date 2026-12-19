@@ -160,6 +160,7 @@ a.eyebrow:hover {
 }
 
 .fact-label {
+  margin: 0;
   color: fl.$muted;
 }
 
@@ -192,10 +193,11 @@ a.eyebrow:hover {
   font-size: 1.2rem;
 }
 
-.watch {
-  display: flex;
+.fact .watch {
+  flex-direction: row;
   flex-wrap: wrap;
   gap: 0.5rem;
+  margin-top: 0.2rem;
 }
 
 .videos {

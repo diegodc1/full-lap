@@ -1,0 +1,16 @@
+@use 'admin' as fl;
+
+.tags { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.chip { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.3rem 0.6rem; border-radius: fl.$radius-sm; @include fl.label; white-space: nowrap; }
+.chip i { font-size: 0.75rem; }
+.origin { color: fl.$accent; background: fl.fade(fl.$accent, 14%); }
+.fresh { color: fl.$amber; background: fl.fade(fl.$amber, 14%); }
+.confidence { color: var(--tone); background: fl.fade(fl.$text, 8%); }
+
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 0.5rem; margin: 0; }
+.fact { display: flex; flex-direction: column; gap: 0.25rem; min-width: 0; padding: 0.6rem 0.8rem; border-radius: fl.$radius-sm; background: fl.$quiet; }
+dt { @include fl.label; color: fl.$muted; }
+dd { margin: 0; display: flex; flex-direction: column; gap: 0.2rem; font-size: 0.9rem; overflow-wrap: anywhere; }
+dd a { color: fl.$accent; }
+dd a i { margin-right: 0.35rem; font-size: 0.75rem; }
+.none { color: fl.$muted; }

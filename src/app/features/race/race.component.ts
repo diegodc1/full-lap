@@ -17,7 +17,7 @@ import { SessionRes } from '../../models/session.model';
 import { SessionService } from '../../services/session.service';
 import { PrefetchService } from '../../core/prefetch/prefetch.service';
 import { raceEventKey, raceSessionsKey } from './race.prefetch';
-import { Transmission } from '../../models/transmission.model';
+import { WatchLink, channelLinks } from '../../utils/watch.utils';
 import { SeoService } from '../../core/services/seo.service';
 import { NOT_FOUND_PAGE, raceDescription, raceTitle } from '../../core/services/seo-text';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -75,8 +75,7 @@ export class RaceComponent implements OnInit, OnDestroy {
 
   listSessions: SessionRes[] | undefined;
   scheduleDays: ScheduleDay[] = [];
-  mapTransmission: Map<string, Transmission> = new Map();
-  mapTransmissionArray: { name: string, transmission: Transmission }[] = [];
+  channels: WatchLink[] = [];
   sessionsLoaded: boolean = false;
 
   eventDayInitial: string = '';
@@ -156,7 +155,7 @@ export class RaceComponent implements OnInit, OnDestroy {
         next: (value) => {
           this.listSessions = value;
           this.scheduleDays = scheduleDaysOf(value);
-          this.createMapTransmissions(this.listSessions);
+          this.channels = channelLinks(value);
           this.setupCountdown();
           this.sessionsLoaded = true;
         },
@@ -165,27 +164,6 @@ export class RaceComponent implements OnInit, OnDestroy {
           this.sessionsLoaded = true;
         }
     })
-  }
-
-  createMapTransmissions(sessions: SessionRes[]) {
-    const transmissionMap = new Map<string, Transmission>();
-
-    sessions.forEach(session => {
-      session.transmissions.forEach(transmission => {
-        const isValidTransmission = !transmission.name.toLowerCase().includes('sem transmissão') &&
-                                   !transmission.name.toLowerCase().includes('sem transmissao') 
-        
-        if (isValidTransmission && !transmissionMap.has(transmission.name)) {
-          transmissionMap.set(transmission.name, transmission);
-        }
-      });
-    });
-
-    this.mapTransmission = transmissionMap;
-    this.mapTransmissionArray = Array.from(transmissionMap.entries()).map(([name, transmission]) => ({
-      name,
-      transmission
-    }));
   }
 
   ngOnDestroy(): void {

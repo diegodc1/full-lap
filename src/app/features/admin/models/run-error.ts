@@ -39,3 +39,32 @@ export function photoError(status: number): string {
       return 'Não deu certo. Tente de novo.';
   }
 }
+
+/** Why saving or deleting a transmission rule failed. */
+export function ruleError(status: number): string {
+  switch (status) {
+    case 400:
+      return 'Confira a categoria, o ano e de 1 a 20 canais.';
+    case 404:
+      return 'A regra, a categoria ou um canal não existe mais. Atualize a página.';
+    case 409:
+      return 'Já existe uma regra para essa categoria, ano e tipo de sessão. Edite a que existe.';
+    case 0:
+      return runError(status);
+    default:
+      return 'Não deu certo. Tente de novo.';
+  }
+}
+
+/** Why approving or rejecting a transmission proposal failed. */
+export function transmissionProposalError(status: number): string {
+  switch (status) {
+    case 404:
+    case 409:
+      return 'Esta proposta já foi decidida ou a sessão foi apagada. A lista foi atualizada.';
+    case 0:
+      return runError(status);
+    default:
+      return 'Não deu certo. Tente de novo.';
+  }
+}

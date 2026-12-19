@@ -1,0 +1,13 @@
+@use 'admin' as fl;
+
+.page { display: flex; flex-direction: column; gap: 1.5rem; width: 100%; margin: 0 auto; color: fl.$text; }
+.page.with-bar { padding-bottom: 7rem; }
+i { color: inherit; }
+
+.refresh { @include fl.pill(fl.$accent); }
+.all.approve { @include fl.pill(fl.$success); }
+.all.reject { @include fl.pill(fl.$danger); }
+
+@media (max-width: 576px) {
+  .refresh, .all { flex: 1 1 100%; }
+}

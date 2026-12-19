@@ -48,6 +48,16 @@ export const ADMIN_ROUTES: Routes = [
           import('./pages/circuit-photos/circuit-photos-page.component').then(m => m.CircuitPhotosPageComponent),
       },
       {
+        path: 'propostas-transmissoes',
+        loadComponent: () =>
+          import('./pages/transmission-proposals/transmission-proposals-page.component').then(m => m.TransmissionProposalsPageComponent),
+      },
+      {
+        path: 'regras-transmissoes',
+        loadComponent: () =>
+          import('./pages/transmission-rules/transmission-rules-page.component').then(m => m.TransmissionRulesPageComponent),
+      },
+      {
         path: 'categorias',
         loadComponent: () => import('./pages/categories/categories-page.component').then(m => m.CategoriesPageComponent),
       },

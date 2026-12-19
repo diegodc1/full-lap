@@ -47,11 +47,16 @@
           <div class="pair" [class.map-only]="isRacePast" [class.cards-only]="!raceLocation">
             @if (!isRacePast) {
               <div class="small-cards">
-                @if (mapTransmissionArray.length > 0) {
-                  <section class="block where-to-watch">
-                    <h2 class="block-title">Onde Assistir</h2>
-                    <div class="watch">
-                      <app-card-watch *ngFor="let trans of mapTransmissionArray" [watchTitle]="trans.name" [type]="trans.transmission.platformType" [url]="trans.transmission.url" [watchColor]="trans.transmission.color"></app-card-watch>
+                @if (channels.length > 0) {
+                  <section class="panel fact where-to-watch">
+                    <span class="fl-icon-tile material-symbols-rounded" aria-hidden="true">tv</span>
+                    <div>
+                      <h2 class="fact-label">Onde assistir</h2>
+                      <div class="watch">
+                        @for (link of channels; track link.name) {
+                          <app-card-watch [watchTitle]="link.name" [type]="link.platformType" [url]="link.href" />
+                        }
+                      </div>
                     </div>
                   </section>
                 }

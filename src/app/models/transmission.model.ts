@@ -4,4 +4,5 @@ export interface Transmission {
   platformType: string;
   url: string;
   color: string;
+  sessionUrl?: string | null;
 }
